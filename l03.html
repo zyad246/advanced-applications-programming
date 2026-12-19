@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 3 · HTML Forms — Advanced Applications Programming</title>
+<meta name="description" content="Lecture 3, HTML forms: the form element, text and password inputs, placeholders, the name attribute, submit, radio buttons, datalists and input types, with live examples in English and Arabic.">
+<link rel="stylesheet" href="style.css">
+<style>
+/* page-local diagrams for this lecture only */
+.fig{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:22px 0;background:#fbfcfd}
+.fig img{display:block;max-width:100%;height:auto;margin:0 auto;background:#fff;border:1px solid var(--line-soft);border-radius:4px}
+.fig.narrow img{max-width:420px}
+.fig figcaption{font-size:13px;color:var(--muted);margin-top:12px}
+.fig figcaption .en,.fig figcaption .ar{display:block}
+.fig figcaption .ar{margin-top:5px}
+.anat{border:1px solid var(--line);border-radius:8px;padding:18px;margin:20px 0;background:#fbfcfd;text-align:center;direction:ltr}
+.anat .box{display:inline-block;border:2px solid var(--accent);border-radius:6px;padding:12px 16px;background:#fff;text-align:left}
+.anat .box .lab{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.anat .field{display:block;border:1px solid #c9d0d8;border-radius:4px;padding:5px 8px;margin:6px 0;font-size:12.5px;color:#5c6572;background:#fff;min-width:190px}
+.anat .btn{display:inline-block;border:1px solid #c9d0d8;border-radius:4px;padding:3px 12px;font-size:12px;background:#f2f4f6;margin-top:4px}
+@media (max-width:760px){.anat .box{display:block}}
+</style>
+</head>
+<body class="lang-both">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="navtoggle" type="button" aria-label="Contents">
+      <span class="en">Contents</span><span class="ar">المحتويات</span>
+    </button>
+    <div class="brand">
+      <span class="course">Advanced Applications Programming</span>
+      <span class="lect">Lecture 3 · HTML Forms</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="langswitch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="ar" aria-pressed="false">AR</button>
+      <button type="button" data-lang="both" aria-pressed="true">EN + AR</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h3><span class="en">Contents</span><span class="ar">المحتويات</span></h3>
+    <ol>
+      <li><a href="#s1"><span class="num">1</span><span class="en">Why forms exist</span><span class="ar">لماذا توجد النماذج</span></a></li>
+      <li><a href="#s2"><span class="num">2</span><span class="en">The form element</span><span class="ar">عنصر form</span></a></li>
+      <li><a href="#s3"><span class="num">3</span><span class="en">Text input</span><span class="ar">حقل النص</span></a></li>
+      <li><a href="#s4"><span class="num">4</span><span class="en">placeholder and name</span><span class="ar">placeholder و name</span></a></li>
+      <li><a href="#s5"><span class="num">5</span><span class="en">The submit button</span><span class="ar">زر الإرسال</span></a></li>
+      <li><a href="#s6"><span class="num">6</span><span class="en">After the click</span><span class="ar">بعد الضغط</span></a></li>
+      <li><a href="#s7"><span class="num">7</span><span class="en">Password input</span><span class="ar">حقل كلمة المرور</span></a></li>
+      <li><a href="#s8"><span class="num">8</span><span class="en">Radio buttons</span><span class="ar">أزرار الاختيار</span></a></li>
+      <li><a href="#s9"><span class="num">9</span><span class="en">Datalists</span><span class="ar">قوائم الاقتراح</span></a></li>
+      <li><a href="#s10"><span class="num">10</span><span class="en">Other input types</span><span class="ar">أنواع حقول أخرى</span></a></li>
+      <li><a href="#s11"><span class="num">11</span><span class="en">The complete form</span><span class="ar">النموذج الكامل</span></a></li>
+      <li><a href="#s12"><span class="num">12</span><span class="en">Best practices</span><span class="ar">أفضل الممارسات</span></a></li>
+      <li><a href="#s13"><span class="num">13</span><span class="en">Exam-style practice</span><span class="ar">تمارين امتحان</span></a></li>
+      <li><a href="#s14"><span class="num">14</span><span class="en">Quick reference</span><span class="ar">مرجع سريع</span></a></li>
+    </ol>
+    <p style="font-size:12px;color:#9aa3ad;margin-top:22px;padding:0 10px">
+      <span class="en">Every example runs live. Edit any of them and press Run.</span>
+      <span class="ar">كل مثال يعمل فعلياً. عدّل أي مثال واضغط Run.</span>
+    </p>
+  </aside>
+
+  <main>
+    <div class="wrap">
+
+      <div class="hero">
+        <div class="kicker">Lecture 3</div>
+        <h1>HTML forms: how a page collects information</h1>
+        <p class="sub">
+          <span class="en">Everything in Lecture 2 went one way: the page showed things to the visitor. A form is the other direction — the visitor gives something back. This lecture covers the <code class="inl">form</code> element, the inputs that go inside it, and the two attributes that decide whether the data ever reaches the server.</span>
+          <span class="ar">كل ما في المحاضرة الثانية كان في اتجاه واحد: الصفحة تعرض شيئاً للزائر. أما النموذج فهو الاتجاه الآخر — الزائر يعطي شيئاً. هذه المحاضرة تغطي عنصر <code class="inl">form</code>، والحقول التي بداخله، والخاصيتين التي تحدد إن كانت البيانات ستصل إلى الخادم أصلاً.</span>
+        </p>
+        <div class="meta">
+          <span class="chip"><span class="en">13 live examples</span><span class="ar">١٣ مثالاً حياً</span></span>
+          <span class="chip"><span class="en">3 exam-style exercises</span><span class="ar">٣ تمارين بنمط الامتحان</span></span>
+          <span class="chip"><span class="en">English + Arabic</span><span class="ar">عربي + إنجليزي</span></span>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:22px">
+        <span class="tag">What you should be able to do after this lecture</span>
+        <ul style="margin-bottom:0">
+          <li><span class="en">Build a complete form with text, password, radio and submit controls.</span><span class="ar">تبني نموذجاً كاملاً بحقول نص وكلمة مرور وأزرار اختيار وزر إرسال.</span></li>
+          <li><span class="en">Explain what <code class="inl">type</code>, <code class="inl">placeholder</code> and <code class="inl">name</code> each do — and which one the visitor can see.</span><span class="ar">تشرح وظيفة <code class="inl">type</code> و<code class="inl">placeholder</code> و<code class="inl">name</code> — وأيها يراه الزائر.</span></li>
+          <li><span class="en">Say exactly what data the browser sends when the visitor presses Submit.</span><span class="ar">تقول بالضبط أي بيانات يرسلها المتصفح عند ضغط الزائر على Submit.</span></li>
+          <li><span class="en">Group radio buttons correctly, and explain what happens when you forget to.</span><span class="ar">تجمع أزرار الاختيار بشكل صحيح، وتشرح ما يحدث إذا نسيت.</span></li>
+          <li><span class="en">Use a datalist for a long list of suggestions, and know how it differs from a dropdown.</span><span class="ar">تستخدم datalist لقائمة اقتراحات طويلة، وتعرف كيف تختلف عن القائمة المنسدلة.</span></li>
+        </ul>
+      </div>
+
+      <!-- ================= 1 ================= -->
+      <section class="sec" id="s1">
+        <div class="sec-head"><span class="sec-num">01</span>
+          <h2>Why forms exist
+            <span class="ar">لماذا توجد النماذج</span>
+          </h2>
+        </div>
+        <p class="en">Many websites need information <b>from</b> the user, not only to the user. Login pages, registration forms, search boxes, online shopping checkouts, contact forms, student registration systems — all of them ask the visitor to type something and hand it over.</p>
+        <p class="ar">كثيرة هي المواقع التي تحتاج معلومات <b>من</b> المستخدم، لا إليه فقط. صفحات الدخول، ونماذج التسجيل، ومربعات البحث، وإتمام الشراء، ونماذج التواصل، وأنظمة تسجيل الطلاب — كلها تطلب من الزائر أن يكتب شيئاً ويسلّمه.</p>
+
+        <p class="en">Without forms, a web page could only display information — it could not collect it. That single sentence is the reason the <code class="inl">form</code> element exists, and it is the sentence to remember if a question asks why forms matter.</p>
+        <p class="ar">بدون النماذج، كانت صفحة الويب تعرض المعلومات فقط — ولا تجمعها. هذه الجملة الواحدة هي سبب وجود عنصر <code class="inl">form</code>، وهي الجملة التي تتذكرها إذا سُئلت عن أهمية النماذج.</p>
+
+        <table class="data">
+          <caption><span class="en">What a form can collect</span><span class="ar">ما يمكن للنموذج جمعه</span></caption>
+          <thead><tr>
+            <th><span class="en">Example form</span><span class="ar">نموذج</span></th>
+            <th><span class="en">What it asks for</span><span class="ar">ما يطلبه</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><span class="en">Login</span><span class="ar">تسجيل الدخول</span></td><td><span class="en">Username or email, password</span><span class="ar">اسم المستخدم أو البريد، وكلمة المرور</span></td></tr>
+            <tr><td><span class="en">Registration</span><span class="ar">التسجيل</span></td><td><span class="en">Name, email, password, phone, country</span><span class="ar">الاسم، البريد، كلمة المرور، الهاتف، الدولة</span></td></tr>
+            <tr><td><span class="en">Search</span><span class="ar">البحث</span></td><td><span class="en">One word or phrase</span><span class="ar">كلمة أو عبارة</span></td></tr>
+            <tr><td><span class="en">Checkout</span><span class="ar">إتمام الشراء</span></td><td><span class="en">Address, card, delivery choice</span><span class="ar">العنوان، البطاقة، طريقة التوصيل</span></td></tr>
+            <tr><td><span class="en">Contact</span><span class="ar">التواصل</span></td><td><span class="en">Name, email, message</span><span class="ar">الاسم، البريد، الرسالة</span></td></tr>
+            <tr><td><span class="en">Student registration</span><span class="ar">تسجيل الطلاب</span></td><td><span class="en">Student ID, courses, semester</span><span class="ar">الرقم الجامعي، المقررات، الفصل</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ================= 2 ================= -->
+      <section class="sec" id="s2">
+        <div class="sec-head"><span class="sec-num">02</span>
+          <h2>The form element
+            <span class="ar">عنصر form</span>
+          </h2>
+        </div>
+        <p class="en">Every HTML form begins with the <code class="inl">&lt;form&gt;</code> element, and that element is a <b>container</b> for all the input controls. It draws nothing by itself: a form with nothing inside is an invisible box. Its job is to say "everything in here is sent together, as one request".</p>
+        <p class="ar">كل نموذج HTML يبدأ بعنصر <code class="inl">&lt;form&gt;</code>، وهذا العنصر <b>حاوية</b> لكل أدوات الإدخال. وهو لا يرسم شيئاً بنفسه: نموذج فارغ صندوق غير مرئي. وظيفته أن يقول "كل ما بداخلي يُرسل معاً، في طلب واحد".</p>
+
+        <div class="anat" aria-label="A form and the controls inside it">
+          <div class="box">
+            <span class="lab">&lt;form&gt; — the container</span>
+            <span class="field">Text input</span>
+            <span class="field">Password input</span>
+            <span class="field">Radio buttons</span>
+            <span class="field">Dropdown list</span>
+            <span class="btn">Submit</span>
+          </div>
+        </div>
+
+        <figure class="fig narrow">
+          <img src="data:image/png;base64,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" alt="Tree diagram: Form contains Text Input, Password Input, Radio Buttons, Dropdown List and Submit Button.">
+          <figcaption>
+            <span class="en"><b>The shape of a form.</b> One <code class="inl">form</code> element, and inside it every control the visitor touches. The controls are siblings, not nested inside each other — the form is the box, the inputs are the items in the box.</span>
+            <span class="ar"><b>شكل النموذج.</b> عنصر <code class="inl">form</code> واحد، وبداخله كل أداة يلمسها الزائر. الأدوات إخوة لا متداخلة — النموذج هو الصندوق، والحقول هي ما في الصندوق.</span>
+          </figcaption>
+        </figure>
+
+        <div class="demo" data-title="My first form">
+          <div class="demo-bar">
+            <span class="dnum">Example 1</span>
+            <span class="dtitle">The smallest complete form</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>My first form</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    input { font-size: 15px; padding: 6px 8px; }
+    #sent { font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; color: #1c6b47; }
+  </style>
+</head>
+<body>
+  <h1>Register</h1>
+
+  <form onsubmit="return send(event)">
+    <input type="text" placeholder="Full Name" name="name">
+    <input type="submit">
+  </form>
+
+  <p id="sent"></p>
+
+  <script>
+    function send(e) {
+      e.preventDefault();          // stay on this page, just to show the data
+      var data = new FormData(e.target);
+      var out = [];
+      data.forEach(function (value, key) {
+        out.push(key + ' = ' + value);
+      });
+      document.getElementById('sent').textContent =
+        'The browser would send: ' + (out.join(' & ') || '(nothing)');
+      return false;
+    }
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> one text field with grey hint text, and a Submit button. Type a name and press Submit: a green line appears saying <code class="inl">name = ...</code>. <b>Why:</b> the browser walked through the form, found every control that has a <code class="inl">name</code>, read its current value, and built the pairs. That list of pairs is the whole payload of a form. <b>One honest note:</b> on a real site the browser would leave this page and send those pairs to the server; the demo stops the leaving so you can read the pairs instead.</span>
+            <span class="ar"><b>ما تراه:</b> حقل نص واحد بنص إرشادي رمادي، وزر Submit. اكتب اسماً واضغط Submit: يظهر سطر أخضر يقول <code class="inl">name = ...</code>. <b>السبب:</b> المتصفح مرّ على النموذج، ووجد كل أداة لها <code class="inl">name</code>، وقرأ قيمتها الحالية، وبنى الأزواج. وقائمة الأزواج هذه هي حمولة النموذج كلها. <b>وملاحظة صادقة:</b> في موقع حقيقي كان المتصفح سيغادر هذه الصفحة ويرسل الأزواج إلى الخادم؛ والمثال يمنع المغادرة لتقرأ الأزواج بدلاً من ذلك.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3 ================= -->
+      <section class="sec" id="s3">
+        <div class="sec-head"><span class="sec-num">03</span>
+          <h2>Text input
+            <span class="ar">حقل النص</span>
+          </h2>
+        </div>
+        <p class="en">To let the visitor type text, use <code class="inl">input</code> with <code class="inl">type="text"</code>. The course writes it across several lines to make the attributes readable — the browser does not care about the line breaks.</p>
+        <p class="ar">لتسمح للزائر بكتابة نص، استخدم <code class="inl">input</code> مع <code class="inl">type="text"</code>. والمادة تكتبه على عدة أسطر لتكون الخصائص مقروءة — والمتصفح لا يهتم بفواصل الأسطر.</p>
+
+        <div class="anat" aria-label="Anatomy of a text input">
+          <div class="box" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px">
+            <span class="lab">&lt;input&gt; — one line of attributes</span>
+            <div><span style="color:#0f4c81">&lt;input</span> <span style="color:#7a3e9d">type</span>=<span style="color:#1c6b47">"text"</span></div>
+            <div style="padding-left:16px"><span style="color:#7a3e9d">placeholder</span>=<span style="color:#1c6b47">"Full Name"</span></div>
+            <div style="padding-left:16px"><span style="color:#7a3e9d">name</span>=<span style="color:#1c6b47">"name"</span><span style="color:#0f4c81">&gt;</span></div>
+          </div>
+        </div>
+
+        <table class="data">
+          <caption><span class="en">Understanding the attributes</span><span class="ar">فهم الخصائص</span></caption>
+          <thead><tr>
+            <th><span class="en">Attribute</span><span class="ar">الخاصية</span></th>
+            <th><span class="en">Purpose</span><span class="ar">الوظيفة</span></th>
+            <th><span class="en">Can the visitor see it?</span><span class="ar">هل يراها الزائر؟</span></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><code class="inl">type="text"</code></td>
+              <td><span class="en">Accepts text input</span><span class="ar">يقبل إدخال نص</span></td>
+              <td><span class="en">Its effect, yes — it is a normal text field</span><span class="ar">أثرها نعم — فهي حقل نص عادي</span></td>
+            </tr>
+            <tr>
+              <td><code class="inl">placeholder</code></td>
+              <td><span class="en">Displays a hint inside the field</span><span class="ar">يعرض تلميحاً داخل الحقل</span></td>
+              <td><span class="en">Yes, until they start typing</span><span class="ar">نعم، حتى يبدأ بالكتابة</span></td>
+            </tr>
+            <tr>
+              <td><code class="inl">name</code></td>
+              <td><span class="en">Identifies the input when the form is submitted</span><span class="ar">يعرّف الحقل عند إرسال النموذج</span></td>
+              <td><span class="en">No — never visible on the page</span><span class="ar">لا — لا يظهر في الصفحة أبداً</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          <span class="tag">One detail students lose marks on</span>
+          <p class="en"><code class="inl">input</code> is a <b>void element</b>: it has no closing tag. There is no <code class="inl">&lt;/input&gt;</code>. Everything about it lives inside its attributes. Writing <code class="inl">&lt;input type="text"&gt;Text here&lt;/input&gt;</code> does not put "Text here" inside the field — the browser ignores it.</p>
+          <p class="ar"><code class="inl">input</code> عنصر <b>فارغ</b>: ليس له وسم إغلاق. لا يوجد <code class="inl">&lt;/input&gt;</code>. وكل شيء عنه داخل خصائصه. وكتابة <code class="inl">&lt;input type="text"&gt;Text here&lt;/input&gt;</code> لا تضع "Text here" داخل الحقل — المتصفح يتجاهلها.</p>
+        </div>
+
+        <div class="demo" data-title="Text input">
+          <div class="demo-bar">
+            <span class="dnum">Example 2</span>
+            <span class="dtitle">With a placeholder, and without one</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Text input</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    label { display: block; margin-top: 14px; font-size: 13px; color: #5c6572; }
+    input { font-size: 15px; padding: 6px 8px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Two text fields</h1>
+
+  <label>With a placeholder
+    <input type="text" placeholder="Full Name" name="name">
+  </label>
+
+  <label>Without a placeholder
+    <input type="text" name="nickname">
+  </label>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the first field shows grey "Full Name" inside it; the second is empty and gives no clue what belongs in it. <b>Why:</b> the placeholder is drawn by the browser inside the box while the field is empty, and it disappears the moment you type — it is a hint, not a value. <b>The difference that matters:</b> if the visitor submits without typing, the placeholder is <b>not</b> sent. An empty field with a placeholder sends an empty value. Students often think the placeholder is a default value; it is not.</span>
+            <span class="ar"><b>ما تراه:</b> الحقل الأول يعرض "Full Name" رمادياً بداخله، والثاني فارغ ولا يلمّح إلى ما يُكتب فيه. <b>السبب:</b> المتصفح يرسم الـ placeholder داخل الصندوق ما دام الحقل فارغاً، ويختفي بمجرد الكتابة — فهو تلميح لا قيمة. <b>والفرق المهم:</b> إذا أرسل الزائر دون كتابة، فلا يُرسل الـ placeholder. الحقل الفارغ مع placeholder يرسل قيمة فارغة. كثير من الطلاب يظنون أن الـ placeholder قيمة افتراضية، وهي ليست كذلك.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4 ================= -->
+      <section class="sec" id="s4">
+        <div class="sec-head"><span class="sec-num">04</span>
+          <h2>placeholder and name: one is for the eye, one is for the server
+            <span class="ar">placeholder و name: واحد للعين وواحد للخادم</span>
+          </h2>
+        </div>
+        <p class="en">These two attributes sit next to each other and look similar, and they do opposite jobs. The <b>placeholder</b> is written for the visitor: it is the grey hint that says what to type. The <b>name</b> is written for the server: the visitor never sees it, and it is the label attached to the value when the form is submitted.</p>
+        <p class="ar">هاتان الخاصيتان متجاورتان ومتشابهتان في الشكل، ووظيفتهما متعاكسة. الـ <b>placeholder</b> مكتوب للزائر: هو التلميح الرمادي الذي يقول ماذا يكتب. والـ <b>name</b> مكتوب للخادم: لا يراه الزائر أبداً، وهو الاسم الملتصق بالقيمة عند إرسال النموذج.</p>
+
+        <p class="en">Which means: an input with no <code class="inl">name</code> is invisible to the server. The visitor can type in it, the field looks perfectly normal, and the value is thrown away at submit time. This is the single most common form bug in student projects, and it is exercise 2 in this lecture.</p>
+        <p class="ar">ومعنى ذلك: حقل بلا <code class="inl">name</code> غير موجود بالنسبة للخادم. يستطيع الزائر الكتابة فيه، ويبدو الحقل طبيعياً تماماً، وتُهمَل القيمة عند الإرسال. وهذا أشهر خطأ في نماذج مشاريع الطلاب، وهو التمرين الثاني في هذه المحاضرة.</p>
+
+        <div class="demo" data-title="One of them is invisible">
+          <div class="demo-bar">
+            <span class="dnum">Example 3</span>
+            <span class="dtitle">Two fields that look identical; only one is submitted</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + JavaScript</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>One of them is invisible</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    input { font-size: 15px; padding: 6px 8px; margin: 4px 0; }
+    pre {
+      background: #fbfcfd; border: 1px solid #e2e6ea; border-radius: 6px;
+      padding: 8px 10px; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Register</h1>
+
+  <form onsubmit="return send(event)">
+    <input type="text" placeholder="First name (has a name)" name="first">
+    <input type="text" placeholder="Nickname (has NO name)">
+    <input type="submit">
+  </form>
+
+  <pre id="out">Fill both fields, then submit.</pre>
+
+  <script>
+    function send(e) {
+      e.preventDefault();
+      var lines = [];
+      new FormData(e.target).forEach(function (value, key) {
+        lines.push(key + ' = "' + value + '"');
+      });
+      document.getElementById('out').textContent =
+        'What the server receives:\n' + (lines.join('\n') || '(nothing)');
+      return false;
+    }
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> type in both fields and press Submit. The output lists <code class="inl">first</code> only. The nickname you typed is gone. <b>Why:</b> the browser builds the payload from named controls only. A control without a <code class="inl">name</code> has nothing to label its value with, so it is skipped silently — no error, no warning, no clue on screen. <b>The fix:</b> add <code class="inl">name="nickname"</code>. Nothing else changes.</span>
+            <span class="ar"><b>ما تراه:</b> اكتب في الحقلين واضغط Submit. الناتج يعرض <code class="inl">first</code> فقط. والاسم المستعار الذي كتبته اختفى. <b>السبب:</b> المتصفح يبني الحمولة من الأدوات المسمّاة فقط. والأداة بلا <code class="inl">name</code> لا شيء يسمّي قيمتها، فتُتجاهل بصمت — بلا خطأ ولا تحذير ولا أي أثر على الشاشة. <b>الحل:</b> أضف <code class="inl">name="nickname"</code>. ولا شيء آخر يتغير.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5 ================= -->
+      <section class="sec" id="s5">
+        <div class="sec-head"><span class="sec-num">05</span>
+          <h2>The submit button
+            <span class="ar">زر الإرسال</span>
+          </h2>
+        </div>
+        <p class="en">The submit control is <code class="inl">&lt;input type="submit"&gt;</code>. It looks like a button, and its whole job is to say "send this form now". When it is pressed, the browser collects every named control in the form and sends them to the server as one request.</p>
+        <p class="ar">أداة الإرسال هي <code class="inl">&lt;input type="submit"&gt;</code>. تبدو كزر، ووظيفتها كلها أن تقول "أرسل هذا النموذج الآن". وعند ضغطها يجمع المتصفح كل أداة مسمّاة في النموذج ويرسلها إلى الخادم في طلب واحد.</p>
+
+        <p class="en">The default method is <b>GET</b>, and GET puts the data in the URL: the address becomes the page address, then <code class="inl">?</code>, then <code class="inl">name=value</code> pairs joined by <code class="inl">&amp;</code>. This is why you sometimes see a long address in your browser bar after a search. The demo shows exactly that string.</p>
+        <p class="ar">الطريقة الافتراضية هي <b>GET</b>، وهي تضع البيانات في العنوان: يصبح العنوان عنوان الصفحة، ثم <code class="inl">?</code>، ثم أزواج <code class="inl">name=value</code> مفصولة بـ <code class="inl">&amp;</code>. ولهذا ترى أحياناً عنواناً طويلاً في شريط المتصفح بعد البحث. والمثال يعرض هذا النص بالضبط.</p>
+
+        <div class="demo" data-title="What Submit builds">
+          <div class="demo-bar">
+            <span class="dnum">Example 4</span>
+            <span class="dtitle">The address the browser would request</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + JavaScript</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>What Submit builds</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    input { font-size: 15px; padding: 6px 8px; margin: 4px 0; }
+    #url {
+      margin-top: 12px; padding: 10px 12px; border-radius: 6px;
+      background: #fbfcfd; border: 1px solid #e2e6ea;
+      font: 12.5px/1.7 ui-monospace, Menlo, Consolas, monospace;
+      word-break: break-all; color: #0f4c81;
+    }
+  </style>
+</head>
+<body>
+  <h1>Search the course catalogue</h1>
+
+  <form onsubmit="return send(event)">
+    <input type="text" placeholder="Course code" name="code">
+    <input type="text" placeholder="Semester" name="semester">
+    <input type="submit">
+  </form>
+
+  <div id="url">Press Submit to see the address.</div>
+
+  <script>
+    function send(e) {
+      e.preventDefault();
+      var parts = [];
+      new FormData(e.target).forEach(function (value, key) {
+        parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(value));
+      });
+      document.getElementById('url').textContent =
+        'catalogue.html?' + parts.join('&');
+      return false;
+    }
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> type <code class="inl">BSCS 3390</code> and <code class="inl">Fall</code>, press Submit, and a blue line appears: <code class="inl">catalogue.html?code=BSCS%203390&amp;semester=Fall</code>. <b>Why the %20:</b> a space is not allowed in a URL, so the browser encodes it. That encoding is part of the protocol from Lecture 1, not something you write. <b>And why GET is the wrong method for a password:</b> everything in that line is now in the address bar, in the browser history, and in the server's log files. Forms that carry secrets use <code class="inl">method="post"</code>, which puts the same pairs in the body of the request instead of the URL.</span>
+            <span class="ar"><b>ما تراه:</b> اكتب <code class="inl">BSCS 3390</code> و<code class="inl">Fall</code>، واضغط Submit، فيظهر سطر أزرق: <code class="inl">catalogue.html?code=BSCS%203390&amp;semester=Fall</code>. <b>ولماذا %20:</b> المسافة غير مسموحة في العنوان، فيرمّزها المتصفح. وهذا الترميز جزء من البروتوكول الذي درسته في المحاضرة الأولى، لا شيء تكتبه أنت. <b>ولماذا GET طريقة خاطئة لكلمة المرور:</b> كل ما في ذلك السطر أصبح في شريط العنوان، وفي تاريخ المتصفح، وفي ملفات سجل الخادم. والنماذج التي تحمل أسراراً تستخدم <code class="inl">method="post"</code>، وهي تضع الأزواج نفسها في جسم الطلب بدل العنوان.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 6 ================= -->
+      <section class="sec" id="s6">
+        <div class="sec-head"><span class="sec-num">06</span>
+          <h2>What happens after the click
+            <span class="ar">ما يحدث بعد الضغط</span>
+          </h2>
+        </div>
+        <p class="en">This is where Lecture 1 comes back. Pressing Submit is the client sending a request; the form data is the body of that request. From there the server does one of the things a server does with data:</p>
+        <p class="ar">هنا تعود المحاضرة الأولى. ضغط Submit هو العميل يرسل طلباً، وبيانات النموذج هي جسم ذلك الطلب. ومن هناك يفعل الخادم واحداً من الأشياء التي يفعلها الخادم بالبيانات:</p>
+
+        <div class="flow" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:20px 0;direction:ltr">
+          <div style="border:1px solid #cfdceb;background:#f4f8fc;border-radius:7px;padding:8px 10px;font-size:12.5px;text-align:center"><b style="display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#0f4c81">1</b><span class="en">Visitor fills the form</span><span class="ar">الزائر يملأ النموذج</span></div>
+          <span style="color:#9aa3ad">&rarr;</span>
+          <div style="border:1px solid #cfdceb;background:#f4f8fc;border-radius:7px;padding:8px 10px;font-size:12.5px;text-align:center"><b style="display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#0f4c81">2</b><span class="en">Presses Submit</span><span class="ar">يضغط Submit</span></div>
+          <span style="color:#9aa3ad">&rarr;</span>
+          <div style="border:1px solid #cfdceb;background:#f4f8fc;border-radius:7px;padding:8px 10px;font-size:12.5px;text-align:center"><b style="display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#0f4c81">3</b><span class="en">Browser sends data</span><span class="ar">المتصفح يرسلها</span></div>
+          <span style="color:#9aa3ad">&rarr;</span>
+          <div style="border:1px solid #cfdceb;background:#f4f8fc;border-radius:7px;padding:8px 10px;font-size:12.5px;text-align:center"><b style="display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#0f4c81">4</b><span class="en">Web app receives it</span><span class="ar">التطبيق يستقبلها</span></div>
+          <span style="color:#9aa3ad">&rarr;</span>
+          <div style="border:1px solid #cfdceb;background:#f4f8fc;border-radius:7px;padding:8px 10px;font-size:12.5px;text-align:center"><b style="display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#0f4c81">5</b><span class="en">Processes it</span><span class="ar">يعالجها</span></div>
+        </div>
+
+        <figure class="fig narrow">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAdIAAAIWCAMAAADUL/w7AAAAwFBMVEXz8/Px8fHw8PDu7u7t7e3q6urm5ubh4eHd3d3Z2dnX19fT09PNzc3KysrHx8fExMTAwMC9vb24uLizs7OysrKvr6+rq6uoqKimpqajo6OioqKfn5+ampqXl5eTk5OOjo6JiYmCgoJ9fX14eHhzc3Nubm5sbGxra2tpaWllZWVgYGBdXV1aWlpWVlZQUFBISEhCQkI9PT04ODgzMzMvLy8rKysmJiYhISEeHh4aGhoWFhYTExMREREQEBAODg4NDQ0wl/DvAAAhd0lEQVR42u2diXqizLaGMU5xCs4d44RTWlRExRGVdf93dWoARSXG9LDPH/p7n73TKhYF9daqWlWJ/ooCAAAAAAAAAAAAAAAAAAAAAAAAAPAvk2oPdL3sPcv2u97DocF4954l+TOj9Ss1tPQfXysQqXZ0ffjvKFBXq6x4UF9Zf+B0VZsYmve0TBvv4YofWHrP0vwZPdzOKTV9ejyh3pcuKWryqvb/jtIC0Yt40KbD758tvqbpm6o+ByiNx+P1s9IIe6o/rtT/1q8qbdO2W1RVKP01XohS/ueJvL8p385KxVD8v1FqkP5vzX1/VmmV1neO/v8oXVDjX1ea7uiG3lEj3jTWGEw6xVO+06wq0ULP6GVvT1VvNoe0aTLkGYtvjB8PKr2q1UeSnXBGJj9vwVOqapPeKf4TNXY9tWjQ3WVZoQ3p7KerNVnvG90fT+dLTrEbHOv1GKummu6xxC7XH1VDprR9EJmL17Ubtkxk4m66SfO4xV9wEjen2pCHTI+m/OHmMaVXtfrJnU4r38+UavzJoS6P50XiRbNUUHZ8KirTo/xaPDG9926pUhev9BWVVuxETp3dhVMNldK8Q6Natti2ZONq5Pwsqa2tNx8xpeP9sNUY2LdKy9VqjzZVRkZGab3ee1DpVa0XJNgJTZry875IpZbdKb5atBXdrHAks/ryuiArIE7TrNCa+uxnRTzd0/xVZXFrRTylHXveedNmA6aUxqU5010yyAiV0i4t5bAklKVsqstIcVRX6XEj3v8cCzpbjVaXlh9UelnrZ3MpcT/Pe+KDemRBOvcT35yXTpdYVD/XaPFukDlQzVN6HIiekGZKDzGlRJRRUhcX/f2V6mT6jg68ZyYNvJHs3v7Aryq9rPUzpXIBPaO2SMhsOSd0aPGZ0tjevfiJV92W1l7XVPmlZ4hY/3AOoVLaZs7OocLSkrbAoJmr1In/BaWXtX6mdOTLfLu0klfYo2PsE6UZHoOcppeYb8/Zs8p7SkrMuTbFw6SUJz/HxXvuOuNxG6F1f1D6VaWXtT62iBmJgWNyvkLX18dKi+S6qpATdZU2z0pZlCdpJ15Nfmel+bNSmRTGtbnDkj6DJ4WRI/VLLkUvPfobSi9q/ZJSk+UzHvFPlP4gJ+K5TXoZb/iUvhCp3r7ZKcesm47M+pbXOcffUnpR61eUDmn6yR2elaqeyVeylfAqZfNLwU0vVhd50T4ilpaDP6i0Qlv/VkL/RqBb6y3DD5VqZD2s9NnrvprXt0Kp9Gnv3vFl0pmnfVSGbuLPKc0R5S7OtY1czwL7wE0g1t+mHyh9caj4qNIIW6K6e4SjECtlKjd8c692pDcx/pZ4M0d0qS5q0VTcXqZX+H2lsTVNfJNlziHNnf4uaw067z4XrJQF8FIkA4l269N1aYvsotw/yYZZaXJL+7mxdNwgndLa6BtsCS77fn5D22l/vHCo/FWl2nQ6ndOe/Zx627F1osNy2Tn3Jtotl6XbWm+ILulozWZagNLkgo7muz6zP9rN9ymNLdj1DGZ0mk7CqVRJjcUeaFcGTEvs4NKi5Bkf78USZpD6qtLxeXVROs2ms925PZWItmAn/xFQ6w3P75Z93uP1K1WinR0vuxurnypVYj/5XvLutHIJqVI2ZqmV3HkBkMxXi2l/hGQrhfTfHyyuav0S6XIpG3vsrbGXSiaiAAAAAAAAAAAAAAAAAAAAAADA/ysdq4RGCBc/6QcaAUoBlAIoBVAKoBRKAZQCKAVQCqAUSgGUAigFUAqgFEoBlAIoBVAKoBRAKZQCKAVQCqAUQCmUAigFUAr+IIVGGo0AAAAAAAAAAAAAAAAAAAAAAAAAAAD+Jt2Jn1c0yPenRj72+AukEBCxfEqHaI+QhSmCNHRhiiANW5giSEMXpgjSsIXpPoWmCFmYIkjDFqYI0tCF6U+0Q8jCFEEaujBFkIYtTBGkoQvTNtoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP5jpFIR+aBocAr+Y9l+94NCup74SiVPmdRT8JGBnv2kbKVfh6XHKU83RAezwh/XxUdV3i4O0ya4XI7o+fFaKos90XHeDfpLzx0VPyndo4mvYjUBa3eIdByi1ZrIEpEUj8eXf0OpznrKZsWqqv++0hXV4O0OXaJ+UlGSnbn3ypXSRF79faV1crpqRIlX57+mNJ3PQOmDJG1yp8rEB0o/5CtK59R3H8V/SekFUPpJkNrXE5NfafGN4f9vo+XbQ6NfifiVpptNGULpjm7oHTUSkBnZVPY/L9Zl5Bfkv0xpsqG/14XuZLOa7ullJdcfVeW7a/wi3JQt12w2N6Szn80M7AWyJl25o3TKs6XzXJoYyU9vWz6lWXYKYbF9kAcbt7XEHLpImyfUE/+OaCCV1le85ILnTiqt2BOnznI2Rzrd82PuXNo+fxkLQjUQ1tate0qL9XrvrDRmkd0pqfXp7qz0ZUN9YTTv0KiWLbatAKXsnKv0PaX2pqEyiVaEK6VxaU5klgwyxLve6vWppzRTrVZZjexnFZ+SCiRD9HpP6WXGq9FOLiArJ6Xq1rXDhvDl0+WkfJEe0d5oZD5UeuCHMgeqcKWHmFIiyiipc83IeB+mSFR4WGnUps5VelTYnV7SybxTkSZGT0uLBSuV4WjQVAy8oquxgHUOUPr1bQai/MNKMzx0LpS+2V6MilmudWcLIKXNj3y6TAcqbbunsLhS9iNFe/bcpjiUfpUsUfVhpRU6Ri+VMklLr9XjFnu+eM99XFmiahCPwwClcvSvkc2VLljaS3y63lISSr9KnO6nRxdK66Kd/Ur3jTWNTufS5g7LUo17aUtfBvqN0rLbZ5wolP4uW9moDyktECUulVaUouPf4kvUTcedF4N54WXOSo3TIsbtMxtE6W+j0zZ29dKC2sFKny8nXrmI6dHuYs0/oH3k4+oiBzHQ6+6XWM09pTLH6tD8EaWPbm/9q6uYIzXd1vZeMi7jzLeIWVwckUqjc5r7O0We9tHbarydQ1UOvF2ZHaf2nlKxd6FYfNvwc6UmaRB3hxEdxd7Aj6n3Sot2PyKBStmSp8vXns+6b/coY8v923aJF4roNA/aahiJUM5atOTvqpKjssmXZUuuUjEwtOiYekTpkKwkxN1JkCZE26m5cQNF7hHRZrnk06Y2nU7ntGc/p2IztufQajwwd77dI0VpkFMWe4dro29s6Ri0Bb8iWpsTlj7txXmeVrQ3Ritr6imd0Wxgkphhb5SOWO0r2vCLkPGfOZC9mM2KkPfhLoDYX12dJ9DEkP9ik7fm+LyjWpJxuhSbvh2/UjZSb9iDlvymx0UpqI63qdhqIMNd4+T4Nu48dcp4i/0Dy581JUjp5nwR7givGqs99njvkiyVMpEH35vIV3LRD06TrxY//MrkeLZUeTknzNFc+XLwjBfVKEwAAAAAAAAAAAAAAAAAAAAAAP4JOlYJjRAuftIPNAKUAigFUAqgFEAplAIoBVAKoBRAKZQCKAVQCqAUQCmUAigFUAqgFEApgFIoBVAKoBRAKYBSKAVQCqAU/EEKjTQaAQAAAAAAAAAAAAAAAAAAAAAAAAAA/E26Ez+vaJDvT4187PEXSCEgYvmUDtEeIQtTBGnowhRBGrYwRZCGLkwRpGEL030KTRGyMEWQhi1MEaShC9OfaIeQhSmCNHRhiiANW5giSEMXpm20AQAAAAAAAAAAAAAAAAAAAAAAAAAAAACAL1PRH//7s4z+734042nFsaaD3H/+Ujs0ffi9BdoHH8ipidAr9T7o6Qz+CaUrqv0DSjvpdKY4ImpAaViUtvi/0Q2ZUBoqpcqANvKVejOlpBpjvR6TjaON9VaGPyo1X07Fkk0R0/HWuzHqlWLuq4laz+jVot6zZjOq5DRjUAqq+E5RVvApWRvqbe9gqqW/1+InpVdFr85bH4yaz57SeLk7Mrq1pJxHm83mhnT2s5mRSVR7YOjtfEiVRiwy5CtbqtTF7NpnT2Lv4qHNBfZIPxWr05zr3sp5eCRfzK/Es5n7UZcsUVwXr1QCwuhOUVYwJZ7PZSqjbviTaddVelX0kuc5P7R6k0oztnzrWmhrn7/HRYTq0PtygVgIlT6l+3QseUo79rzzps0G4q6P3Xx5TPTKFhFknYr95MITG5o1X/J1UzZu4Uhm9eV1QVbUU9omQ6t3V9Wbau8WZQUts1bsOaSJEcGm+Q9VO9hS6VXRK+a0aaiNtS2V5pxps5grG3TgA0ymWq1uqM9+VkXXMdbdVzXf3nidOTxKj/u9Q84oo3hKjwPhJM3+d5BJ04isiJJ0nNMCYMH/Q5VFOsrvQxEvRxakR/hYt5EmuJn9mxj9kjfV3i3KCs6iYi4QfahHy7gYGKTSy6JXlOiY5fL2UmnCvanpaYDxz6U52fVUctIhU+o4Dht9rNZJ6fo0EHVpHXXtFBXFIhbILx02jMaP9MwbeRc/n6lKdtxNYxae0g+7/92irOAPKW8nL0h0kaeNVHpZ9ArDHZwnl+lR8zTABKVHm3D9h1TlwBvLtLfU85T2TkdHNJYP1jxah9ThPyyeUC7Ziy9E+vkjol1atQU9OsZcpeWPqr1blBXMeJMxizQiVbxrLHVdFr1i4Y4QTU9pRK22NE2ndaDSZLGuadr6P79++7WM980bz7bUPB2diRxJTFFdHh+sTVd7SrFEQwxkPPlZjdzkZ+L7XkDPSObDeu8VlSrZ8EmUFAqlwb4bgRdFr9hR3Y17qfTV+36lTYDSpL53j7ZCqfTp6D7Y+hJUi8clx6QBb+IN+3+X9emJ26/fprxR5nn5FrPkET8H2UfcKXqptECUcGN5elv0ksiRqu5cLZRWHDJblWKxQ9tbpdEZbXv1UrG4DKlSdrO9G6VTevfcamLSSbedZ8tg7/XiL1Yc2bSJi+T4aifgvtI7RS+VZrxg973rXPSKtTvE1KTSpTvKNIOUvtE27RYKqdJtgFKvFaM70RIG1aZzpb9LncYxMbgR8YDRfGuch5R+WPRSacyhktu/prdFr5jxCUKckStNOG5v6J2ULunNe2/PXdnGnZAqVcXa80ppgw5JOTU5GbFW/2l32aDWu0hlI3sq8LTF4Vnx15QGF71UyuZx8Yuy5OFCqVv0ip7I23iaxJUmSZ6XLY48paabP4m1tenqD6PSaKq+pnXyRmlsTQZLQVMWTaR2m2Wf0Z0t26XSiEvvcr06pKXYMUy0W58qvVv0Sukr2UxedOKuS6+KXpLaE/+laovkwLuhyRMzyopuT+OO5a2S2Zv4bxRLu/ApdY5HvjDdFZQbpUrtSMvhZEvbrHgzm8AifPyVywqNduZAX5ObQyUXdDTf9ZntjuD3lN4teqU0YpI9HVrHuVR6VfSKLtFsYNJMKmXWNsPR2u6flGYOZC9mMx688RU5s77pGIvQKeXf5bcytYQSoFQp8M1Wx0x5w9ZIBIgtNiCKs4PYQG1H3BSys+PPd2P1U6V3i14pVWKjIztUd7ftr4te0baJDu/etr3GN3lXxcpJqaIabBkmc6TMjG9fj6LzcCn9nOdS4cM/BIirlXI26nshXS5lH9sE/1LReFF9ulP0gqha9PWkhFp+/vgiMmU1qgAAAAAAAAAAAAAAAAAAAAAAwP+ajlVCI4SLn+H63AKAUigFUAqgFEApgFIoBVAKoBRAKYBSKAVQCqAUQCmAUigFUAqgFEApgFIApVAKoBRAKYBSAKVQCqAU/L9TaKTRCAAAAAAAAAAAAAAAAAAAAAAAAAAA4G/Snfh5RYN8f2rkY4+/QAoBEcundIj2CFmYIkhDF6YI0rCFKYI0dGGKIA1bmO5TaIqQhSmCNGxhiiANXZj+RDuELEwRpKELUwRp2MIUQRq6MG2jDQAAAAAAAAAAAAAAAAAAAAAAAAAAAADge5DW9cgfOtXQYLxfvNTu53/1bL9R9Df4o7Xq+t/50N5i9XZ63F/d/F3tC9F9pS+r1SL6UE0r/oGJ5cVLc2o9eJkp9er2Hy/6J/mjtR5Jfexev3yR3dPjGfW+rLTLPBUfqikej9d/Wal+/XmoECvVf/OzX2ManR6vqfllpQtaUv/Ryt6ulObyz7+q9PGif5I/WuvfUtoh03sYPd7G22dKU7R/pdWvKv3CvBPCTy3+LaVvZyFpItEHE7We0atFT0qz7Umv8lG+QGZ8Tzn5pNF8fm6OBvW4ePbcbChZbdItBStNvnEy54OJt66ha/IjFRG1MzT6DXk02Ww2Z2Syn81CYNFMSx9rBfcszeZTsjbU27HgCy41VSVRHY61pHJ9r+JUjb4xaMTdZ2pbH7WzARccaTTd+S7abMrATTUGk84pJCKvfWPSf0t8cBHdiZbzlH5yr/X+ZKxVol9QqtIhosS29lRRCrTjr+RFHkOzlKu0aPOno+AmMklj/+/IJweqibIz0Vx5Ohb34lPB0SCleVHLeWqqbMQLR5GtLd2PiIuJIHf9fTpXRZuiFhqIK8wSpcRFzIOb06BeVtzQ4uZeFeVJk6faifaN9R1xEa2ACza9tKNCO9EBGra8QNkbku7XFqyDLiE6FKctuUrv3mvdoYsrfIQEawLmlbYRpU5z9kLhSGb15XVBVlQqtWc/VO1Ag8DSB3pRNFFOKLXXdbWxoZlsAseeVfOd4zkBu4jSer2+OnupE5l1tdzZis/JbBdaJVfs7cXxRLVaNWnKflZfAorWiMblQvcoPwbHlFpmrdhzWF8LVjpcrnv11mRxc698yCO9+vJjcBT1TMnW8vzE9dta67SWE9KIdP6PRs7Pktraymes6ForvPzQA6ekHh07+erMdqTSu/fatof1/EttQevY4043lFdatKEMu6wxGwYWJFai8Y1oE6bUiotb2CcDCtdoE2E9y3l2le55984eqSB7tSjaol3ig7n0nEAmNjQUbZQUt+lOMtppVvg4441YMsFryO9mYUpn3M+ArA+UHuUgkr65VyXvuPZeeExUyc7KuWWTuKk1sRf3qMRt4hNLypYlWVPwS48d3BMFjRRJW2ShcRbIn99rJuE1T/1xpSbVWFfrsCJDHk7sRuJu3rSQSkXYRDeBvV7my16mfKCJ20dHUqm4//iOGp8q1WgbcPsZouRnSotEouWjazEaMKU/5Mu7D5Q6Oe/x1b2y6zYvcnk5uiR2VL29YEMOW6+0eRIdyPRacyCSRip82OAt2sbkvxfp0Z17FQ09+MKmDnNlrTOsyJTe+Dpz1Raw4SEmlOa8AStgVtjxIuwapq7SputnLpVmXMO9T5X611LyDstNTet4p7ijtOFNWPIUWbcI+zcerHTuW1Nf3Cvrmg3fvbGRXB5dnGeO8wVXpUtDruBYRiPfa4hJJ7KlmfpRgw/c1sqclN6913ih1tY087p97qHRIOFMlM1csXgVE9+X+2WE0qRrfnpbtkhOUnTVfVwqrboTzUYqTbiXOP5UqX/Hgw8OpncN2c+Udj1HfdGanspzp79WOj49vrrX+MWmSdZ3cHR7wbEtH3HZ+KvK2evE2stqtkYrFnwFupfFqJ/e61Nn6x6cPK60QtMSG1yNfWzHFZhkljziQmncndNnQR3OHjLGJF0e3CZhiqXSp4tueU/pivwfH05tydJeS8XKA0pPY15HzJ6fK+375pyLe2XD5cv5jQWiuncwF7B7NORm3O2wyJH63ntlE+THXMW6ETjTyTH0SSq9f6892o8a5WLRIONxpRladNi5NSqL2LqKRqY07dYz+WDbVqC7ixh3tlhJpc9uMOifKjUvtqCGNIu5Xj5Vqnl50Lu48s+V9nzVXNzr0558y+9nCtgJ8Cllk3WMzSly/ba8zTQiud5GJktXjNxxwq3g7r2yXlZxZ5UvKI0et4YdZZ1SF91du8wUX7yJ3rzd/+WLqHaNo/PElyvV3K5lSqWq2w6d04iwjQS30PAiM5m7k9q55w4/VFqjXdSdsodfVHp1r2zm6fie7ej1ntLImirJ4yldCMpeWB6sBe2Kz7x1rvrZvVa8RGH+FaUs1LasOWN7uaZ6cS52BZlScbHPx3Pa59tM3EQ8twWhdOH22Z68ZBF5KYfK5z6QC26h6kVMWO7MOj3dZud6Kj8VzTjyypIH0TZfUXp1r2wM38T97zTvbtv3aNzy5vF2YMJ+3oTxUyYnJed+cct37/XVzclV+pJSdq6uSNpklxrSUswoiXbL3Wpgtp4mtIwE3ODotOHfE0rFHWvy64yY0l2ejQIGWV7R2JomqeAWMmkpbL/VxVC9josTnW6zRvvcB407IYudM2bI1fhXlF7dq5Lc0pSbiXV5Xek9dUX8F8bxIKU5sudeBhC1aCqqy/R43850xJSTsylgI5UtpA123vxOKr17r1m5hkxbX1Pal+N1zx22kws6mu/6zBb3zpTO7OnQosNtkKac0/pXF5PkgVgyP5jJLsJ3j+a2wYruy4pvj+iwXPKum5oydmSxnyKWsyvam4OJJW4htyfbeGeLh9NtRpd0tGYz0emuima3tJ3oKzrWlK8qvbxXRflhszy1P93INKl5oNWkb6zkGa8vmMcXHb1fzOQ3tJ32xws5Iql0mOkD9sQM+p1HeU/W0LDncvfo/r2ypNzqG7vVl+ZSlsyIlUjVO2W0sxP7nGNVKk3wJHsT8DvRpiwoBwg+qRyoMDyysG67c8UxMbsuWpnt5FCeOaf9cvCKD/n+qjMVHbTME69tO366TeX53bLdfc/roimTb4Su8sqXlV7eKy9lsusnW5ejaG4udlgXnaegC+aBdZ4NkmOxPbwepIR+cVq7H7zPXOBrnlnC3eO9e68JnV3CcZ7qfUlpAOlyKetbUyXLmYf+WoUpVeJFNeptcx/Z1ZUzD9cayVQKXq+P5iqPF1QShdLzH7rX+EtVPYuIq1X10TNHs5VC+vykVHmJf7zMKPv62/17fS4W4/9/vwA8XGyDCaXgewOlUAqgFPyPeX72/z1F9PkZTQIAAAAAAAAAAAAAAPDoWCU0Qrj4KT/rAKAUQCmAUgClAEqhFEApgFIApQBKoRRAKYBSAKUASqEUQCmAUgClAEqhFEApgFIApQBKAZRCKYBSAKXgD1FopNEIAAAAAAAAAAAAAAAAAAAAAAAAAADgb9Kd+HlFg3x/auRjj79ACgERy6d0iPYIWZgiSEMXpgjSsIUpgjR0YYogDVuY7lNoipCFKYI0bGGKIA1dmP5EO4QsTBGkoQtTBGnYwhRBGrowbaMNAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8QrbfvXM03ujpevt/Xes3ob9iLE39LfLfuq4ybT4+mFnzj19Mf7uSqKpGH6/1uzDyPum5yHwfpQZZ7bz6+xecInoOo9JFOp0pDh2aP/2XriuRVz8+uKP6H6nkRundWr+P0pn4t0NU/S7XnCDK/B2locBTGneoIx7Umykl1Rjr9Zh4WtDGesvXgPn20OhX3Ik3Uu5MfjaT3rF0Rzf0jurNyvnu2Bi2T5/cV9v6qJ09JTitd2PUK8UCL6r4xvD+i2zZZlXJtEYD9/uRSs2mRqQ1m82yO7G29LFWOOluNqNKTjMGJUXJNfMFvZ9TyvpABl+y3p+MtUr06kTN+G2tivL0o2v060mvVlVRtUlP/UZKlQ3p4t8tVepicu2zJ7F38dBueA3mTr2W7OSmeLJ227N9kAflmyMTd5KW/SHWd8QnSlvyvYWtPDgKvKgpP+TNai2aF+zz54snp2/ukOlRcy+eDNzOkSWK6+KVitKmGTu4abCad/zzN3VHFpyl5IR84vm2ViU1kzeXd2vtafzpof59lCa8KN1Sx5533rTZgD0Z0rGbL4+JZIjELLI7JbU+3YkiG1rV1fKE9sJa3qFRLVtsW1KpRoduOVvubjJue9lavtA9ylmQFZ01X/J1M1hpsV7v+ZSud3q5zAyIEFGrVdblGtVqVTR2jWhc5uf9eVLaJkOrd1dVpvTQqbHkeFi2iK942vawnn+pLWgdkydqENXZiaqx21ojFm2a6uvc/YKQCVl2p/hq0Tb+bZR2ebeWSo8DMTKxW0kfZMiNyIpITTs5coq39smKy+4+lWdYygQrIX6abtTHRHtVyRYl27Thh4t0TPveezfjbRH1+L8WDdxXnolS55YXvaLhfTcLU7p/EyN7kkcpvyx2ojpN+BAta2P9qf5pxluTHTVuycFhIpvnef8N/gudLOPNZnMVNqDOIq7S9WmC69I66rZTkS/jbDeS5cR0FC9yP8RnHJ1M/4lX/vcqC5Jr+MROZGF12sUfXcS06JiUFzO9VcrqFl0lunYrYJdqeOdo817V4JdVuLi2sdc57ig1RSfgte9jMkrF0xm1v4FSl7mbx2xlTLgHx/LBWkRr5iLTLJKjtQW2cNsmaiX8a8dN5bSOj7KBUb5Xun0h0lMPK117c+qt0oZ7kGkaeUrLZ6XvvPewnqC6ZeOFWlvTTG8Kv6N0TU2ZfMl7nrhFJr7W+e8qtS1rMR2cxpOtey+yT/blg7kQUaGjb7Ol5fsiwIYco+i4eM+5h3M7llaZ3aTX0CdE2/AMZjWqPKZ07tqzbpV2Pc99dwLJ+rpdm1/+Dx61OVH2qeMmZW4E3lEaddx5KC4HKE/l6DT6f4OM96z03NCWN3ia4k7YcOl7Y4e2JQ/RwnFtzlJKx3CbOzVY8WS5x3tBgeUh3nul87cpz1Tn+d9UOvBG1I57lGe8Hynt0X7UKBeLhjc2f6w0Se6sEnHE7BkapVM+ckm3mhTjG1nfaH+7CVA3nfNcpqQ0FrltKeFmRRcrjmzaxH9Pqea9+O7OtHeUprwMcPy5UsV2k/ykvPLQKB267RTdUU02pS+qVJkVXTOgve83AJGFDKMdBX2T8uvFCX9FaY12Ubf3DT9TWvHm3bmn1Hei61qXohOLu3wOk9IGHZJyCeJkZN56jkAlvr7IaU/bS7SPXgzPpkyWzID3RvZU+D2lGUfuYybd5dY9pa9kx11L7m08Ha8Gj3OtbCXgztHrSJiUxtZksBQ+Zbn5BFsydPna81mXEWKL0Iu+iiSqXeL3HtFdAz0xZyYs2RbpPXWF6cKYN2ulEZeWnMTvKeWrC/Y4ZnhLrztKs3ISSFvndc6SRtHgWrOOCNOiTS0lTEqV2pGWw8mWtu7ebM+h1Xhg7mSaxNLWhT4wN7LNp7Q2+saWjkV3MlqMe+ae1nK2ah5oNekbK9niGu3Mgb6mwDhXtOl0Oqc9+zlVP1OaZRc30Vd0rCmfpkcTIqtv7FanuZQlfLSZz2bJ21rZBEKzAcvh5rFwKVUKPGt1zFMLFpdiI9Q18UP8Kvpgiu2alvymx0XJnYfFMcfwlhS5udhhXXR4mBdnYj943Q78xfv4vOIpfaZUSZn8vCtvTr6nNKGztx7nqd55/vgxWztujnRZK+uEO35v7zHluyn9lOdS4WJwTOQrufNglSxUXk6Hk/lq0feVyZliNe9PoOJqVX0+P6mUs9E/coWJQunRX5E9F4uP79FGMpWXmAIAAAAAAAAAAAAAAAAAAAAAAOA/xv8BctrIZforo14AAAAASUVORK5CYII=" alt="Flow diagram: user fills the form, clicks Submit, browser sends data, web application receives data, processes information.">
+          <figcaption>
+            <span class="en"><b>The same five steps from the deck.</b> Notice that the browser's job ends at step 3. Everything after that happens on a machine the visitor cannot see, which is exactly why the client cannot be trusted to check anything important.</span>
+            <span class="ar"><b>الخطوات الخمس نفسها من المحاضرة.</b> لاحظ أن مهمة المتصفح تنتهي عند الخطوة ٣. وكل ما بعدها يحدث على جهاز لا يراه الزائر، ولهذا بالضبط لا يمكن الوثوق بالعميل في فحص أي شيء مهم.</span>
+          </figcaption>
+        </figure>
+
+        <p class="en">And then, depending on what the form was for, the server does one of four things. The course lists them exactly like this:</p>
+        <p class="ar">ثم، بحسب الغرض من النموذج، يفعل الخادم واحداً من أربعة أشياء. والمادة تذكرها بهذا النص:</p>
+
+        <div class="refgrid">
+          <div class="refcard"><code>Store</code><span><span class="en">Save the data in a database</span><span class="ar">يحفظ البيانات في قاعدة بيانات</span></span></div>
+          <div class="refcard"><code>Search</code><span><span class="en">Display search results</span><span class="ar">يعرض نتائج البحث</span></span></div>
+          <div class="refcard"><code>Log in</code><span><span class="en">Log the user in</span><span class="ar">يسجّل دخول المستخدم</span></span></div>
+          <div class="refcard"><code>Register</code><span><span class="en">Register a new account</span><span class="ar">ينشئ حساباً جديداً</span></span></div>
+        </div>
+
+        <div class="warn">
+          <span class="tag">The gap between the click and the answer</span>
+          <p class="en">The form does not "work" by itself. Between step 3 and step 4 the request is travelling, and if nothing on the server is listening at that address, the browser shows you a page you did not design — a 404, or a "connection refused". When a form does nothing on submit, the usual cause is not the HTML: it is that <code class="inl">action</code> points at a page that does not exist yet.</p>
+          <p class="ar">النموذج لا "يعمل" بنفسه. بين الخطوة ٣ و٤ يسافر الطلب، وإن لم يكن هناك شيء على الخادم يستمع على ذلك العنوان، عرض المتصفح صفحة لم تصممها أنت — 404 أو "connection refused". وعندما لا يفعل النموذج شيئاً عند الإرسال، فالسبب المعتاد ليس HTML، بل أن <code class="inl">action</code> يشير إلى صفحة غير موجودة بعد.</p>
+        </div>
+      </section>
+
+      <!-- ================= 7 ================= -->
+      <section class="sec" id="s7">
+        <div class="sec-head"><span class="sec-num">07</span>
+          <h2>Password input
+            <span class="ar">حقل كلمة المرور</span>
+          </h2>
+        </div>
+        <p class="en">Passwords should not be displayed openly, so HTML gives you <code class="inl">&lt;input type="password"&gt;</code>. The browser hides the typed characters automatically, replacing each one with a dot.</p>
+        <p class="ar">كلمات المرور لا يجب أن تُعرض مكشوفة، ولهذا تعطيك HTML <code class="inl">&lt;input type="password"&gt;</code>. والمتصفح يخفي الحروف المكتوبة تلقائياً ويستبدل كل حرف بنقطة.</p>
+
+        <div class="demo" data-title="Password input">
+          <div class="demo-bar">
+            <span class="dnum">Example 5</span>
+            <span class="dtitle">type="text" next to type="password"</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Password input</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    label { display: block; margin-top: 14px; font-size: 13px; color: #5c6572; }
+    input { font-size: 15px; padding: 6px 8px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Two fields, same text</h1>
+
+  <label>type="text"
+    <input type="text" name="shown" value="student123">
+  </label>
+
+  <label>type="password"
+    <input type="password" name="hidden" value="student123">
+  </label>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the same seven characters, once readable and once as dots. <b>Why:</b> the only difference is the <code class="inl">type</code>; the value is identical in both fields. <b>What this does NOT do:</b> it hides the characters from someone looking over the visitor's shoulder. It does not encrypt anything. The value leaves the browser as plain text, which is why a login form must be served over HTTPS — otherwise the dots protect the visitor from the person next to them and from nobody else. And the value is still fully readable in the developer tools, on the page that holds it.</span>
+            <span class="ar"><b>ما تراه:</b> نفس الحروف السبعة، مرة مقروءة ومرة نقاطاً. <b>السبب:</b> الفرق الوحيد هو <code class="inl">type</code>، والقيمة نفسها في الحقلين. <b>وما لا يفعله هذا:</b> يخفي الحروف عن من ينظر من فوق كتف الزائر. ولا يشفّر شيئاً. القيمة تخرج من المتصفح نصاً صريحاً، ولهذا يجب تقديم صفحة الدخول عبر HTTPS — وإلا فالنقاط تحمي الزائر من جاره فقط ولا تحميه من أحد سواه. والقيمة تبقى مقروءة بالكامل في أدوات المطوّر داخل الصفحة التي تحملها.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 8 ================= -->
+      <section class="sec" id="s8">
+        <div class="sec-head"><span class="sec-num">08</span>
+          <h2>Radio buttons
+            <span class="ar">أزرار الاختيار</span>
+          </h2>
+        </div>
+        <p class="en">Radio buttons let the visitor choose <b>one</b> option from several. That "one" is not automatic: it happens because the buttons share the same <code class="inl">name</code>. Same name means one group, and one group means one selection.</p>
+        <p class="ar">أزرار الاختيار تتيح للزائر اختيار <b>واحد</b> من عدة خيارات. وهذه الواحدية ليست تلقائية: تحدث لأن الأزرار تتشارك نفس الـ <code class="inl">name</code>. الاسم نفسه يعني مجموعة واحدة، والمجموعة الواحدة تعني اختياراً واحداً.</p>
+
+        <div class="demo" data-title="Radio buttons">
+          <div class="demo-bar">
+            <span class="dnum">Example 6</span>
+            <span class="dtitle">Three buttons, one group, one answer</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + JavaScript</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Radio buttons</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    label { margin-right: 12px; }
+    #picked { margin-top: 12px; font-weight: 600; color: #1c6b47; }
+  </style>
+</head>
+<body>
+  <h1>Favorite color</h1>
+
+  <form onchange="show(event)">
+    <input type="radio" name="color" value="Red" id="r1">
+    <label for="r1">Red</label>
+
+    <input type="radio" name="color" value="Blue" id="r2">
+    <label for="r2">Blue</label>
+
+    <input type="radio" name="color" value="Green" id="r3">
+    <label for="r3">Green</label>
+  </form>
+
+  <p id="picked">Nothing chosen yet.</p>
+
+  <script>
+    function show(e) {
+      var chosen = e.target.form.elements['color'].value;
+      document.getElementById('picked').textContent =
+        'The form would send: color = ' + chosen;
+    }
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> pick Red, then Blue — Red switches off by itself. <b>Why:</b> all three share <code class="inl">name="color"</code>, so the browser treats them as one question with three possible answers. <b>Two things to notice:</b> only the chosen button is sent, and what is sent is its <code class="inl">value</code>, not its label. That is why every radio needs a <code class="inl">value</code> — without it, the form sends <code class="inl">color=on</code>, which tells the server nothing. Also click the word "Red" rather than the circle: it works, because <code class="inl">label for="r1"</code> is wired to <code class="inl">id="r1"</code>.</span>
+            <span class="ar"><b>ما تراه:</b> اختر Red ثم Blue — فينطفئ Red وحده. <b>السبب:</b> الثلاثة تتشارك <code class="inl">name="color"</code>، فيعتبرها المتصفح سؤالاً واحداً بثلاثة أجوبة ممكنة. <b>ولاحظ أمرين:</b> يُرسل الزر المختار فقط، والمُرسل هو <code class="inl">value</code> لا النص الظاهر. ولهذا يحتاج كل زر إلى <code class="inl">value</code> — وبدونها يرسل النموذج <code class="inl">color=on</code>، وهذا لا يقول للخادم شيئاً. كذلك انقر كلمة "Red" لا الدائرة: يعمل، لأن <code class="inl">label for="r1"</code> موصولة بـ <code class="inl">id="r1"</code>.</span>
+          </div>
+        </div>
+
+        <div class="warn">
+          <span class="tag">The mistake this section exists to prevent</span>
+          <p class="en">If you forget the <code class="inl">name</code> on radio buttons, each button becomes its own group of one, and the visitor can select all three at once. The page still looks fine. Nothing turns red. That is exercise 1 below, and it is the most likely form question on a quiz.</p>
+          <p class="ar">إذا نسيت <code class="inl">name</code> على أزرار الاختيار، صار كل زر مجموعة مستقلة من واحد، ويستطيع الزائر اختيار الثلاثة معاً. والصفحة تبقى تبدو سليمة. ولا شيء يتحول إلى الأحمر. وهذا هو التمرين الأول أدناه، وهو أكثر سؤال محتمل عن النماذج في الكويز.</p>
+        </div>
+      </section>
+
+      <!-- ================= 9 ================= -->
+      <section class="sec" id="s9">
+        <div class="sec-head"><span class="sec-num">09</span>
+          <h2>Datalists
+            <span class="ar">قوائم الاقتراح</span>
+          </h2>
+        </div>
+        <p class="en">Sometimes the visitor should choose from many options — country, city, university, programming language — and a row of radio buttons would be absurd. HTML5 gives you <code class="inl">&lt;datalist&gt;</code>: a list of suggestions attached to a text field.</p>
+        <p class="ar">أحياناً يجب أن يختار الزائر من خيارات كثيرة — دولة، مدينة، جامعة، لغة برمجة — وصفّ من أزرار الاختيار سيكون سخيفاً. فتعطيك HTML5 عنصر <code class="inl">&lt;datalist&gt;</code>: قائمة اقتراحات مرتبطة بحقل نص.</p>
+
+        <p class="en">The connection is made by two attributes that must match: <code class="inl">list="countries"</code> on the input, and <code class="inl">id="countries"</code> on the datalist. Get one of them wrong and the list silently never appears.</p>
+        <p class="ar">الوصلة تصنعها خاصيتان يجب أن تتطابقا: <code class="inl">list="countries"</code> على الحقل، و<code class="inl">id="countries"</code> على الـ datalist. وأخطئ في إحداهما فلن تظهر القائمة أبداً وبصمت.</p>
+
+        <div class="demo" data-title="Country list">
+          <div class="demo-bar">
+            <span class="dnum">Example 7</span>
+            <span class="dtitle">Type "Uni" and watch the browser filter</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Country list</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    input { font-size: 15px; padding: 6px 8px; width: 240px; }
+  </style>
+</head>
+<body>
+  <h1>Where are you from?</h1>
+
+  <input list="countries" name="country" placeholder="Start typing ...">
+
+  <datalist id="countries">
+    <option value="Saudi Arabia">
+    <option value="United States">
+    <option value="United Kingdom">
+    <option value="Canada">
+    <option value="Egypt">
+    <option value="Jordan">
+  </datalist>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> click the field and a small arrow appears; type <code class="inl">Uni</code> and only "United States" and "United Kingdom" remain. <b>Why:</b> the browser reads the datalist's options and filters them against what you typed. You wrote no filtering code. <b>And the difference from a dropdown:</b> a datalist is a <b>suggestion</b>, not a restriction. The visitor can ignore the list and type "Brazil". If the answer must be one of the list, you need a <code class="inl">&lt;select&gt;</code> instead — the datalist cannot enforce anything.</span>
+            <span class="ar"><b>ما تراه:</b> انقر الحقل فيظهر سهم صغير؛ اكتب <code class="inl">Uni</code> فيبقى "United States" و"United Kingdom" فقط. <b>السبب:</b> المتصفح يقرأ خيارات الـ datalist ويصفّيها حسب ما كتبت. وأنت لم تكتب أي كود تصفية. <b>والفرق عن القائمة المنسدلة:</b> الـ datalist <b>اقتراح</b> لا قيد. يستطيع الزائر تجاهل القائمة وكتابة "Brazil". وإن كان الجواب يجب أن يكون من القائمة، فأنت تحتاج <code class="inl">&lt;select&gt;</code> بدلاً منها — فالـ datalist لا يفرض شيئاً.</span>
+          </div>
+        </div>
+
+        <figure class="fig narrow">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAd4AAAGMCAMAAABDBjMNAAABIFBMVEX//////v///f///P//+/////z//f7//P3///r//vr//fX+///+/v79//79/f/+/P/8/P79+/79/f39/Pz9+/z+//r9/vT7///6///5///5/v36/vv6+/r7//P2///y/v/3//vu///q///t//rt/f3k////+v7/+v3/+f7/+f3++v//+fv++Pz99/v8+v35+fv6+fn89vr3+Pj29vb79Pn58/f38/b38fX17/Pz8/Xz8/Py8PT07vLw7vPw7vHw7u/u8PD17fHz7fHz7PDy7PDv7fLw6u7r6+vs6Ozn5Obl4eTg4OHf2t7W1NXNytC3sbaRi49pbn4TYr8dYbI0XZknXKgZXr8CYMlERlcwKi4nISUjHSEgGh4cFhoYEhYMBwrgbCpjAAA/P0lEQVR42u2dCWPURtau7ZIcNl8SzLAFs2bQRYMEll1SyaAAnz5dIclqLZOE0d7//1/c91R7AQcTAhnsJnUEdndLrW7rqbNVleqsrLwvl27evLHKdAhbXbt9//6d2+eVvCO379+7d+/u3Vt37ty5fkE3HutsZZnk0o93b924tLb23dra2vqPd+/eXV9T8o5cu4NrcuvWzevXr19c03RDX10qvLfvHMj12zdv4S9ZZUrekbXr19dW2erq2vnza3RpVpcV751rly6tX76MP0DJkQDvxQvfEehVYgt9Xiq8K/TFL5y/CLlwznj82Fi9oeQdWbtIZvkCmWWNrVy7eHG58LLHQIpvvrr6Hf4EPF65dVNtR9sldg6ALzLdMJYWr6Fdvnz5xjps0XcXLt28obaj7cb336+vASrTNMJ77dpy4V3VtMs/3L334KGUB0qOy70HSIzu/3hjdXXp4irIzQcPHxW//vrbL7+8ffsL5Dclx+TX4tHDR/d+ur2+soSR891HjyrAffsfJR+Uf7/95bdq79Gjn+7cOb+qUefPkuEtf/vt7dv/KL4nytvfSon3+pqu69qS4S3IHu9bZiW/l7f/fvv2t+LRa+CF9mrLZpx/hXcp4V0eILp6BHl4T8k78uhR+RZ8pfYiDL2wZInRvd/e/vbrowd3b5yn9P32rZtrF5S8I4hNfiO8d+/cubiqsevXzy8V3ge//Btf/tHr63fw/ZEDP9Yvf6+2o+3+nsT7z1t37qyxy5dwkZYM73/+88ujRz8+h/G5qBmPH7NLSt6Ruz89+hV4nwHvOmNLife3h3dvXLt48cm5G7eYtnSZ+xfL5Wc/HHvlh2frBw9v3H1I2nvv5u07N1bZ6rXb68uF9zdo74Nrly6trRna/fuXVv9+eEnWtw8ebV19fzz8xsPfkBo9uPnj7Rsr586t3FhReJdJrm5trq9sbG6u78s2Pb26uanwfiua+7FXFN5lV9+r61Be/FoI1JhU96rC+03I7uYHmT9XeL8V2dxZX9naPJCVje2ryjh/O573VVEWRXkg9LB4o/B+M7JVzo9JtXOE9+bD3/4NvLcU3uXU3o2V3Wo+vkt3Sle2Xiq830bgjNDqzTHl3byqtPdbwYuoaqV6l259dX17ZVPh/SZkY2Vra32leQevDKYV3m8lLVpZeb7yTnRVrbxceaWM87ciiJKfX908Ut/nr1dWXn9Dxvnfvz24trJ64YKu3b6/Arx/s+0yW/l+e/VQfeuV1e0XK6vr+3tXby7yXon3woUlxIsvf+fCuQsXzrG19b/vrYD70VV97OXVGw9/OejWWLtwYW3Z8P6ywPvkyQWNrckbyv6m0s4n8rzHX/4G8D68v6Kdu8BWVy6x1bWL5/+W2/WZVN7nx16/9k6n5BLilW3z0b0bUm0vXVpfv3b97ynP77TAe+d3r998p895+Xzvw3/TVLoHt8gOXbp0Y/3SO/dz/71kr4Dy3nl97NX38C5f5LzA+/DWJcK7fgn/b1/7W247t6+1c/p5bHsXr6atLqn2XlpdW105v0aQ/6bbs+1L9aUXl4+//o7vXV0+vDK0evTTzZW1C4iqLn73t02M/kX//vWMfSQxWtX05cNLdyncv01574WLF5/ouqa2d7cbj+gKPbh5W+Jly9it8einS+y7Cwx4z+lqraP35dkjqb13b9+B711CvP+mvPeSbz55/ATa++TidbW9s21elsb54U2Jd/l8r7z/7d5NZL3r67QM0to1Je/IjR/2fe/tO7fXlhEv+d4HKa1IB/lh8UvJofy86Lb9mfCeW0K85HvlPdtyHZh7ai2c9xfGufXoLbmvm3eA98LyDQi+/c/bX8pHDx8ulj7aXwBJyYE8+H90d/4vj4D3+vnl65S8V/zn7dtflXxEQLd4sHud8H63cmm58MqVcWjxlF/eyuVT3ip5X+jilI/u3aOlBy+sLttkllsP9qpf9+m+J/8+Qf67+39/eb/u5/9uP/j+Ws0e3L1PeNeWDu9NuN2ihglarMB28IAe728nrtb2F+8/+gbvyVf7/BP2//pr8fDBvX9eW+BdslXLVi7dunvvwSMlH5GHDx+93ia651eXDu/atTuvf7r34MFiwVBZN+CUhFKzf/7zn3jwz3/iW9w7G2nvPcB9ePf2xesXL56/ALrrS4b3Db747Z8WF/PWzcvra9cunM62ubXz/PnOzoUt7/n/PPe2Lm5dXKwsde1Ut/v3Hty7f+f184v4Nms042HJ8J6/cHFn49KN7Rs3LtGattq5705pO/fEcZ6cgzx5YjucnzuQ7051W7vz0093rhNcoruybHhXzz05x1afXl698i9atOyxZfzf97fHT97f/lv7bS6E4I81y3psWVz8j+PgkYntK33+CfvP3blz/c7OxQtPFpUU1pfMOL9T+ETTqJyRxr7uJkdV9cePuStcSzcM2cgeczx5jFcfawdHfe3vtb+trp1foxIo+Hy2tnZ+2VZjXzmYz7uP+KvPc75M8vTZM8979uzK5StP9X/961/6v566L/jTf9H6upf3jzq9CdDEVlvgvbhstRRW1tbWLtEEWKrJdOH8+bUbN7+u3ILc3d7Zfb1zlx7dvfXjj7du3nq2/fr17vaPN/Btbi2Ounk6cmPBluguI97D4d3zstgNougfv7Lc//H+9vPXr5//hIf38eT+7R+xyde279+mlxZHnY7Q/LkFXXK959H+l0x5F7XyJFpAvnb7a8v9+9s7Byi38fRgCir09/nOJvDePk25Ib2WvLFuUXVuZemM84Gsr8vbFL6yIN8lkY82D19dW7uGNPj5zvbm5qnO1liTwcn+BVpduj7nFRlOLeZ8rq6v31j/2jUEdZO7HrcM3TANXf7QdNMyYA8Nm7sut+iV05tJJ02yrERGpHGtlhDvYltltGTm175+BlIi1zY0KpelaY/5YzB+jKTIfqxrtItWENeZdmrbGuG9ePH6xfMLvEt3e/vBjcyLHGnlv5xkfC9FVlz8/srTp09dIbipG5Z+TKDATLddwZ9ZT40r5lPrYNt6b3v6u+2v3b/1jjyVsvW+PD0mW1+4f31dpoqXl6wR7ff3kIG4fPmHxZ/xA/JdAcusa7/HK620xd1db+fZ0ytXvr+yL/84JleOybLvf/r0h8uX15etd2zl6gZ9442rC6jb2xRO7UJ8bkJNTfM4XsOgH5b1888/v3jheTt/F9nefvaMCF+WgNeXRYuJ7vrVTXz5BVuQffEC7Dxbk+U19d8LEdZ2vN0XRHh3X54fk91jsuz79wmDsSS7RFq8fnWLvrv88ocCH6tbFhAfEw10DZ189BVo+1/n2876fnlRcJF2tp8tl//d2NyC2krTc9QmV5EAmZb5e7y6xKtpi0hs9TBf++6YHI/El30/GWRyX3Slflge3V3f2NwmQfRAcfPq9/tCfpcSXv2D1tkwSHOv4LgrfxOR2QV+Sy1+ujR5GNwuLPPm1Sv7Roj+FMKLoNlgzOS/Qyt/mNaVK2jS3y+O/zvIweX5/ilM9LOn3y8L3gXdzVXZNo+00dgX/QQ5OO77E+Tb2y/t2ypSQTLQS4EXeRwp7+bVq5uLPo3V1eN4zRPkWKv+nXxr+w/6fsD76TZS/mVIgdc3riLg37q6sbF55YQeZO0EeX+6wYc6hb/B/ZQ2aNSrw7cX/QVnPCPa3KTBnw1gXnRXIFj+RDmptZ+kFcu+n4ZQZMqvMRpU8bY2r55lvvTd1pESPYfyrgMvoXW4J/xPlBd/MxEedyRiGDmo7+4OVUk7u90bsisSjvc5lHfj6sY53bBdEYRRfEyiE+TVvrzcl/93TL61/VEYCNemjB//DMfzcN3OOt6tHVLejaubV7/TaZbr//7v/wTH5CTt/XlfTmrt39r+ENdGcEtn+mJMBRfu7OPdlcr7j61/fAflDaL/DfzjeMMT5ODPP2jdP58g38p+P/jfKID6Mt1EdGU6z3fPNF6Sy89exJTRUR4rhA/THEWH/F6+Lyf92X+X/X4QxVEgvIO8P34u8a6cbbzJAu4h3pPoKrwB2n4gxD7d79+83D7jeNd/2P75fbzviMJ7HC8af+C/i/fqme7aWF9/uvPyCO/7dBXe3+MNQwSah3hf7WyebbyXn+28Oob3KJRSeI/jxbXB/wO8CfBubJxdvuuXf3i2G6cHeH3CizxI4T0Bry8Bhwd40ze7m1c3Ns423uQIb6Dw/gFeukTREd7nW0uEN9j3LQrvx/BG7+HdPLvjCpdX1p/t7CbZAd7j3RYK7/tycF0O8GZvnu9sra9sKLwKr8Kr8Cq8Cq/Cq/AqvAqvwqvwKrzLiZd6OSKamhOFcobOH+E/eN0PAxHEsZ+8SHbwLzvqFghj2uPHSUT7T5om4EeREFF0uD8WaRAkXnzaze+DeDfWry4pXgANaBCMWMXvDvP/AV4wpNGJ+MrLNE1fesnB/jhJQoGzBlEofPw6CW8cUv9QeIgz9a041eNE4f1L8Xp+FCdxFNBP3xPiU/EGQBv7Itx79nR3dXdv+2C/HeFsSSziyP8o3tBHezrq+g7dOBVpnNoK71+KF6CEx7kD1QWwJPlUvALNAe/xX7zcS18mL5OjATVfeC7n0txH4Yl4/cUEzUO+CUtYwC2lvX+xcQ4F7HKakbEVglufijeKQ8cGo6cvd1ez2eoh3hTg4zjJYaCTyPejE41zHDhOcOTrBd6C1uUpvH+xcSYd4paLB2n66dqLwChJYHvTnTx5lr7cPfS9fpgkXNPofBEM8InGWYTSS4dH6hvFWhoovH+t9pIBhdpkaSIs0w0/2Th7RVUVsfesbJpiNY8P98PvhlmWpLLhhCdqr/Dp/b44olu0bcVU5PzX4gXUoKiatm8b0PI/3fcmVTdUmZc2w1i/9A61VwBvUbftLPX8JIlOTIxEWvV9lR7hdeuu6xKlvV+G9/i09YCnRTt109j3XVfy2HeS2NnjYRBb8ISJeJF6u69eJMmrl96r5EX8MnRhe8MEoVHV9XXqpvV8Xj17cXiZyPNW4zDUcL4pi2M39BI/dvEgSlgeRkHGYkTpRmxX01TZSZIETpTA/XvVMDWIxWOZOOOlREuQHH9tvAfX5xvB62flNE1d07TDvB1LnuQsTDQ3gWv1sNN/kWz/nALsy5guRfwySYw007gXh1U/1Km9U8LGPnt12K1BKVHTz/t25iHbSr2YzpSKwE4zlvssiUGU+9YMjQDa6yd6zLOMBXlizKqqNOPYyn3bT2IDDiPhgcL7hdrrdGPblMhyymbq6lT40Z7Hch5ygHSjcDtJ0p+Zt71LCvrz7i64sijzEodXU1/F0Lo0QRNgh3gDUcy7bphKJ2ZJYolYuL6HkzGA9WAQ3Iy7qWP40rgLkeMgBvRO4sQZjz0zce0s4zwN3Eyzc6HwfhHeLJ+6eeHqmS7KsZvylHtGGjplOWO5SGP+Kk32EuS2iZfOZsl2ing3zouiyHH4UEXxbjrb232RpofGObXraainqQ5SI4w9keaFh/9lHsVcxFlZ5siKcyHiahgqP8vxQhramZN7+V6aBiA909OyzALNirPYUHi/CK9Zdn2fIGwOfQY7mwkvD4p23nbzrp6x1N+txrHa/d7bSauurZKd1Inrtp9D4ct2quEhERFVLzx2FFolXd8WCNXyhDqeE8Auq2bel8iwobDtNPV1oMG/VlNXlfUwtl2dJ46eoHXVocvivQq2HQdWThixXOH9Mu0VHS6zA6pplukGHB6r2qnHVUekk0B/4WIr5MMvX1XTWL14yfJmnKZ2AuBurMNwux766vt07+DyJG45DY1bD/NSJIEfi7ob6nFCGwjtph27edtObZ2LiPA27bwb5tPU7AVxUOI5T9K8QaTXIjhDY/J9T+H9Irw8bnrwKMOMaTnPTdfO23lfk14NXZWxl9UA7X3x8oVXjT1C5LhqO6hx1fRgViNyqseueukd9jknATKlkpcdNY6YB3E9ICpv6rrgxQCLUFb1NLal50eIr7u+wZk6hOBIycqubeC5qwlgoe9oQCnPbYX3y0KruERKNIxjU5dxrCdhUjYNjG6M0Gds2F5S9WOVxMhra+D2XvlIohqWweh2Q1dH/GU176rkymGnpMiHYcj8tO2mwk6cxMPbhspBTJVWTVMlru9C/atYnn9owiRj9dRP+MByHGvhxXXTlF4sknnbl4kVK7xfNt67lxTtOA790HdtGSRIZHgATxz5+Ti0qXDrdqr8CG6w7rtKeLOpG2aZHXtZO7Y1D0NoOSIsX4jUzGI3CZC+1pEIakp7cBb43r5OfBFEQZLoifASF1a5jhIOvO1eiGg6p6YQ+WU/1kGImCtOeByaTd9WCMxUt8aX9TkzhLFlTT0bLYi4Ns9AeFaSEe0HM4axbCsd2pSQEw5hm6G8XuLnLgXIdnqAN4IlTl2kQc3UIs2KAKvZg60NyXgHXojojft5XOLE0N46TnyYhTrJEo+LGmb/AC9HcJeVFX2jqQqErfB+Ed49I46FEEhQ6h4hU5GJYFaP84Fi16GNMw/GF0qaGhmFVjxBtlunTh54tlTCQ+2F/vrQuiifYLMrCILvQoQZGedKuEiKElE0CKQGeGDg9WCcoeaWOzNThM/1Ad4sLvG5UGyy6WhGCu+XaW+cGqkQPIpgLfuhFFZJUU3fts04bxOdOqcqYUH9EApVIqzmfZUGDhdB1XegdIA3jFzqSPSqAZEZtQxE13Vqc+BFToQdqVEOQz92bQtf0DDkvcAZCpZx2PPhEC+nVoagvZnQmuCDFd4vG86fzYo4yWKYVtZMPVITmMWmxAt51w5xHJL2RVmS85qGEFxku42WiSyLayRGPDn0vQlN6Ykj5FNtPwxoGnOkvlC/Gm0mCQKRZA2seRGjXXRdk6TQ/qGOsz2RGjXs/wHeHE6iLljM67alAEzh/SK8fjVNtWA0dGtA46oEznNEiBUwqG1nJXE5jY3mxsxtwDEVs2kYC+4KVrQwqU56hDcWbugWQw8Dn2QiQsA0lIGI0CqA1wXWYd7maBYM3rhOYr+CAyiYkGc6Cq3Kedc4SZzGzXyskFgpvF+E1y6nbixT5J1R1bVTyVN4vSo34rzp5m0ksgLqWJhxhogYHAO/h9Gdpd6sJieLkPrQ9yahCBAwT41neUnspAiYZK9WP5Zh5MX+bGq70jAS6D9ZZfjefl7nTp7XU9dlh3i7vk9l3wpCMqG090vHe90WLrdBLATb2bVRYlUdMtmqIivbIaOZ9R0udFV3yIgqQCTMbQ0LDhtce4d4keImUZQCTmVmiZmkvICrzQUoj8hjo1hwmIUWJ+6mvmsoPxoHMsR1O++gp0fGeZwa+XHjWCFYU3i/CG9qFs0EtQXL+ViXPOY0ctTOoXqIfWNhIQSa0ADmTQPKme3mSI26bpo32F8nblKDWWIl0NPMMCiXTRNX2AimeDsMZZyQY/VFmNouvXEYEG/jH95Ywbg3c/rsoc5d8gKIyaMYrWvo+rFtkGbHgdLeL/S9sb9XIVcZ58CQ28hekQUDdlvtQYs9P2NZ1YBJUwJzFWSBBr6AUpflMNXctSgvDq0s5NwPZ3XfNy6P9iLhi7hGfptYlPd6ImV5yEq4b6hmCaMsUkGdnEhv52glMxazlIYUUsZmVdPD/xbUWyZshffL8EZhFLgiL8oijdMU6WgSmG42y/MoNhLXzVIvSuK9Ik9DN4gDlwc0nzHPqe8Du3hC7/HjiMdJGnPDTXiqJcJ1U8TWtsNyL82CIAqh2zSsL8IizjI98eh+hISmZqTJLMcpeJyFWhrEHkIvEeczGvkNYxHGrsL7ZdobxAlS1gxsA8MKU98RaeKITEMw5CaR5ThRzMPEYxEUNE48JD/CDBJfSxJu4jmjBuH7vuP5UZImYRwSIccTQkeElNrMRRTsBgnnLuJpJ0tjm6eJnwTUmxJHLp5wEQUxLfZHNz64IvC5HaSc5lHilArvl+W9se/4aayBB3Qp5tAp18elB6PUgaamPhENeB7aIvIDUkJko4mbubZIoyjOEtf2okikiJ04QCXMMWmKLA7MLZsne5EHYgIHRswIQs8PEY4Ftsg8xGKcpx7aBEDT5C2achXgI0Df9fcSU49jV3VrfBlew4pxJZ1UwLj6ZA3BBR4YFAMkvRkLoN2h42eORzchCZM7ccKtIGHhXhpxQdDpboMkiJIsjeDJwzwLXRGapqApcx6HGuJ9CWL0LIVll/SwQ4/RONLYSD0L7cUzEaPjJGGc+qblBVHEeAi77irt/cJ5zokwHNKgkJZzIr10wiT2uMjYTAvc3Pccgede7EVZaos8gyENcdSe0GPfssj1uoLuOxHwuAAVBAZ3oyhIkww6mEQp7LIbO57ux64BHxxx7ggfzlZw1/WiVJBB8JM09GX2FKK1JGgQfpbEkUAzUXi/zDjT9fURHclbuoLYjWEaaSpqBivMY9cDWwGLGUfgDGvJfShzmAQceugldB9oINUXZwmiNPFE5kBbQ5HYFoIvPxaIsuh35vI4DBaDfYirPHm3aRQI8g7w6TxKaGwQ4RTdGAp1hzLTXB5P4f0ivOr2bYVX4VV4FV6FV+FVeBVehVfhVXgVXoX3W8IbRYuKYwrvSdPYfVmPYFnxhgrvH9ylIIspLK1xXhQMVHi/1XuMJGCF9yS8spKIv6R4/f06TArvCXgXK7mJJcUrqEiewvsRvHR5DktELh1eIWsgKrwn4323Auiy4fWErGCq8H4cr7ukeA3bC97Fq+T4+tY0GcExlxQvFVcn9+Ir+aDQtRH8gO7y4TVsV8j620o+JIg6Bbd0trR4TcvhnlB6+mERHndMQ9eW1fcaC8Smkg+KbQGuYSyr70XDZCSakhMFzX9pQytd1wiw0tMPCzV8/UiWDS9D25QGWskHRcJF+19e7VXy6aLwKrwKr8Kr8Cq8Cq/Cq/AqvEoUXoVX4VV4FV6FV+FVeBVehVfhVXiVKLwKr8Kr8J5ZvMzkps5NxgzHZsx0aZaOxa2D4WzdZjo3dNuyDMO0jmYQ/k4shwlm2sxhOJfAcYbDdcZsbjDtneFxhffr4jVMmnllCGBgDBi449Ar7iH+GK/pjKZo0SSkE+d5aBbjzNZwFmoJaCFgq1kOp5Ob+nsTXBTer6i9Bostl1mAYQvh6KTB4GsdaS/jXLMCQ87BM6wTLwTOwGycBwdzpjtoKpqJ00mVh4lQeE8FL1jQBmtq6qTHOnSO20fGlLHQYmYEu+uAk3ay9pom09FMzJAxRyNjz205aYlBdU3HUXhPBa8twCJ02IIE9x3XIo+pvaPdVmAxH/itjxlZpjma4+AcjsHI4ps2EOu2o1m2runK956WcZZiGaBreR49BV7DPrzJJmWHopk47ES8JsVnMQyBS7aAk78mU0+KzCzhK7yno70s5AFiXdO2JduEMwthlnGEP2JR3VbkkEH9RLwGh8q6VVWCM8JnAVPt4VTgHXNp9BXeU9HeoKrrHARsONy0rKsCsZTGnHcSHla28y4NwNyxTsSkIaxyim5sAtj5gHFTQ5akFVXT9m1dZgrvKXVrGM04FHRvCv6Z7TAUnJm6o5vQP0pzbATBRT91OULhgpRTcyIWUDRmW8xB1hRrGiN1R+tg+dQ1Bpy1phmUAcuikxMVE20yeG8W0AlsWAYW2GhQmu5ZFLjDLNRVZeIIwVxGFl5jgnI0jR4FuquzhNHkews5m8L7RXj7wnY83cB1NawIFxUpEhQcWFkoqOanY2rUcQFYmhBAwcEEqFyGqMzLu+kAL7j5VPBoappuGIc2J5tQtUOF8zlE0Q3ofbGNJuTG7dTP4CLIS4A2nd10qb2YnNJuNDIhDbxpGgrvF+GdCroFCbri8JCRV4aOasxjNohU01iDrfChYMLGvki6VUbJkABPNpu3B3jxpmw+tDXMsgvjPlSMR6wauxo5MXyyS2oaUmwNqJbdd2OAeEzXIsBG6wk9iZqZUO6cGg9hRSZt2ArvF+HtCu6yOPVwdWdlQUYaXjXJfJuledV2dZxapFSmvVeUGZLm2KH+LjsuysKkAoCH2stkLUimaYBYNVMT46zVONRJrDPSRbcocz9gDmw9j7v5MPNzJsO3rChnMRqLAcU1mW0WReDCtVvUP6JZCu8X4R0RWom6m8oSqLupYprt7HVDC//YdvDB0D/N9mBm520/b0omEeiwuj0VqeuHQ7we6WpDyu0JqpbO9brvppaqLqMBpXS2dnGCdBqo3vbUhfCuWTNSQcM6IMvNRNVNAyw+4nFNt6lhKbxfpr2lAbzQsn7spjl8pWBajOtvufU0URXQtoLy4aqDNTiUYOAC9jTg8KHu5gd4kSiVXT8WbkKaLJhjaTW9oe1h4FlB1WOnqcf5PQrIxnk/dH3qMdG2w7xD26kpdBNNjyY24mmFk+iWpvB+aeRM+lT30NOqlEVeU8bTru1M2Oq6o0qRuW0ViIbrsmyGvs1t5hUA39ZVTfQO8MJThgPeTomWY1rUG00nGJqynNloHl2L8zfzYUgYL8uhG6sSn5w3/dRURTX08yrW9BJqXeZFPU5tRD3XmjLOX+x7me3VA34jyoH+DYCR4vJSR0UFo4nkl9nt2FfMZlE9IFSK7Hoa2hTqBWt85Hs9QyvJzg5jU81oMIpTbIbjfSTPddMUSKL30JxmoW4aaAiIplhQjiNi7IQVMBQJrMiAz4F/x+G5zzSF90/jNe1mGgrYPAfxDm/7rkAIS4WzucM10UCbNSsd+063mF31U+3g4ifQShPOlRVwi1DOjrJlk1kcFv0Ar8ssD81joGLMyIYLZnCmVS1ZZsF0BnU2LNjrvq+oj7sfxtwy9QDPS4524NdjW3JG2s7FfqbEHJfGJhXeP9VrJaCxyDkN6oZgiHVhTG1cVsRUOtORs+7jpbyn6saaBvVLOFqY1kWJ7sAC7S6Bc4W2H4VWFoXBCSthsaGa87akgSlEzhUCZUEJVVYUeP8k8fJh6DOKwmCtYfTJLXRz6G05kNUvZzAYCNJh5HVN4f1zeJO2nagjEhGSz9pukJFzO5bMgIWtD7WXRoIqCotIixE/9xTRtuPYZWHR9Q2zA25axVGvlQGMOIFu8/3yzsiPeDXvKsp2AQ78YNIRflcImJx+GHImAtFTnW9EWgjAukYTHO0H4d3YlLaGFFhTvVZ/Fm8MjWlLMoCGbvgwpoVr6UTVtGB+EUIfGGfHMilt9UwdWjzvmqZpm3Zq2hkrJ5hQ0j0HIdcBXk0wwRlUEhmOKKdpDv9rlnOkVWg+yLzGvm2bZoA644RG10vt9SeE4/LMaA8w4zxENDbvhnGqXQTNMOoqcv6Tw/lag/CWRa5vRyxv52MONa6nrrSor+od7dU0W3Y6wW2WfVt7ggaYQNW0YZwH0zBDG8b5sFNSmt+c+p646eRQx4IHRtUPlc8s0x+HDvGW5uCF0oDX7oY+FQ4zmxGhnQlLTz1VgWwyOlVbRzoO1y1TbIX3zxln6Efry2Fe4teHCH3qqS8tusJHeGEaPQp8A4txDl9KmhSTd0Xi27ZzSqdYgBD6MHI2c6gg5ciGztxuJGtPeGvm2HqB42yfGW6DUMqwTd5PYwbv7eITShMUdU2jrmwvsBkamdegNdDIg/jqA0/Lb5zLDhFTwi09Lqk7gTPbqIexNGhu3BFeznSBkKoligkUHtYSkXHb9THjTTu0M4t6IcdD3+taDHFyW1CMnNTzrqPkCPls6zpMw0e2jme5MNZDqdu6Ae0tPeROsOKw9tD8pu9KFrc9dWuZ8hmXAbQKrf7seK+GNAi4KkRAsKE5dfUici6ZBat5hBdqZJcdtK6GGpbQRryBouIKx+UDQum6RgR1lBghct4bqQuzKutmpIRI56wcEFpXJXOnbo7fNfWClTSfA82kr6vYigASoTIC526K8PHUX1VSdwp8BqdRSJX3/tluDZZQqNTPh3aaN1AdaBf5XhqmWYRWLEWey1LG9ppxHKbKZG6JZJa6JbtGx1W3qFNy6PuJtBPO1qY5V4HBymZOfYrdQN0hNECQI/FBi9AFjDDlwy0lXjT9lp4PIxdW3LTjNA6Iymf4xALGG01rmJpKDed/nvYiQkqqBhd7QFg7k1Pq/LofS9NmVlL31ElZ9EMr0+ICHOEFDZnYjBPFZDrjHs3n6BFFl/k4NbHH9ifTMruAYeh76ppkRkiZM+nlUAUsxu8JKW4F2AYaUlwgCu8QPFsZdYGNbZ0l5M1TyqwnMtEK7+dFzi4iVhbPyrIsUprFbmnU/6TbTFiGHM0lo+jQLQyWqRuCxtddin7iPPW5QxFyiEw2igvBfG4i1jI8G02DG7aPfRZOXHg06cOgaT3IiQy0DhNnzHNkYxp1JXtCsxPEUSmz5Kh9XuQuedzFXIEkT4zTm8rzDcyU9DyaBOv4Bl1oekQcTEeSdcCI5imDach0W0I26R4VZvvC0nSLJl6YBAoMNboRRU6ZJLA0DCzkPRA2B11EzI5LtgJv9ihOZ5ZPs+xsVy5RKxZNyUjwUYYcY+IuzcRjlstt01B4Pw9vIOh2EdOL7cXEC2JrUjbCdZPLzgrD9ZihUR+zzSKYTNOgZFfisC2d1JdpZgockWHiqHgBlNlBTDMyCA6dg+IiYmYTYaRAgmmU1wqPy2k9NnMFgm1Kh2KN+qfpxgaaf2PJr/XVZ2l8S/OcNTkJ1vADE2GO7hqRY8j7jTTDDIMFYka9CqF8ZHGaFM2MIJIKbu5PdRU0x5nyYIBxiBNpIY31Qoepv1hOmYIuHloGh1IsMhYeITSp6xkWIGXSRBs0di/k3ROesE5vIu2y4w25plk23T5kE09ma47sHHIsbpoLhUZo7HAyzkzzPV/qlOtyS6OJHLYEzDyXwDtCh3Nd3Exm+EQfvp1uMcI5NJxZI7/uRCFct6AbUwhbTLPmuWPrCLd1MvM6MnDDMjVGvtq2Y7rhCW1M4f1c7XUkH10jzwqrynWyzDojR+kRKaAFHJr2Zmjynk5rsd43/TCCxe2e1DvFCRTMqU1PjIVCOpppaoZtwH4bdAupLm8owx66M5G0HG+he0QNip+F9AiOhnfq5J0X9xdS89GU7/3MvFeJwqvwKrwKr8Kr8Cq8Cq/Cq/AqvAqvEoVX4VV4FV6FV+FVeBVehVfhVXgVXiUKr8Kr8Cq8Cq/Cq/AqvAqvwqvwKrxKFF6FV+FVeBVehVfhVXgVXoVX4VV4lSi8Cq/Cq/AqvAqvwqvwKrwKr8Kr8CpReBVehVfhVXgVXoVX4f0L8DKHG5ojyz7actkxxjSLVn7cF0OzLWa5VMFPMz5SicSi5UJNqtpryoXMcKiQKw1aHi13R4ufGcymVdBoUcngD1eZE8zSXWYadAKN6YbC+1l4FysLGp5cgFljzLFpiU/mHeKnBX6pSIVBy8lZJy4Pt1hqUKclAi3DwDM0Elq8jhoNlQFmGtdoZTvGdYED/3CZOUNW+XUManhMs5X2fqb2aiy2oFm0QqQQjra/1Pbh9fQY86lKpEbtAI3hRBy0LqVD+gmuTJeLBjuRr6FVyBPT+pGc1v81me2xo+LtJwmzHWZppi5bn6XWlPxMvJotK1RRsW25Oqxc3xOoDi8zEw6tzWvajql9ROcMKhsnmE2lmh2NGNKarmgmNpdr9lquTkV5XbnQpMH+0NjSQbSypKlbhsL72XgND4BjTlpG620Lm1bodPjRZbbgBx3mabppm/rJgJnOdbn+M7DoBmy5xRJTMNeiE2u2S6uu00r+xv6C0X+IV4OVpzrgtJKp4Si8n22ccQ0dk5Z69eTC6OTtnMOKI4lcK12aSOjRR3DQIuyM1nR2aRVmznW5CLT0nS43GJVH0siRMxesDOuPfa/mMlfQorDkz1Vo9Xl4HRZyHxbYdhy58HICl8dNzTzCH7OwbisqOmaZxsmX2dGAs6pKWv+Zomg3YVSmjhbKl+XKKCgvm6aQi3Y7f4jX0qGyZVXlNgV1hsL7mdobVnWd00rO+J+WNdXa5fpRIVVO9UvaeZdB+WzrY9oLTS26oUHOA1cNO+05VV3hGZoNzltTSfV27OoIEZOw/tDYwvtbXj0ORQy3r+uawvt53RrHq28XnJlAonuLJbVt6HfRT10Oi1uQcmpORGUfORU/d2BsY5DwLJk6O3vzwypk8N9pN/QIigLGqqEfKsZDKtoO3UV6bLMIdttGUBeSRXdNj4wwndZ1qVSvgWYlZC1DHETlZ009oCpksmywDwvDEMRHVKfDQzb+3wu9vjW8fWE7HjwfDKIVIhOi8DUgrCwUVdfViJ/JGfqywMV+LRpXFsEQ3M276ag8M4v7cRKAH5RtN1WJrINUpdQsXItqJgBUhjeKRRUUVzMjyZvHTNZngbOvu6mksgyBTk47Qgxo2r4lu0nodLSAuyXrO9hc4f0kvFOhUbxqWJwL5oQUaTlUC9SStdHHGmyFD4UTNrQp4otMKpa1QBl7p34v8GbDMOhUKZ0KYBEGxFQ+FDRc1MoINNcKZG0MKujtE2Tq2YoRrMecJ9TrVY9dqdMeWeWI2hRbVNBAJBDa3KMCRyzFE6W9n4i3K+Aj49QD2FlZcMMUSJySzMePvOr6Ok5lB6Zp7xVlBuaxQ97ZjotyZnuz7rCGIBLXvOtH2OyinSZ45AiZjuAplUZJkwwNpChiH+3GZLHHRF7kVs68PCeWe0xPZ2Vms3oYi0TWOIrTvCyQmmkCiVcSZ2QKcpe6UvIiC6n3ROH9FLyjrL4No0h172FTqdzJXje0TKvbfphTcKTZHquocPac6nNSN5RWoV1MTZX3h+WZTcNKYAtCI6BSy1TVjEVW3XewzgzvncnqcW0hpGGWJevGio1jmzO44VkzDGhKezUVZY9NFhVUjXAYajy2WN7Nm6SZxnlbmXnTDfOpdiyF99O0t0RMQyFQN/bTvB0q6pGchsHi9ThRxc6WavJWHRWIhFqWMtWt2mkc+n6sceEPtBeOEoxY3HRTG7lUAYUjVBpLmGiQranC5DAiYgt1u+jpxOMcu8cIljoG3akbx6Zp8QFMF7NhaCccPjYxPH7ejW0zdHRM0VIJyo7qiyq8nxQ5k0LWPWLlqiQNa1OGELjtDNjquuubEpmoVQx9V5dlM/Qtciq3APi2pnqvU3sUObMUr+5Rjdaceq4p2oYBqDSft1Tnl+q7DlODPdB5+XZqCFMOS1/PB+yvpMaWiJth5bumLmvoawNbPYOl6KkKbD/H66WsbzlTeD/R9zLbqwdE0PC+MNDDzGbpOLUM3rca25o6CO127CvKbeqhq8nmTn2b2EyjMq2HeD2WTO28GmB0bYrPYMTdirQXxhnHIzymWtst83g1tPOZqbNZh/w65u5samGoI4NDiYcSeS/aQRtLGz4fSsuadfSxXC8GGAsPX4MCQoX3g8JZM0eua8qRu7Dtu0JoiFj7miOBEc07xdVZBFZIWxHmDmOrUcBTACciJpktU93Q+qg8M3PMCCaX9B8GIKTw2zAoEjYMu+3mJay34/dT79s2PH1FNUPNsu/GlDklPLhNFSILOIeS0/m7goqO2jh/xcx8GkaEaJzj5KVhehZ8SaXwfri3KUVYU9DV122TNdOE0IrD8VbUXWxQ+eQFXhrug8etdcMEhpFMN4SCJzOBE0wY9WuU/XCA12ZGDqc4hwbjTSa3TJvb1TCWpqa33VAYzDRd+PcZM6ahy13LJmtONXz1up/IvyNlIucemBm03ZElycC/Ns2s71sL79fari8Mg2vVoPCehNcl3aOuCUfjjC48Rc4tjCh1LlF55gVe03B0wktKVHUjIiGqnj0OXRYUcMmaHXDTeifv5RLv1JbIpkYop6bpeGM/lWgFbd/nVJjOBl4hYnhSSnZxZjjhjJnwwSXBjFkDbScbARtueUxDBj20gbVH1aK5buLbwudqFlN4Ty7wCo1tSy5rbDK/o7zX0OqhLy1ThrpHeJENITb24CSpGHuDsBaBbdPMWDkNDRX2ZA5CrsPEiFlpNw0V85p+HHMauIUT7cfS1hlaRSb7xeDDc2YAaklpk5Yi1kp1p+l6+YUYOd+SmWg0LQ1H2azox5YjFJtanesGIvBhRqVnq17hPUl7cQ27isV+4PgshyXN9UVfL9X2hBM+wEv9RRWFNMyyy76tuS9H6/HUgXEeDMMMbRjPo9DKMBO0gsDzQBnuV0ND0msCZ0m8NA8DeIc0R/saSsRrJithEkLLrCYEbjzyXGmcXeEhEXJdzgOk112DSBvP5SwOwmvhkdLej+CtEShlclSVI5TtQ9mVP8BHMqEdGWeq/lqNXR0g6OFIiBEo0YBCQja0becUELMA7zvEq2sZaHEh4+95zZkwGGkv4e37zDRsjfAmzKsQmBcRE0WD7De27XI+NbLIcwnbX+J7IUMqZXckvmqlIcKGcbY00t4+twxlnD+C10O6MU11zjXHp64ohMYmjPNY6rYh9PowcjYtxsuxb4liAnteu3DXJYKbmLlNO7QziyUl5bP7eDVESvDQMXU5IlJrKyrVXCPUJeMMvGgdhgH1y5mYUQ8JQrUGIdqUms4MoVQVMJE3ozTbcT1NTeZyjxKjgmsFQitmW1ziNXVb4f3YRFhcdJhP6laYhrbLTShkTd0JVIr7yDjTTEhkLFNTY0/ZjVNdlXVLztUy83GAXtfA805iFLBo6EcPjcASCJa6QjMNMs7Q624cck2XePvUZVox9sNAp+z6LmW6oPM2NX7iN/A6WQMDgy84ovV5JpsRXgT6Eq+hQquPT2NnCbS26+dDO80RKFEx+3rel3L4pp76UiMr25IZ3sNlRtJCoNEiqFsSrhAxLq9gZQewrxBaMUPI+bRa6Iz9CJ2GFy6gj42weUUJl0/dGgln4NIjtEL65RQt2sdYeV0P42yypJ6jPQAx5WWOR/0ZeIo4faphtK0M8TMNBrKmn/Zofk817xTek6bAwYHKfj0atpsx0yAfCh/pusyI5YDrwtmZuKBFhetcIYvhchAAJhUe0aaEtO0RRZf5ODURk0N2FpMRLg0qhQCAs1f7zQax9NgWVDndhVbHjPtwy3tFgfN08zal0cK87mGHq6KWfaRxxIoa4Rk+LqFh4KIbG2pCCV6ZUV92hT0K74fnNHEaEY9nZVkWKc06t3B5bRqPtRG0UD7CPeZYDsXIMNeC4ikO+8viPPW5Y3iIwGjALkbu7ONwnwU4wtBY4OMgF2eBcaZ/PDBpMobJIgRXgu474CzlphawpChmsc1cJx+6lnrHPN3xZjHdKsEt7tPMPCOO81nmc86ZY+o0Y56FXE7hotkd1KWi8H5Yexl1/1HS6hvME/LGArq9IAjlPQXMRfrLaQq7I2BlDYJMcyJ1ZvvC0uhKa3gr4mqP5tFSZ5PNaTyBGgjzLI8mwSPVkp48pNmycird4n4FSq0QqJfdNM6Y5RfN2FVOYMjbJUKN6aTh5Cyoj2PR5OTH0ERqV94t49KsAYe+rqvwflB8QRfKcGN7fwo7p8ktZAOZ7vqavriwBnVKA5mfaNJ8m7Ycp7XlMB8zdCOBekYGmgEsKVJhOmckDDL9lkCcxXKXbjfyEZZ7kXyHSQ0BTQFoDLLsHcLvsR0KZrkiICPAI26bmkXmw8KH0gSg2KFpu7HvyMm5gUA70l0aMHRNpb0nai/1VOC34QekYgZnPlFbzLOxY/lbJzVhkRy8N7lBCmYEkSMVlNkhPRA08ItASjuw6HRqndTZCi1pRuk2CEMqH/aiDeixSbMzQ0aD9f186uZNTgNT1FlCg/iIz5Cb0c1psC8mPohmBEmyjmNLi2MadNMMndNUeD/cKQk0hpyPRjPUYFY1uoWP7g8g36trRIdSVDLOgCkCORva46RSmk0umXRJ+ETOETrZYkNOsWGeAY02NYfuaAE0l+ZCCs1x5NQ70mVGt7rgCWLysqqR+ZSJ6cnGQuafAFLXJpMTJXESzYOfB3DXNzWJmBsON7mt646rfO/J2kta5bnybg+a7cwNXGM545QsryDujmY4MtMklTQdh3oE5a2FJhCygEAJOU8d/3U4VrhbTSNXbNEHcLL1ZLgDeaeCnDsF48BtSpEdnNWXHaB05xqNC1PToHtFNUfa5FC+wdaJKd28yKXjsOQETU1b9JUzpvDqShReJQqvwqvwKrwKr8Kr8Cq8Cq/Cq0ThVaLwKrwKr8Kr8Cq8Cq/Cq/AqvEoUXiUKr8Kr8Cq8Cq/Cq/AqvAqvwqtE4VWi8Cq8Cq/Cq/AqvAqvwqvwKrxKFF4lCq/Cq/AqvAqvwqvwKrwKr8KrROFVovAqvAqvwqvwKrz/Nby0Vpgta7ZqpmMbn738F61uZhi2pvCeKbyuXKSRMZfb2het7mZaFqMVXxXes4SXFm50XLn2LvTXDT/3Omia4di6Zii8Zwuv48o1GS3LMrUv0F6D1p+0HKbwni3fS1BNLtfCNkz9s/HYtHgoU3jPGF4qne1zKn8AtKb5+esiM8Pjxn9tXWWF9/Pwck0jv+uTeda+ILLCe6uqEipyPlt4LVpPPy6brmubqvA/m6/LWNd1uTLOZy3v5VRMbGrnbd8NlUtLqTuyvggFSxqjcmJIaGG3mZ1CuzW5KPuihoEuGKfEirswAtzqeuAVtBg3cmBqNq5cb13hPc3IOWFl1/X90LTTvO/qmNZkTzyJ1nUMX2MW58zThFxkP9FhxX3CxuwM7BF1+1wwWQ1Jo+pTtHa/69hUDsHxGXc0hfd0fS/L22GclyGj4lBTX8eMyjrG+OdQYQtaEN+VxSvcMCAfTVWLLNukckY2VUegChp6ylLNafsJyNEgmO8xI+BUBcFTeE9Xe6nsZ1dRlQTbo2L2OZW91llelDGLoawe85NEy6ysTDxbFiSKLJPNysLyCDVnGdOKWQF1nto+Y7ZhGyHLy4L5EZqD0t5Txps1w1STiww1FsNAl1RFrGq7cZDUbVOrx7Es22GausrUsFNL6/lAJf4KquTHZYW5cawDaG+KzJnN6g5mfmpyzdcthfdU8Yp8GsfCsKjiSGSWFdSOsaYbhn6C0a7hgp26G+oJwddEZVqpxHk7ttNAT6lqb1B08wFtYaq7ceK+ycpmmrcdXmpLRGcK7+lqb4WQmeJiZuTMCpiImF20U1cXlCx1haEZddu1bV1WQNZqMMZ1OzVVSdUia88yYoJdU7FXKHjCqNzzQLubaaKazArvqeLVqo6q4VINR6ZHlBNxo2qaiupINf28NKiI7zQUzIGe933BPb1pGoRdaATzkZkmFfecIUjeG6DRGY8ZdqeaJouyOolKjE45cq76vjaQqXKTa4YPvvjBfVmfsezbmmpxw/BSlBxSkXuNilAZlBXrsOAFs6jgORVcZ+XYjYll2Zy53GGaCVdcMFvhPWXjTJFVaFFBL1hoQbXFXKhwWZB9ndeaQ7W4K6ry5spyurrLAjsuy7Lqx36mM6qQ7chyvQi+EioMlrCQdk9jN/uvVeZUeD8V79i1PhVSRZQUMBOKCLvbUFwFp9o3cLY1VbC3NChqN5QWlLNqxwlx9NB3eeAiqhIAjkQYrjpBshvBK/cDsqS2K7hKjE4Xr1120wSPyQI56ss9E/iaCe62bdv5UIM2VVi3dIOZhNeAje6nqW0b/BpzFnbjPKYqj8wZ8NwKBBW6RyzWjPNpxpTvPeWpdMnQjhX5UzAyEVSVnDXzsS4sZoD8Au+AF03dJrw2w6t95YfMb/qh0O2mG0sWooEU3Qjci917gmHHkHuq1+qUI2fW9P2UMSemjLbr+yxJ+65NmR4iZG7he7V6hE1mluHU/Qg3C9o1gxWedROcK0x3W7s0jlB1XYvzIBCrKADP+36YCaW9p4vXYbN5h4yGSuoWzXxomJZ2iHk1zvN23jamZRNVWHEkwHig8brrGirEjJhsmBnw3VNbaSYSofl8yDzg7uuEuaKaj0OmmQrvKY8Y6Yhx27FGoNzNEQ1FjLXgXZX10I9TbergOZUWFcomvAYrpqGjo+fD0Oeck6/tmgo5cjf2sUnZ1ES7h6Gdz1RidNrD+YylVU+9iFMHvAUlvlBE5LRD13Qd9UbXA/AyO17EWCyHsYabnRrExgXSKYTZIDn2UNsup3EnCqqHCa63m6nI+bQjZ99hWtkgFu5gZGeeIwxm4Xk3b8qym9eC63U/lTRCCLxtifwpq7p511UJsM6otHbZ9EiuKkadkkJjs7rF2aoCrUJFzmdgnjO3jWCvrMo4NBnNmbKh0XZBuQ4XyHKhzxoLmUMv2HIeB/OzjIVUSJ25JhJhHs8y6g5JZNVzLfDiLAr1CMG4UCNGp4vX15gmJzoLi3kcRGh0wREeCxAcmxrTXTDkVM0etB3LxrECgAPHdJnuJLKYPfTd4mYAtKFDzGlCLP6bGrUAhfd0tdfkrsdtn6bTkHp6MZGkTizqnPSpNxmPItOhSRyMu5I+zd5glEoxbuA98h0sw2+bm4ZhQ+kD7Cf2Cu/pjvcSPRN89NBlPCKkzBauo+E14QKjZhnWAv1ChQ2aFW3apoUGoPkmzLPHHB38DabxGEdyea8R46ZOszkU3tPVXjv2Tc0m+ytZAo9PukkzKE0oI6PhIROaa3ADSRIagLwbCaZcZymNG8G427610Ga82SP3zMmF0wkMQ+E93QFBY+F7DQLrGczhdN+CY8BKk1qSF/VkbzRgm6S+ug3RobiGjhcdVzYETcijQkM3DNlOuEPT4w1Tae8p9zkrUXgVXoVX4VV4FV6FV+FVeBVehVfhVbLEeDdW1je3d99k5/ZFEfuzeHe3N9dxGRVehVfhVXgVXoVX4VV4FV6FV4nCq/CeSVlf37i6uRunW9tPvjtnP2GK2KcJM21DM51n6Zvdzasb6+tnGe/Oq+TV1uq5J9+xJwrcp4lJk8yY/TJ5tXOW8a4s8L7Jdlaf2KtLP3PxqwmX87159maBd+Us491+Ge+9guNdPWcrcJ8mtsYMwwj34pfbZx/v81dZGnwH/VW+91N9r033W6TZq+dnH++W9/zNXuqsOo7C+6l4ca2cNEue72yddbxwvruvsix2nvxfhfdT8RqmE2fZy1243rOP13uV7mXB6uo5/fv3NiW/y3QXm7HKfs72kpc722cbLwHe3Nx69Sbd20t2VlfXz23+Y/MfV89tyE3JMfluQ16d9dXtdC9P4+dbm5tnGi71XMH7Pn/9JtvbS9/Qd93Y3Npe35fvlLwn29ubG9RbAG3I994sPO/ZpruyfnVzc2fnJfjmOfI4+XWv7ss/lLwnsvlvv3yT56BLpnnz6vpZxwvrvL29S/qbz/IUbXJ7Z2NflDl+X3Z2dp6T5uZ72ZvXu9DlM2+bSX2R++48h/9NcykzJSfK4gql6ZtXUIOtq2deeUl9NzY2d56/fvXmTUoarOQPAEN137x6Cc97dePsKy/xXbm6vbML/ZWAlXxUshSX6dXuDjzvUtBFJLiC6HkT/lcChmRKThCY5TevXr/e2URAirhqGfAiGkR2tLm1tf38+fOXr1+9IspKPiC4NK9f4iJtbyHjhWleWQ6R474AjMhwdxdf/5WS9+T1vuDS7MIsI9/dPNPjvB8ETIQ3t7Yhu8fk+b7sniDf+v6dfaFrQ2hlV+TywF0AphB6wXhbyXuytS/7ZBFSLRncoxwJhCViJb+Xq5LtxjKiXYRYCzn+Z530+t9l/+19OThuSfEeDCUc/BkbPyohubmQ/3NwfVaWWw7+jP9zc7Ft/LjYDp4f3771/ZduyO3Syjcml9T2zqZEiRIlSpQoUaJEiRIlSpQoUaJEiRIlyyT/H8TqbTxw/WOTAAAAAElFTkSuQmCC" alt="A datalist open under a text field, showing Saudi Arabia, United States, United Kingdom and Canada.">
+          <figcaption>
+            <span class="en"><b>The deck's screenshot of the same thing.</b> The list drops under the field and the browser highlights the first match as the visitor types. Nothing here is drawn by the page's own CSS — it is the browser's own dropdown, which is why it looks the same on every site.</span>
+            <span class="ar"><b>صورة الشاشة نفسها من المحاضرة.</b> القائمة تنزل تحت الحقل ويرفع المتصفح أول تطابق مع الكتابة. ولا شيء هنا مرسوم بـ CSS الصفحة — إنها قائمة المتصفح نفسها، ولهذا تبدو متطابقة في كل المواقع.</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 10 ================= -->
+      <section class="sec" id="s10">
+        <div class="sec-head"><span class="sec-num">10</span>
+          <h2>Common input types
+            <span class="ar">أنواع الحقول الشائعة</span>
+          </h2>
+        </div>
+        <p class="en">The <code class="inl">type</code> attribute decides what kind of control the browser draws and what it accepts. These are the ones the course names, and they cover almost everything a normal form needs.</p>
+        <p class="ar">خاصية <code class="inl">type</code> تحدد نوع الأداة التي يرسمها المتصفح وما تقبله. وهذه هي الأنواع التي تذكرها المادة، وتغطي تقريباً كل ما يحتاجه نموذج عادي.</p>
+
+        <table class="data">
+          <thead><tr>
+            <th><span class="en">Type</span><span class="ar">النوع</span></th>
+            <th><span class="en">Purpose</span><span class="ar">الغرض</span></th>
+            <th><span class="en">Chooses</span><span class="ar">يختار</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><code class="inl">text</code></td><td><span class="en">General text</span><span class="ar">نص عام</span></td><td><span class="en">—</span><span class="ar">—</span></td></tr>
+            <tr><td><code class="inl">password</code></td><td><span class="en">Hidden password</span><span class="ar">كلمة مرور مخفية</span></td><td><span class="en">—</span><span class="ar">—</span></td></tr>
+            <tr><td><code class="inl">submit</code></td><td><span class="en">Submit the form</span><span class="ar">إرسال النموذج</span></td><td><span class="en">—</span><span class="ar">—</span></td></tr>
+            <tr><td><code class="inl">radio</code></td><td><span class="en">Select one option</span><span class="ar">اختيار خيار واحد</span></td><td><span class="en">One of a group</span><span class="ar">واحد من مجموعة</span></td></tr>
+            <tr><td><code class="inl">checkbox</code></td><td><span class="en">Select multiple options</span><span class="ar">اختيار عدة خيارات</span></td><td><span class="en">Any number, independently</span><span class="ar">أي عدد، كل واحد مستقل</span></td></tr>
+            <tr><td><code class="inl">email</code></td><td><span class="en">Email address</span><span class="ar">عنوان بريد إلكتروني</span></td><td><span class="en">—</span><span class="ar">—</span></td></tr>
+            <tr><td><code class="inl">number</code></td><td><span class="en">Numeric input</span><span class="ar">إدخال رقمي</span></td><td><span class="en">—</span><span class="ar">—</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="demo" data-title="Input types">
+          <div class="demo-bar">
+            <span class="dnum">Example 8</span>
+            <span class="dtitle">email, number, checkbox and date in one form</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + JavaScript</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Input types</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    label { display: block; margin-top: 12px; font-size: 13px; color: #5c6572; }
+    input { font-size: 15px; padding: 5px 8px; margin-top: 4px; }
+    pre {
+      background: #fbfcfd; border: 1px solid #e2e6ea; border-radius: 6px;
+      padding: 8px 10px; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Workshop registration</h1>
+
+  <form onsubmit="return send(event)">
+    <label>Email
+      <input type="email" name="email" placeholder="name@example.com">
+    </label>
+
+    <label>Seats needed
+      <input type="number" name="seats" value="1" min="1" max="4">
+    </label>
+
+    <label>Preferred day
+      <input type="date" name="day">
+    </label>
+
+    <label>
+      <input type="checkbox" name="agree" value="yes"> I agree to the rules
+    </label>
+
+    <p><input type="submit"></p>
+  </form>
+
+  <pre id="out">Fill the form and submit.</pre>
+
+  <script>
+    function send(e) {
+      e.preventDefault();
+      var lines = [];
+      new FormData(e.target).forEach(function (value, key) {
+        lines.push(key + ' = "' + value + '"');
+      });
+      document.getElementById('out').textContent =
+        'The server receives:\n' + (lines.join('\n') || '(nothing)');
+      return false;
+    }
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the email field looks like a text field, the number field has small up and down arrows, the date field opens a calendar, and the checkbox is a square that can be ticked. Submit, and read the output. <b>Why each one matters:</b> <code class="inl">type="email"</code> makes the browser refuse an address with no @, <code class="inl">type="number"</code> with <code class="inl">min</code> and <code class="inl">max</code> refuses 9 when the limit is 4, and <code class="inl">type="date"</code> gives you a real calendar instead of a text field where everyone writes the date differently. <b>And the checkbox:</b> it is sent only if ticked — leave it empty and the output has no <code class="inl">agree</code> line at all. That is the difference from a radio button, which always sends one of its group.</span>
+            <span class="ar"><b>ما تراه:</b> حقل البريد يبدو كحقل نص، وحقل الرقم فيه سهمان صغيران، وحقل التاريخ يفتح تقويماً، ومربع الاختيار مربع يمكن تعليمه. أرسل واقرأ الناتج. <b>ولماذا يهم كل نوع:</b> <code class="inl">type="email"</code> يجعل المتصفح يرفض عنواناً بلا @، و<code class="inl">type="number"</code> مع <code class="inl">min</code> و<code class="inl">max</code> يرفض ٩ عندما يكون الحد ٤، و<code class="inl">type="date"</code> يعطيك تقويماً حقيقياً بدل حقل نص يكتب فيه كل شخص التاريخ بطريقته. <b>ومربع الاختيار:</b> يُرسل فقط إذا عُلّم — اتركه فارغاً فلا يظهر سطر <code class="inl">agree</code> إطلاقاً. وهذا فرق عن زر الاختيار الذي يرسل دائماً واحداً من مجموعته.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 11 ================= -->
+      <section class="sec" id="s11">
+        <div class="sec-head"><span class="sec-num">11</span>
+          <h2>The complete form
+            <span class="ar">النموذج الكامل</span>
+          </h2>
+        </div>
+        <p class="en">This is the full example from the deck: a name, a password, a favourite colour chosen with radio buttons, and a submit button. Every piece you have seen so far, in one form.</p>
+        <p class="ar">هذا هو المثال الكامل من المحاضرة: اسم، وكلمة مرور، ولون مفضّل بأزرار اختيار، وزر إرسال. كل قطعة رأيتها حتى الآن في نموذج واحد.</p>
+
+        <div class="demo" data-title="Complete form">
+          <div class="demo-bar">
+            <span class="dnum">Example 9</span>
+            <span class="dtitle">The deck's complete example, running</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + JavaScript</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Complete form</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    input { font-size: 15px; padding: 5px 8px; }
+    pre {
+      background: #fbfcfd; border: 1px solid #e2e6ea; border-radius: 6px;
+      padding: 8px 10px; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Sign up</h1>
+
+  <form onsubmit="return send(event)">
+    <input type="text" placeholder="Name" name="name">
+    <br><br>
+
+    <input type="password" placeholder="Password" name="password">
+    <br><br>
+
+    Favorite Color
+    <br>
+    <input type="radio" name="color" value="Red" id="c1">
+    <label for="c1">Red</label>
+    <input type="radio" name="color" value="Blue" id="c2">
+    <label for="c2">Blue</label>
+    <input type="radio" name="color" value="Green" id="c3">
+    <label for="c3">Green</label>
+    <br><br>
+
+    <input type="submit">
+  </form>
+
+  <pre id="out"></pre>
+
+  <script>
+    function send(e) {
+      e.preventDefault();
+      var lines = [];
+      new FormData(e.target).forEach(function (value, key) {
+        lines.push(key + ' = "' + value + '"');
+      });
+      document.getElementById('out').textContent =
+        'The server receives:\n' + (lines.join('\n') || '(nothing)');
+      return false;
+    }
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the same form the deck shows, and under it the exact list of pairs the server would receive. Fill the name, type a password, choose Blue, submit: three lines appear, and the password is visible in the output even though the field showed dots — because the output is what the <b>server</b> sees, not what the visitor sees. <b>Try this:</b> submit without choosing a colour. The <code class="inl">color</code> line disappears entirely, because a radio group with nothing chosen sends nothing.</span>
+            <span class="ar"><b>ما تراه:</b> النموذج نفسه الذي تعرضه المحاضرة، وتحته قائمة الأزواج التي سيستقبلها الخادم بالضبط. اكتب الاسم، واكتب كلمة مرور، واختر Blue، وأرسل: تظهر ثلاثة أسطر، وكلمة المرور ظاهرة في الناتج رغم أن الحقل عرض نقاطاً — لأن الناتج هو ما يراه <b>الخادم</b>، لا ما يراه الزائر. <b>وجرّب هذا:</b> أرسل دون اختيار لون. يختفي سطر <code class="inl">color</code> تماماً، لأن مجموعة أزرار لم يُختر منها شيء لا ترسل شيئاً.</span>
+          </div>
+        </div>
+
+        <figure class="fig narrow">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAX4AAAFaCAMAAAAuOcbuAAABIFBMVEX///////7+///+//7//v///v7+/v/9/v/+/v7+/v39/v39/Pz6+/v3+Pj09PTw8fPw7/Dv7+/v7+7v7+3u7+/u7+7q7/rv7u/v7u7u7u/u7u7u7e/s7vDs7Ozo6Ojk5eXh4eHb29vT2eXV1NTT09POzs7EytbCxs7ExMS/v7+4vMK1tbWurq6jo6OLre+anaKWmJuSkpJ7jrKFhYWAgIB8fHx3eHd3dnd2dnd2dnZ2dnV1dnZ1dnV2dXZ2dXV1dXZ1dXV1dXR0dXV0dXRIfud1dHV1dHR0dHV0dHRsbGxiYWIyc/YycvYwZcgnXsU0XqwnXsQmXsRYWVlQUFA+TWo5OTkoKCgZGRkNDQ0BAQAAAQEAAQABAAEBAAAAAAEAAACTq6I8AAAudklEQVR42u2dC3fauvK3DaX99yRcAi8UcBe3grvsY0jsBaQFDAgI4NDLasPikjpG3/9bvDOyuSXs7O6zQ5MQkbQBfoxsZHk0kh+NBYE9vPDPB/+9gaceeCr4PPiWRxC4vmf9Ffx77X7slfPHwwT4EP7l+h51n3tw3jqHaHmk3L+Cl+t71d1TwOOeKT7nDa+HPXnN9X3rcFg86I7gPa/jmRyP5XNPGK7vVcf3fT5h/YBPLV+jAdf3qAtuBwwHyMeeez3OCSL4XrEuguv71d3eYdUTbMRKeJC4vl/dPRjQDfi8W6rHfcn1PerOW689wuYh8rnOybM04fqedI+wCv3hw5L22ag1avUGaRLSIG14Smotw2jUiNE2ai146yXrnzTJrTbvMnzfrj/B9w917+o9eKj1etNo19tt2GCrUW/VSavdJLVmrQ1/aw1CuK4uG7EbzW/Vn3ejkf+m7pwD8OsTpPq5/MYdETuf8nk2dZ97EF+s/kqutaWHLN/9gPNCI/JSe8t6Bp93SxfWti9VlxvaQ5bvHAL3vfMGm5l4gxNzqzNmQ3dfv2T9dbv2wOW7Lgn+I+31p9BtLSOlpf5a4Hq99dDle5bHxyBwXNxRwsYBW+lswvqF663Gg5fvdR1Ts+nZGJx5PRvzpV5hFTG9bJ00H7L81VDAA68azVUotHFVYK2vnNgL1uvthyzfvezivCYNFhg5XTIESm+Ebd0dPbxovWY8bPnuBUd8E7oVxzEdybLkxbMDj1xWloOvljMY6+mjlb62fwl6u/2Q5WNn8MoJQJnzETyv4YXY6fVl93i9Uc1+1tHRkzGdHbulvrZ/CTppPXD5y4PiEWrE6So878mwWztxhwzqwMz6XE/l6l7nfFoPKV6ObjQeuHyP0zODUGu5F8XEbqfb0d1OQ+32so4urC+aeZaXajbtX4LeJg9bviO8xictwz1SojnsD8D9sEs06pBkHd23OpI+5yqlx52zE16OXm8/aPnLy/F4LFoN5zqA8L4zMIn5KcqOktobZB39JCcrUowZBVInXl9IkkW0DxTkXGAZ0QZzipRaMRaezfKX1xncJ89Shyb6kOVvHhBSdySvaPZKGhnqeD0SnA+0ftClqtnpm71+KQgFycNBqNzp90g5eFQiZo9U807ln8FpYw4q2dX1zM0D7ka8q6HHM9SN5kOWL7j0GztEhuF20aJplk5qHVPGT6qDHjoftT/o1SqfoFPWceaPDCsds9/vmro26A06g+55EN5OV0Gvkp5pSj4PdjTezfKFZQjgYHbPUq+1H7T8jWsx6ym39/1uSZD7vc8R+JhqDrJeIVAjNWzghVqXpKH6O91+OReQq91hr5wV0uVhT4ai9F73LCgcy/1uNeBubqN8n3Dn8ez0hvGg5a9PCZ/QqDnBkO99p1fyCtpwgA0d436o70FfYZ9Shx1J8MhdsxqCYouk2zkB+6w5KApC3jR1thmp1y1uTXWszj7fcuztfZ56s/6Q5QueN0saUfA2iNtBvDf7JUE4+UQGsueNOuxmsUeVg+xDUm8o4dHoqlhowTQ1tAn2h2deoeR0E/CoDsrORjfL3+iAVtTdc9PbjYctH6Mjj3MdeDWbJ3bA+QiC1B/WRGj9w6yjp/JKsdwZOtVPJAylMoQUmX2vdyZ49M6g6Dw+D85ZqOXdLN9zB3V5fnqr/pDlb/HnjZbLn6e6Zgnf0vo9HfrcThbbt1rtDobD3rAzlHxQ/cM8lpkZDlVmPzSh9VcdvTPsmoNh8CD5fKO9N76/1XADpVTfLOGHQp86PVkd9rIQ25fJYNCt6opKTMkDkU8nh91KpjdQmT0xz8DlmB1t9QgeJJ9fI3vj+42m+0LskxI7YuDoz0t9E5xPsd+tFDC2VLoEYhy5N8zhhzNDojITsw+tXx8S/4Hz+e3m3vj+ZtPlz9+bnZIDxmmdbrcHkY+n3B2IzK5k9mE4IJudHOqZjtMFe4ZdaP0l08w7sxyls+LRQfL5xNgb3w9FO/y5CJGPw5+HzsGLd6D1Vzt9EbvuHLyUcdRrOq2/Y6rMvt8583rz3W7Fj9uBTrt8mHx+vbU3vp+0XP78vdkruU8l7EizOKDqaxkhLn/q97r/9flks5tDPUOg60V7EyIfAT9VzvkzqtkzC4fJ5zebe+P7Gy2XPxf7vdKST9cIRD6CB1q92R2YfROPAxuF5ZzIB7petDcHZ1BWqmKavT6MiHvqgfL5hOyN7yfLAbVIOqUlnx6qYfXDAKvSgTZdkYTyoHOMMxI51NM9qGg06bKRgnBcrJFBZ1CRDpXPZ5HPfvh+YtzHpx+lcrnAb/DryXzu5HD5/GZjb3x/u8b5+7/Tm8be+P5a6x/z6S9Obxt74/sJ+ed8+kvTWevfD9/frr9wfv839LaxN76/RQTO9/+N3mjtje+vNQTO9/+NDr6f8/0HyffXiIfz/ffrR63Pe+P7tabM+f77dZloe+P7pea57OF8/1/rb+RaXdob3y+odaNmtIym0WqQFqm1m8QwiIHrXJvNVrNFGlxXhb3x/YIgaZ/bjVrLqDVrjTqp1xutZq1VMxpGuwW/9RZptV+yvlzVvh++n/P7j6C/LD7/yekvi89/avoL4/OfmH5o/P0z0w+Nv39eunBo/P0z0w+Nv39m+qHx989LPzj+/rnpB8bfPy/94Ph7nr+f6zx/P8/fz3Wev5/n7+c6z9/P8/dz/X6+n+fX/+M65/cfVef8/qPqnN9/XJ3z+4+oc37/UXXO7z+2zvn9x9U5v/+4Ouf3H0vn/P6j6jw//yPrLyz//tPSOV/P+X7O93P+nvP9nO/n/P1j8v2SVmu2mqRFjHar1q43jRo8xZvV1gzSNEi9SYyXrJ87Kxv3xferddhog8C2SK1N6qTZbJBWs2W06q0GHBfD4Lq6P75fan+W33L+/q/1t3KtIe2N79dqMufv79flprY3vv8zOeL8/f362/bnvfH967txcv7+r/Q/kb+f8/ePmr+f8/ePmr+f8/fCY+bv5/z9o+bvP5Ldh1RI/QH+PSXLIs/fv87fHzJ7ZrfbG/bMPilLe+ffJbNfeC58/p/I3x/q9wb9Hul3uoPhgEj75t+lgVng+fvX+ftDpFPOpNPpTFaqwhmQ3jP/Lg27BZ6/f52/P9Tr6e7VyUDZJMqe+Xdp2Cnw/P3r/P0n/b6+5NMVvB8d6v6MpMjZY5dPP8nLUtbvFvmfrKTkw1haJMXub+QLpFJ+tD9mf4XXwZwsZY7Z1vCtQEHCm1B5juDtlCD1zcJz4fP/RP7+k66pL/n0HGE3zgyVhj0y6JpVrChPQOubZtccqkcediffLjF7w3LGJ+jDHrtb3VnfVFjD7piSTwgWUe+d401NhUyXyFWzb6qCkKuSjknKSq+b5/n71/n70fks+XTZJCVBCFb7pFutdjp4zxbh//Red1DpDDp4p0Bfrk+GVdTNrEfp9yTcVrU70NC+NOwHwHg4GFZBxzvbCZnOcNgD+4KQwrtSVU0C9oXnwuf/ifz9oT5r8YhHi1VzKAseddg5C0IzPhv2NMGTAT0o+HNQfSEBb60GgUuqNBiWhNSwV8IbGg3giID92yoWpHUH5bTnuPC5QyS80Z05qKqqfuwvE1M9FjKVDh4Lnr9/lb8/1DPLBXhISmnQwTuhva12q37WE0NNCoLcg0gRb2TdrULFV3tlJlU/QX9dHlThuWKSQS8j+LLdgSxkekM09gpZs1s99mRIp59Dvl0mQ3a301BviK2f5+9f5u8/gcbbHw7MLvgJs5oDPSs592IXKr3KGyE3IBWoQeHtf/Dz5QFRsSNlx0ftdTPCG53o/SE4f3U4PBGUAZEdY80cpL2ZITtcPqFodiNs+yXSKzwXPv9P5O8PdWDU2+vC4ItUiwFXD2QlVat2BhUIXmA00K2dsegFmjp0yt2ymmVTHNkBxKnHnZ5c6Wk+b5lATYPDSjt8u9LrSOCY8AZ3UKTerzqbk3qkwPP3CwZx+fOQaVZy8Mimjpd6Th+QnkmGgy5Uv5Cu9KHjJUMdR2TQMcDgGBy6ghPa6O1zpgldwfl/Tno9iG/0ztDvsL55MvyvF++yyUo9J2VnT3LDQeG58Pmtxt74/mbT5c9DnaG+zafL4I46/XJJqvYrzNHLZ58hbBl+whtnejNqmeka3qu0YwaKnSqMpcysPBzA8dG73YB32cwVIWOyOywL3uqg7JSfxa73mfD56yuCD873N5ruMTnpDfUtPj1AesNi5ggOYmdYcY/cUa5Y7XTPXPsTWTe7/bRHyJudfBnCn+CQqFoHPuwt9uAgML5dISY4n06fVb+g986d8guDYeG58Pn19t74ftJw+fPQoKtv8emFfp/dklFIkV7VK8hnuh/1tNmrCqmi7tx04czsyl7h+FOv1BtIEAORct8sYqUPh4qzPb3Ty0Ig1FcZ364O8UbA8HZxuOp6nzyfXzP2xvfXl6PeEOnrW3w6eBHnjpjaEOJ5CFX6CuonGIbiEQmgfakzyIO9BjEnCUKjNzudbhbs073ueRDLzw9MMM6QgXN790Knw86xk163V3gufH67vTe+H5yPw59D5KNv8enZfq8rBfw5jZgD0yfkO71PakZI62ZffSOU+x0dRKnf/XQM9tKw3y3Dsc0PhnBuoH2xY1bzgaDS7cP47HVmCM6HXe3ReqaW9ueq/Y5ZeC58Pmntje+vEZc/D0FMs82n6+YQ4h5z+KnSJRmPtzTsmv1uf2CWIfZM17qDLtNltA+SwbAI55sfdMdjBXRXx/kfp/Wz8zFQNiHC7QxqrOt9Hny+0dgb319ruRfFQl1wC1t8erA0IF0yOAtBz6qCg1c+d2CsWi0eo57Ve6CRctYpUu918tjr60Pi3rn9tVIFvVsuoA4dhuJiXidabzgY6LlBL/9c+Pw22Rvf3zLu4dMD2Xz6aK2/TeXzoZUeyBZw9vkevj2Uy6V26PC2/1nx+fX23vj+VoPz93+nQxPdF99P6jy//t/pyELtie83DJ5f/+/0WntvfP/mLTM5379bbxh74/sbNZ5f/+/0Zn1vfH+D8Pz6f6e3G5zvP0y+/3Pr/zjff7/+xvi8N75fa8ic779fl2va3vh+qYkrGznf/5f6a/m8Le0vf79KCDFIkzRIndQbjRb8B3/wZrVGu9FqNZtcV4W98f1eQdLOW+16rU6abbxfcLMG+wFvGPVGs940iNFo1F+yXtMknr+f5+/nOs/fz/P3c53n7xd4/n6u8/z9PH8/13n+foHn7+f6P+b7eX79x9B5fn2ev/9l6k+On39ZOs+vL/D8/Tx/P8+vz/P38/z9PL8+z9/P8/dzvv8R8vdzfv/P6gLn9x9V5/z+o+qc339MnfP7j6xzfv8Rdc7vP7bO+f1H1Dm//6i6wPPzP6r+xPLjvzSd8/ec7+d8P+fvOd/P+X7O33O+n/P9nL/nfD/n+7nO+X7O93P9efH9oviQfHxQPni+X6tUq9UK/od/4Vf9F/x6kdLi7/Lvfrk6nk4nV5ViKjTR7+qZ0pguDp7vL41u6PWC0gW12C+9/Bf8+nhBJ7/Jv6tTChudzqwFbr9yR6/YqL8Avl+F7zlJB+GRzpWmi9G/4Ncr9Fflt/h3/yWl1kQ5EYS0OoPtm3fK9/t1eP8F8P0pmy4ul/x5zh79C37dr6rOTQI9inmv/Riq9tLv6OnJxvY3yk/D2fgC+H4/VsWKP59cPQTfnp5d3acXwcmdr3T/hF7tKD8I7ucF8P1+27IuV/y5LD8Av+6f2Ff36LGZZc+ja71gjXeUH1xg9R88338MrezS5c8zKbfTCORS9/LrR0cb/HrAL3gDfkcPYO1f2dbVPXz7JbWt8qY+GS/1o6NVtBC0buja/ujtxvZxg37/YfD9x+h83KM1KeMcnV/DsGR2GcAIZIaPaRC6aHxSRF2+nND5xMw59gUyV1Ln83lJEE5Kk4lHCELECPqEOfScMZnPx6VNvt1/DXpok39XdKavymVvB2EfXH0lMPtCfbXBA+D7j2/caBMaP8WbmvnHdKaElBmdBKANntEbOkkhs65QS4fG7S9TWtFGc0r1I6+gT0EvTjCIVMYWxFCCUBjD0ZuNxy0oX53PRvjRcWDNt+egXqd3+ffjMrWW5eL+QfVbTD/e2KAPNwijiwmcstOD4PuPqXVzlc6kMzllAtXve6VRPAo+DcdQzFVYE9Zxh7BuBd/lDcX+QbbYx3SI9a2b6QhqWC3BUZjg9UzNoiNWvmpNU4InN6M31TX/DpEuOPs7/Pul5ZZ7wxqBL7gMPC+tGxn01QahuViwQbeM5873H+OYC7wx/IPvB8cHqrIMumovTNSzoGMuRaFklzwer0yho0Z7zV5QvH8dtMZFypM9S/tg1GtN8NTTbtCdvRYCU6xRH4wHqJ1Z8e3QmG8u7/DvMsZfqMOxozkoPwjlM8+DXRNuX4P9y4E9bPAm5c2epQ6C70ffP63AwxxTu8zGYQu85ZlC6RX76NjpG4TJHD0InPYysw/MqYXxDcg9d0OKvZigCdTgJZavUSuPDx2OrLoKuS7pwul5t/h3iP6doMs/p4sr1/mgDqfUSrCv2KBh0Tscvv+YLuxLJyoqUlYtoSi8q0K1jp2OcWHTkA9c9mdwZkFq0Yxjb4KHhydXdKG6ozwZfb+XtVPWm4yhAUOTXeAEgr7i36H1wwZv8e9B+GDG0Z1yPeh8nB54kXHKdwTvFcVjeSh8Pwy7Fpeuxazs8OmpMnS89s0VK+7tdEE1QTi/AVfjkaBSjh179WZhhbD6ly3bI7NuQvBg9eMbU2uSzxfgBx7J1XwH+H57cpt/h3Jvjtd6CJ3PzQIk3ODRanpktcGD4fuPWWN0HmcK8ukB8NXllGxZV87MhW5Dow7MJ6wKoCX7HfuCZdkFD3YVS8ci45QbdgtOLBWw7OkO/j13bdPZbf4dqzbg6AXQCz5P0LIs0NVr3CB7FKwFLQi+q2tbPRy+3+/E/Wv+XIQgW2aeZOzw6Sf0mkrFX0XUZcumWcc+A8ct7TRGl19H58M6Scp8v5/avwJ3+XY/9PRQjdv8u0x/0ayjZ0BPO3E/6HBIadaxhw3StEe4WlD1cPh+GAVh9a/585ETcco2hHbOZy8pHY1Zx+sTKTZ2Zp+z6Bx9/zVV3ZlW2bYneMBZ9b9mQVHJ5dsDenDFv4Pzp+Nb/LtIWaWiDuMCLDcIwRgTVuXnqD0H3fV2B8L3u9W/4s9TUDlQ016Is6/cc6UA/aJ17ugzFhDhU4XaY69T/S7gwrpeGFtg4InlX1mLGRtveV+PZoEV/x6Y3rAaXPHv4tlrKPfa3ZyCBwc6eYvabIPX9MopX1mg4Fb/ofD9Iaju0QZ/XoDXGbytOtTCsvueQH3lHP0MwvIUM+xRS17VBrNXrMUED3rJwnryYEXejE/QrEy1Df5dgTJm8op/l6aztOeMYrmodyHS9DiBJ+qOgOWb17DB10tvdyB8fx68+WSDP89BaDmR5Yq1sGe5UoB5rqLN2h3q/5nAePMY7GNze4T2Y8vWXI9XdGcTZHsxzxx3dc8EB6jlYmlij/2b/HsFhsqWfsy2H9XtKTj3o4m9YB8Kzy285OPJLGwrCDoIlAnxOTQTDGctCMQOhO/3F8Z4vU9Lr/jzownUDV3MS1B1N/Og47lntLjUs6BfZr3pCR2LgnAkL6zFVPYjuhvCqygQOwkpCyfdplkhN6X2AsufhLb59xJ2v7MrvaSPFtYkhfx7Fo7rZVZIw6F6D/sX6MP2NdzfLJx7l1nfaoMwmIANHgbfj3NX7FFe8edQD7/oVQ4nB8Z5l08vOx0v0wPnoEMXUDkWfIFfjv3smHkhOJGsGYyezvAMgiDFlx4zvey/zb+nBzNm+MseK0cO/+4/B/uZZVX8TvCEjzl2srBB2AK1KsevIJiFbeD2jw+X789KIXwZSq2UYG5TD0hnZ5L/Pr79RMq45QflYt6/i38/kkp6+UzJbtgHsdzAjv0LOALn+7nO+X7O93Od8/2c7+c65/s538/1Z8f3fzy9+Pbj+w94wH/fv12cfuR8/5/i3wOn37Def7JfeIL/fnw7DRwGv//U8/d/xHb/3fn9+ePHT1b78OLbR56/f//6KWvvrNV/d3zPD/cc+H76zPn9Z5C//5RV9LfTD+/W+rsP4I6+w2lwyvP371c/RUfz8/SufvoTT4LTl5y/P6tqlQapaGp2X3z7x5/QyC8+MP3D6cXF168XF6cfmP7hAuv/4775e/yOpInf8Ynl789rpG6Qeos0Wg0tvxe+PYAhz8U7fPvDxZevX79+gQccgg+ov4P6//EtsFe+Pq8534+0DaLln1L+/mK7VinmQx4hlC9Waq3iPvj2U+xjse0Lp1++QLN/5/OA37/48uUU9Q/fmfvZI19fbLcqaj4keJff8ank7w9o9Zqy5tOVOtGC/5pvzwRv6dDBsvAmAE3/dG1/CidAAHQMir79fflB+X/j64NweitrXTEMLfBE8vdrRM9s8ukZvabd4dO11RLgcjH76n6+/aigT6i0rX+E2v+GLy6+XLzb3P47eAPtv31H7+/sX7BSqbJFx5VKuSQFluXjol/6v/H1Whu+44aO3/Gv7PP6eDKdjj+d5Y+16Z74/jV/XmzpoW0+PaST4m0+vTSieCke/lFqz830fXz7zEI6fVtH33OKf53a93+Ezvf0o9+p/1Owh+YPH3D2L1i+wvUD9IbiRulljpVfYdv/n/j6YlMPbesh3SjutM+PEbufTdzt74nvX/Hn+Vo7c5tPzxhG/g6/XsIFL5mMokETtGa5e/j2QMGidn5bv4Dq/+DzfvjyFWv/I/S67Ocj6O++fvngEz6A97lY718JjuA4Hcoopk3pvIDl+49x0e//wtfnSTNzW8/U2vkd9iV7Qedn4A2OcyNc/3C05/z9Wl25y6crbe0Ov55bWLSK+lEVWuT06D6+fUqt3LaMrh8q/uIrhvenTtyDoc8p8/8XcBLg3MN6/7JQ0+cuhmsv5gFWfpotffnnfL1mKHd1xdDu2iNqMc649kU48sH98P1L/jxrVHbx6RWSvc2vi9SmFUefwFPlPr59YtPctv7z+/fvEHJiRQsfv35hkSf8YPv3wkH54BVwHmK9fyG6sM8d+wpUiczKD9rU/h/4+my7skuvtLO37XPwxSZHK/szhuDtM3+/2izu4tOLDfU2n57C6nd0JHC0+/j2CS4I2tIhrvyJ7Rxaux9bvfsL9e933/4BR2i9fyFwPk7r9yjg/3VWfvAXtv5/zNer9eIuXTXU2/bgV215w35CM/vN36818rv49Hxdu82vi3AqVh1dp/Z1ea2+2bIPBrH1X+e27WHE+92DzVzwfPzKmj77hcdHdlL4vNj61/sXhIo4dwH/BaUVVj5bd/fP+Xqtld+l59ce1rUvQvlXm/YKdb6GN+CHvse/u/xXG9sP4JLp4O/n76+Qk118egjP120+/T3sm3MS+8YQg5RcXbmc0tmVtESmPkPDn5YndJHbtsd5ZYw632FbX/ke/Dn1Cu++gE/6ztzTcv9Cju9He6RtS07pNq65zkzhMXb/Tgus/FB5PJ9PyoGdfH3FCO3i70P1yi0+fwLlK1v2MDoGvWDMldRnZ03xaktMf1u6mtHpJcLJwlupOr30Kpczeyz/bv7+JtnNp5P6bX4dEfQq0/PU5ZIF4T9l2PgYIrUys89O6ViVL1HPbtvj5a1Xwpcvr/EYsLp3Kv8r9ga+L18FD07/r7cfumbVj3z/1LbnIbZ/uMQM56dGbLnXURYiIbYyz5eb0itoBnSa28XXt1q7+fsa2ebzj+ZQfvaOvT6F74eLmJEkzk2tsbMltpfjxeRyAvungo9EfvLSxMWidJ79zfz9zdpuPr1du82vv4fAs4p60VpQW3Per9HRMXhRXH0Bn0zP4eVbBMvZYphNe3Q+gvD1K9hffFm5HjwCF6B//SJ4WetfbR+r3wyGsmp5vmDLbrzuknfUJWrPWLlTtirYm5lTyesL4gLj4x18PWnt5u8btW0+H9fRUP8dex0ZYjod0ZuxkJlbcKIHIbSALXmPJxbWA3SF84w3VcKl39SU5enCgbJ/I39/pX6yi08PkcptPl2EpjHWyiMcVE1Vxz5H5wGWloBaU7Z49OYE7QM37lqktT1ONguei6/vWNj51XX/WP3Q677DUwAvBmyvP2DDLkqvy6K7f0F4B/XcjT3zOetS2XrXEVsayxYWFHfw9ZVGaBd/D99xm89H+9lKP78asx/o9ac2tVJC9iwtjBBK9giKzdYClegY7YMLZ1EhnIxzxYNv30x+M3+/1szv4tPzDe02nw6BJ/L5C9saFf2u/RUuYoTHFUjBt/kFWy4G9tAqs9v24Hx+ot/5IPg+Mtfzxel5v3499b3+gL7/x88f39f7F7JsOu2MxlMoeeYMWd9C9VsW6jkY97HtT7D1+wrUKuJeyAtcjXOXr9dIfhd/v+x6V9+/tMA1mktd1rHW6SfZ93ps2YTZFyx3SxZuKTCjHfb1p5Y9QbeAawzBPgfj0re/l79fNYq7+PRiU73Nr7+HfRkVcOnEckWk94jNQlisjdqSrwwdss/twxbZbXuM+z3LwHMZ+nxZB54s7v++3r+Qtbg5R/scDvLmCts/zDbjhufM+XgnC3Q+Ots+W5/A1oPc5uvhO+7i7zHw3OLzi2A/27CXqbPU213KA/ZsS9YNbs0a4+rX9fd37CfOmmlqHwu/lb8fhl27+HQYdt3m09/TXxD5pGfLmB90cJaX+byzgjfvhzPTUlbrB27Z44QyizBB/8j8jtv/fgSdxaMYG633j0U+jn0JToR5GvcvCN8U9dwvqH4sn619913atLDci8wOvj5bq+zi7ytGdpvPl7Emg2v7E2cBhO8VfDHV4yTFoc5m2JZKEJHl3e+fAx2zK2D5x/QXVP/v8f1aU7nLp28NyF0+XWSBpyD/gqBfXobF9HKDb4fBsOJ8frKMfFb238D7vPMJF2x6/9Tpe1nYiRcbcc7zHXinb+v9C0FVuHE/DOJsiHNh/2DUu2D5aqjbSln1o565l6/XWspdXSHaLT4fx/WLwtoeEy/oqINvVZn9BNfar/SKsxh0ZV+k6IOgR4aw4fg3+f684UxHbeoZYuTv8OvvcdjldDAQWLlnpzXZ4NvhxDhzyofdzG7bX4Bv+QDN/8uXd6B/dIN+HHN53335ggocn4v1/oVWcz4wyIZGiXk+3HQnrzeq38LpCBiGKPfy9fm2kbmtZ5qN/G0+H0McbW0P1W/pqLuLWlkmC2Wtl1l7XNsX2RJP4TUetuPf5fuLNT20zacH9XbxLr+eAj9XRf0KjsOETUXhFFjO1bMaVsPIKX+yXIW9sj+FqN6dXtuccAadTThDt4C0w3r/lsMuH0uVSC0T9w9TQHjWvt9t/Zj1YbTc/1JuF19frOuh7e8f0nG25RafD82Xzt+v7Fnr9zHfb6msfNN2QkrUSzlcU+h37RUVnI9FJ1g++n7/b/P9eLllk0/P6Ia2g18XqdP6vUHMpXT1FuX5tbsK2BeaXmE1UJGVP1kPu1z7j9C42dWsC6j/ze2/u2ADL+Hbjx/fP673z61+Zj9e0IUuOKtOMeGDkLuhcyfwvEbno4Ged/a/tMjt5Ou1hp7Z/P4Z3XE9t/h8OGuvL1f2UI3XOuojypwPZjtaXOcdvUTzMPy81hz7wq8zj9v6vWB3Q49/m+8PanX0jUtdada0wA4+PQttsO/OC7qL8qBdWlYZzzP/mBZY6iMWFZ3MKZVu2X/D1o2XNi8w1F+Vjxd+A+7Z8W1j/9IQX5w79gVnEO1d51pKu6PqHAxTi854fJrD/Vecxd93+fqg1mor6++vkLoW2MHnZ2esm3Ht/Y7v9yzTefhw8bnNxrteBfPWTdgqQLwON5sFnNYvuHbH/4DvLxJ2qR3qLV+stOvFnfw6Vu6VY1/ExYx4QQy/OJ3oqj5lhwPdkpnyZCFSsEeKuGXPKJ8PaI+XdxlqhZfav7IZf+8HJD9PN/ZPohjaeTBLKMZaFcYKZNgEPOhzyx5ns/ocZ+dz2AqgsxsUiyN7lv4r/r7YcnACT8j5jrv5/Bxu7Crh2KtO9eNE6LXm6Dj5vdwSzsXip8+Klfk1DrfO4Njg/kPrsLL/hO/Pa41Gq94gRrvd1vK7+HR/YXwNzr+UZvYmpsIqw+msWiwlFoy3vFB+BuLwBcVKwQha3uLfA4h3Opd5P1wsJ/u/MNDECx4IL7YEVvsXKLCB/qh+OZ5h+WXGzwdMa0G1t5jqD7cP33yEMyx5L6bx+4VZkeeFv+bv4Tuy79cgDUPL/xWfH8DUE/OrsqqWJxA/TrJvhWOZsjXF7CwaL9y1rwW0r9ru9y+BfQbG/jgFddLA9hL4R3w/Q5AczGqnPnG2arPYBnOgwsCDpoQ3EnYE9swNwIIj/MxYmswv5Te3+PaPPxH0+cCeM8zqC8OsUP9wgUH/x9X+ZdgwymJ1PJ+OtYwTIrPts0W//i5eAiv7L+eXCs56+C/ZQuJR6l7+Hr+j0Vp9x7/g8zOXM8vZ/vRcAj1wg1u16cyPuv8SM13glpj92RynRiYFJwrHj40DNhuIzf4Q359W1ezblX6UlwIeQQrssD/97rC0d8oH4acL2f729lOSBMFXNrDU/YUivPFA3y8oFUtFObVbd7a0emSLSvp58P2nDCdHxHatM8QWZ9tOOd+/b/2U4eU7+H5o+5zv37/+8dtuvv/bx+fO7z8Dvh9eBU6/Yf3/ZL9u6//x7fTdAfD7T53vd3W2tO4HOwPgIDhL654/v/8v+X6uPyLffxD58Z+6/rTz2x+6/rTz2x+6/sTz2x+6/u/4dK7vh+9/Lvnvn7v+xPPbH7r+7/h0ru+F738++e+fu/6k89sfuv4XfP8zyn//3PUnnd/+0PUnnt/+0HXhiee3P3T9iee3P3T9See3P3RdeOr57Q9df+b573n+fq7/7zrPr/+oOs+vz/P3v2Bd4Pn1ef5+gefvF+7j27m+J/3Q8+Pz/P1cf8r5+1+ufuD8POf7uf4c+P6XqXO+nvP9nO/n/D3n+znfz/l7zvdzvp/z94/B90vaZ6NRqzWbjXqj2TQa9VajbZBWrU3aRs0g7YbReDD9kyZxvn+LP1cJadbbddKuGw1Sa7dbRrPWqJMmgaprQZ3VHlhXOd+/wZ9L5LPyPhpLRpJiPBETI2I4kRTFcDIaF+PxZCQWFaPw4qH0lPKpJnG+f82fa00lkYgkk2GoqUQ4nkjGk2I4HBOTCTEWiyWgEiMPqitNjfP9a/78c+t9Mpb8f8mIGBUTSaixWDyWTCbjkTBWZCIaTSQfVBeNT5zvX/PnrYYYCYthMSbGxXAskYi+j0fEhJiMRcQ4vA9vPLDeb3K+f82fG81kGBppOBmD2oLmCm03lgzH42ISGmw8Cm8/sG60Od+/5s+bTVFkTTMJ3WYEfIUYScIf6DcTsWRUhL8PrDs3w+B8vzMVRIxoNJJIRiLQVqFxiuE4OopEMhGLReOReEyMPbCON8ngfP+SPyeteCwej0FoCLUWxT9QTRAmRtF1x+IJdCcPqhuE8/1r/rzRAscA9RSJxiFMjIXhSeK9VDofX+pKJiGK4E1u6UWtCBFkBDRxpw6xTiIsa1pqt15vcL5/zZ8TAzpGiFBiiXAkLiYSMGjKjlkW0IU9V8FlxG7rMzqB9yCQjINb2aFDgBMTRzZNgS6N87f1dovz/Wv+nBjgHCBAAb8QQweRjMkzzNU6m+MhKGPDvaVD9YMLBwcTw/70ri4mweWMKE3F4iVKpdu60eJ8/5o/b9dE7CDRR4ODCIuRCLT9iQKOIncOB0CFsPGWDtUfZeNZMQnD27t6LCFGY9polBKTZZtKt/W6wfn+9ZxcrRWFMVI4GY5E0UlHxewvOs2EMXAJVygdxxO3dHQ+oqNjW7+rR8ORpV6G1n9bbzc437/mzwlJYOuMJJMxnB6LJGRKr+IYPyYTGZvOoP/M5XOOnivkIgls/fFsUVfSiWQ8HBXzhWw8pej/TYN9StZKEkSdcTFbyCXThU+UFgvp7fLrhPP9a/68XYfBaCyB41GcpwyLGbzxmghDp0QkeaYVk5HweDF39CmdhsUwVH+ZJRCvpiLYE9tVlj2f6iK7Wd71VVoMs65XZpnOrep2+TXC+f51Z9Ai0CYT8TA20WgiFgknJ7/opJiBbjKZBCcOjhw6A0ef2lPQZyw/vrWgi3EK9NkCK/2XbVsVJ3//opKIREfWIi05mear2+WD8+F8/2oqtNbAiUgITcREGAZMUNsqa8vjspKKJ6C5RsXxwnL06c0UdKztcjqBTb0EOt5kQ89JI3YbkUxap/YM4qERtVOJeJlaUvRW+Y065/vX/DlpxyKRBHSV4Qg0zxgOjiDypL8oXcyvFIwtY9D6HR2cD+gziEfDUJ/ywpqCPrOsMthnbWpdov2Y2plYGAPPaKRMbSl5q3wWeHK+3z0+BoE+NoqTYSJeGQHnEotl9bHt3IBhlIqJ4TFdODpUPzofa56JQceQgA9lw7HZNU2j/QSiHLS/tKxCMobVn0xg5CPeKr9tcL5/zZ83mxCQwBg2GYEKDUMPmUwmIHTPqOcTvO3KKB7H1u/o4PtF7GvH2CNEExW6UCLxGZ0ye/hUGu2hByjEEiNqpaIJdD7xW+W325zvX/PnjSYMhZIwNEpAZxtJhsFJRJPxJPSpyQLeHCYTD4+vF44+taagzxYjRz+jixJ0BTcTZj+2FsweDkohnkTfH45h64/fKr9W53z/+l3SiMRwWhh8fhTng5P6ZQ1eYpwej19B3B7FYbCjQ+sPJ+Mza+ToGqiiiMMAtMdPoX2FWgWROZ94HKs/eqv8JuF8/5o/r7fQ30Sxb0yEoxExMl3QPDzFKeJEaUGrCRF8v6Ojn8FJh7GjV8G1sFEYs8cOGu0rC1oIJ1zfv4BR763y6w3O96/580YzFoZW+T4OrfQ9BolQjRWcrY+I8di5TXXm+zOo5+ivaQKn3OZppkPnkI5HZ9aE2cOnmH2F0kIyOqLX6XgM53zit8rH+X7O9y/58xpJQucYjiSSYaz0WBxv0EZS0LcmokUYARTE5MiydNBTUMEQacI5QMsR0OHUGMdwGDBh9hAHMXusfjEyootUFOd8FPFW+S3C+f41f15rRbFnBG8ehR+cLYYBK52O9FJlfEPpZRiOAqVzTSpe2RQiH/T9C1rJZXXLuimEcdg1YfYQ7zP7ysIqJBLY9UbDGrXGZ/J2+bU25/vX/HnLYPNhYZyYTCbikXAkWb6m7v3waDmaiMVSU7q4wVsATjDuB2e/1HWcR4DqZ/bQQzD7pfOhaTHOZn3G2+XX25zvX/PnrUYSZ4eRT4C4RAQXnYwUx84Vl3ERXVAynLnCWy9OpEtrAvqMmvoc9KkCPSlW/5jZw8nB7KH6oevGKbdENKLP7cV0u/x6m/P96wNC6nG8Ih6H7hFCnWgyAl0lPM2paj4cE3GqGPW0rGY2dVFSc7EN/Y49DHKZnpYK6W29aXC+f82fG0Yk4XSKCMaCk47HIT6BQVIikYjGGTX7sHqzyfn+NX9O2lEI4WPhcDyBAySIUiIJnJ/EumINOPnAeqPO+f41f96o4VRYMiImcVYgDN1jLI7DIyQyxUQiHg0/sN4yON+/5s8b5CH5/d/Qay3O96/5c9KM/FG+P9lsc75/zZ83Wsk/yvfHjCbn+znf/0T4/lrz/R/l+98bnznfv+bPtabyR/l+hWic71/z55LxWRH/GN8vKudNifP9G/y52jRwMbTRJgZpwB+DNGvtersBf4jRbJHWA+sqz9+/xZ9LGtZTvdE0oKZq8KTVbsGfFiGk1SaNFmmSB9NrmsTz9/P8+jx/P+f7Xyhfz/P3c77/BfP1PH8/5/tfKl/P8/dzvp/n1xd4/n6ev5/n1+f5+wWev5/n1+f5+3n+fq7z/P0Cz9/PdZ6/n+fv5/qD6v8fk65jiETh884AAAAASUVORK5CYII=" alt="The rendered form: a Name field, a Password field, the label Favorite Color with three radio buttons Red, Blue and Green, and a Submit button.">
+          <figcaption>
+            <span class="en"><b>The deck's screenshot of the output</b>, for comparison with the live version above. Note what the browser did <b>not</b> style: the fields are the browser's default grey boxes, the radio buttons are the default circles, and the text "Favorite Color" sits on its own line because it is plain text next to a <code class="inl">&lt;br&gt;</code>. Forms look plain until CSS is added — that is Lecture 4.</span>
+            <span class="ar"><b>صورة الشاشة من المحاضرة</b> للمقارنة مع النسخة الحية أعلاه. لاحظ ما <b>لم</b> تنسّقه الصفحة: الحقول صناديق المتصفح الرمادية الافتراضية، وأزرار الاختيار دوائر افتراضية، ونص "Favorite Color" في سطر مستقل لأنه نص عادي بجانب <code class="inl">&lt;br&gt;</code>. النماذج تبدو بسيطة حتى تُضاف CSS — وهذه محاضرة ٤.</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 12 ================= -->
+      <section class="sec" id="s12">
+        <div class="sec-head"><span class="sec-num">12</span>
+          <h2>Best practices
+            <span class="ar">أفضل الممارسات</span>
+          </h2>
+        </div>
+        <p class="en">The course lists five rules. Each one is a mistake you will otherwise make.</p>
+        <p class="ar">تذكر المادة خمس قواعد، وكل واحدة منها خطأ سترتكبه إن لم تعرفها.</p>
+
+        <table class="data">
+          <thead><tr>
+            <th><span class="en">Rule</span><span class="ar">القاعدة</span></th>
+            <th><span class="en">The mistake it prevents</span><span class="ar">الخطأ الذي تمنعه</span></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="en">Provide meaningful placeholders</span><span class="ar">اكتب placeholders مفيدة</span></td>
+              <td><span class="en">A field with no hint makes the visitor guess what belongs in it.</span><span class="ar">حقل بلا تلميح يجعل الزائر يخمّن ما يُكتب فيه.</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Use descriptive <code class="inl">name</code> attributes</span><span class="ar">استخدم خصائص <code class="inl">name</code> واضحة</span></td>
+              <td><span class="en"><code class="inl">name="f1"</code> reaches the server, and nobody — including you next month — knows what it holds.</span><span class="ar"><code class="inl">name="f1"</code> يصل إلى الخادم، ولا أحد — ولا أنت الشهر القادم — يعرف ماذا يحتوي.</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Hide passwords with <code class="inl">type="password"</code></span><span class="ar">أخفِ كلمات المرور بـ <code class="inl">type="password"</code></span></td>
+              <td><span class="en">A password typed into a text field is on screen for anyone behind the visitor.</span><span class="ar">كلمة المرور المكتوبة في حقل نص تكون على الشاشة لأي شخص خلف الزائر.</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Use radio buttons when only one option can be selected</span><span class="ar">استخدم أزرار الاختيار عندما يُسمح بخيار واحد</span></td>
+              <td><span class="en">Checkboxes let the visitor send "Red and Green", and the server has to decide what that means.</span><span class="ar">مربعات الاختيار تتيح للزائر إرسال "Red و Green"، وعلى الخادم أن يقرر معنى ذلك.</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Use <code class="inl">&lt;datalist&gt;</code> for long lists of choices</span><span class="ar">استخدم <code class="inl">&lt;datalist&gt;</code> لقوائم الخيارات الطويلة</span></td>
+              <td><span class="en">Fifty radio buttons for fifty countries makes the page unusable.</span><span class="ar">خمسون زر اختيار لخمسين دولة يجعل الصفحة غير قابلة للاستخدام.</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="tip">
+          <span class="tag">Two additions worth knowing</span>
+          <p class="en"><b>Give every field a label.</b> <code class="inl">&lt;label for="email"&gt;Email&lt;/label&gt;</code> next to <code class="inl">&lt;input id="email"&gt;</code> means clicking the word focuses the field, and a screen reader reads the field's name aloud. It is two attributes and it is the difference between a form that works for everyone and one that does not.</p>
+          <p class="ar"><b>ضع لكل حقل تسمية.</b> <code class="inl">&lt;label for="email"&gt;Email&lt;/label&gt;</code> بجانب <code class="inl">&lt;input id="email"&gt;</code> يعني أن النقر على الكلمة ينقل المؤشر إلى الحقل، وأن قارئ الشاشة ينطق اسم الحقل. خاصيتان فقط، وهما الفرق بين نموذج يعمل للجميع وآخر لا يعمل.</p>
+          <p class="en"><b>Remember what HTML validation is.</b> Attributes like <code class="inl">required</code>, <code class="inl">type="email"</code>, <code class="inl">min</code> and <code class="inl">max</code> make the <b>browser</b> check the form before sending. That is a convenience for the visitor, exactly like the client-side check in Lecture 1. The server must still check everything itself.</p>
+          <p class="ar"><b>وتذكّر ما هو التحقق في HTML.</b> خصائص مثل <code class="inl">required</code> و<code class="inl">type="email"</code> و<code class="inl">min</code> و<code class="inl">max</code> تجعل <b>المتصفح</b> يفحص النموذج قبل الإرسال. وهذه راحة للزائر، تماماً كالفحص في جانب العميل في المحاضرة الأولى. ويبقى على الخادم أن يفحص كل شيء بنفسه.</p>
+        </div>
+      </section>
+
+      <!-- ================= 13 ================= -->
+      <section class="sec" id="s13">
+        <div class="sec-head"><span class="sec-num">13</span>
+          <h2>Exam-style practice
+            <span class="ar">تمارين بنمط الامتحان</span>
+          </h2>
+        </div>
+        <p class="en">Three questions in the shape of the quiz papers: find the bug, explain why it happens, rewrite the part that fixes it — and one multiple-choice, the way the papers mix them.</p>
+        <p class="ar">ثلاثة أسئلة على شكل أسئلة الكويز: اكتشف الخطأ، واشرح سببه، وأعد كتابة الجزء الذي يصلحه — وواحد اختيار من متعدد، كما تخلط الأوراق بين النوعين.</p>
+
+        <!-- Exercise 1 -->
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 1 · find the bug</span><span class="ar">تمرين ١ · اكتشف الخطأ</span></div>
+            <h4><span class="en">Three colours, all of them at once</span><span class="ar">ثلاثة ألوان، كلها في الوقت نفسه</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">A student wrote this colour picker. The intention is that the visitor chooses one colour. Try it.</p>
+            <p class="ar">كتب طالب منتقي الألوان هذا. والنية أن يختار الزائر لوناً واحداً. جرّبه.</p>
+
+            <div class="demo" data-title="Color picker">
+              <div class="demo-bar">
+                <span class="dnum">Buggy</span>
+                <span class="dtitle">Choose one colour — try to choose only one</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + JavaScript</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Color picker</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    label { margin-right: 12px; }
+    pre {
+      background: #fbfcfd; border: 1px solid #e2e6ea; border-radius: 6px;
+      padding: 8px 10px; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Favorite color</h1>
+
+  <form onsubmit="return send(event)">
+    <input type="radio" value="Red" id="a1">
+    <label for="a1">Red</label>
+    <input type="radio" value="Blue" id="a2">
+    <label for="a2">Blue</label>
+    <input type="radio" value="Green" id="a3">
+    <label for="a3">Green</label>
+    <p><input type="submit"></p>
+  </form>
+
+  <pre id="out">Pick a colour, then submit.</pre>
+
+  <script>
+    function send(e) {
+      e.preventDefault();
+      var lines = [];
+      new FormData(e.target).forEach(function (value, key) {
+        lines.push(key + ' = "' + value + '"');
+      });
+      document.getElementById('out').textContent =
+        'The server receives:\n' + (lines.join('\n') || '(nothing)');
+      return false;
+    }
+  </script>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> you can select Red, then Blue, then Green — and all three stay selected. Submit, and the server receives nothing at all. <b>Two symptoms, one cause.</b> Read the three <code class="inl">input</code> tags again and notice what is missing.</span>
+                <span class="ar"><b>ما تراه:</b> تستطيع اختيار Red، ثم Blue، ثم Green — وتبقى الثلاثة مختارة. أرسل، فلا يستقبل الخادم شيئاً إطلاقاً. <b>عرضان وسبب واحد.</b> اقرأ وسوم <code class="inl">input</code> الثلاثة مرة أخرى ولاحظ ما الغائب.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Identify the problem in the code and explain why it occurs.</span><span class="ar"><b>١.</b> حدّد المشكلة في الكود واشرح لماذا تحدث.</span></p>
+            <p class="ex-q"><span class="en"><b>2.</b> Rewrite the HTML needed to fix it.</span><span class="ar"><b>٢.</b> أعد كتابة HTML اللازمة لإصلاحها.</span></p>
+
+            <button class="reveal" type="button" data-target="#a1" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a1">
+              <h5><span class="en">The problem</span><span class="ar">المشكلة</span></h5>
+              <p class="en">The three radio buttons have <b>no <code class="inl">name</code></b>. A radio group is defined by a shared <code class="inl">name</code>: buttons with the same name are one group, and the browser allows one selection per group. With no name at all, each button is its own group of one, so all three can be selected at the same time.</p>
+              <p class="ar">الأزرار الثلاثة <b>بلا <code class="inl">name</code></b>. مجموعة أزرار الاختيار تُعرَّف بـ <code class="inl">name</code> مشترك: الأزرار التي تحمل الاسم نفسه مجموعة واحدة، ويسمح المتصفح باختيار واحد لكل مجموعة. وبلا اسم إطلاقاً، يصبح كل زر مجموعة مستقلة من واحد، فيمكن اختيار الثلاثة معاً.</p>
+
+              <p class="en">And that explains the second symptom. When the form is submitted, the browser collects <b>named</b> controls. Buttons without a <code class="inl">name</code> are skipped — so even the colour that was ticked never leaves the page. The output says "(nothing)" for a form the visitor filled in correctly.</p>
+              <p class="ar">وهذا يفسر العرض الثاني. عند إرسال النموذج يجمع المتصفح الأدوات <b>المسمّاة</b>. والأزرار بلا <code class="inl">name</code> تُتجاهل — حتى اللون الذي عُلّم لا يغادر الصفحة. فيقول الناتج "(nothing)" لنموذج ملأه الزائر بشكل صحيح.</p>
+
+              <div class="warn">
+                <span class="tag">The part students get wrong</span>
+                <p class="en">Students often answer "the <code class="inl">value</code> is missing" — the values are there (<code class="inl">Red</code>, <code class="inl">Blue</code>, <code class="inl">Green</code>). Others answer "they need the same <code class="inl">id</code>" — an <code class="inl">id</code> must be unique, so three identical ids would be a different bug. The grouping attribute is <code class="inl">name</code>, and only <code class="inl">name</code>.</p>
+                <p class="ar">كثيراً ما يجيب الطلاب "الـ <code class="inl">value</code> ناقص" — والقيم موجودة (<code class="inl">Red</code> و<code class="inl">Blue</code> و<code class="inl">Green</code>). وآخرون يجيبون "يجب أن يكون لها نفس <code class="inl">id</code>" — والـ <code class="inl">id</code> يجب أن يكون فريداً، فثلاثة معرفات متطابقة خطأ آخر. خاصية التجميع هي <code class="inl">name</code> وحدها.</p>
+              </div>
+
+              <h5><span class="en">The fix</span><span class="ar">الحل</span></h5>
+              <p class="en">Give all three the same <code class="inl">name</code>. Keep the different <code class="inl">id</code> values, because the labels still point at them.</p>
+              <p class="ar">أعطِ الثلاثة نفس <code class="inl">name</code>. وأبقِ قيم <code class="inl">id</code> مختلفة، لأن التسميات ما زالت تشير إليها.</p>
+
+              <div class="demo" data-title="Fixed color picker">
+                <div class="demo-bar">
+                  <span class="dnum">Fixed</span>
+                  <span class="dtitle">One name, one group, one answer</span>
+                  <span class="grow"></span>
+                  <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                  <button type="button" data-act="run" hidden>Run</button>
+                  <button type="button" data-act="reset" hidden>Reset</button>
+                </div>
+                <div class="demo-cols">
+                  <div class="pane-code">
+                    <div class="pane-label">HTML + JavaScript</div>
+                    <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fixed color picker</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    label { margin-right: 12px; }
+    pre {
+      background: #fbfcfd; border: 1px solid #e2e6ea; border-radius: 6px;
+      padding: 8px 10px; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <h1>Favorite color</h1>
+
+  <form onsubmit="return send(event)">
+    <input type="radio" name="color" value="Red" id="a1">
+    <label for="a1">Red</label>
+    <input type="radio" name="color" value="Blue" id="a2">
+    <label for="a2">Blue</label>
+    <input type="radio" name="color" value="Green" id="a3">
+    <label for="a3">Green</label>
+    <p><input type="submit"></p>
+  </form>
+
+  <pre id="out">Pick a colour, then submit.</pre>
+
+  <script>
+    function send(e) {
+      e.preventDefault();
+      var lines = [];
+      new FormData(e.target).forEach(function (value, key) {
+        lines.push(key + ' = "' + value + '"');
+      });
+      document.getElementById('out').textContent =
+        'The server receives:\n' + (lines.join('\n') || '(nothing)');
+      return false;
+    }
+  </script>
+</body>
+</html>
+</textarea>
+                    <pre class="srcview"><code></code></pre>
+                  </div>
+                  <div class="demo-out"></div>
+                </div>
+                <div class="demo-cap">
+                  <span class="en"><b>What changed:</b> three characters per line, <code class="inl">name="color"</code>. Now selecting Blue clears Red, and the output reads <code class="inl">color = "Blue"</code>. Nothing else in the page changed — same values, same labels, same ids.</span>
+                  <span class="ar"><b>ما تغير:</b> أحد عشر حرفاً في كل سطر، <code class="inl">name="color"</code>. الآن اختيار Blue يلغي Red، ويقرأ الناتج <code class="inl">color = "Blue"</code>. ولم يتغير شيء آخر في الصفحة — نفس القيم ونفس التسميات ونفس المعرفات.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercise 2 -->
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 2 · find the bug</span><span class="ar">تمرين ٢ · اكتشف الخطأ</span></div>
+            <h4><span class="en">The label that does nothing</span><span class="ar">التسمية التي لا تفعل شيئاً</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">This form has proper labels, which is good practice. But clicking the word "Email" does not put the cursor in the field. Click the field first, then click the word, and compare.</p>
+            <p class="ar">هذا النموذج له تسميات صحيحة، وهذه ممارسة جيدة. لكن النقر على كلمة "Email" لا يضع المؤشر في الحقل. انقر الحقل أولاً، ثم انقر الكلمة، وقارن.</p>
+
+            <div class="demo" data-title="Subscribe">
+              <div class="demo-bar">
+                <span class="dnum">Buggy</span>
+                <span class="dtitle">Click the word, then click the box</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Subscribe</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    label { display: block; margin-top: 14px; font-size: 13px; color: #5c6572; }
+    input { font-size: 15px; padding: 6px 8px; margin-top: 4px; display: block; }
+  </style>
+</head>
+<body>
+  <h1>Subscribe</h1>
+
+  <label for="email">Email</label>
+  <input id="mail" type="email" name="email">
+
+  <label for="phone">Phone</label>
+  <input id="phone" type="tel" name="phone">
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> click "Phone" and the cursor jumps into the phone field. Click "Email" and nothing happens. <b>Two labels, one works.</b> Compare them character by character.</span>
+                <span class="ar"><b>ما تراه:</b> انقر "Phone" فينتقل المؤشر إلى حقل الهاتف. وانقر "Email" فلا يحدث شيء. <b>تسميتان، واحدة تعمل.</b> قارنهما حرفاً بحرف.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Identify the problem and explain why it occurs.</span><span class="ar"><b>١.</b> حدّد المشكلة واشرح لماذا تحدث.</span></p>
+            <p class="ex-q"><span class="en"><b>2.</b> Rewrite the line(s) needed to fix it — there are two possible fixes.</span><span class="ar"><b>٢.</b> أعد كتابة الأسطر اللازمة لإصلاحها — ويوجد حلان ممكنان.</span></p>
+
+            <button class="reveal" type="button" data-target="#a2" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a2">
+              <h5><span class="en">The problem</span><span class="ar">المشكلة</span></h5>
+              <p class="en">A <code class="inl">label</code> is wired to its field by matching two values: the label's <code class="inl">for</code> and the input's <code class="inl">id</code>. Here the label says <code class="inl">for="email"</code> but the input says <code class="inl">id="mail"</code>. No element on the page has the id <code class="inl">email</code>, so the label points at nothing and clicking it does nothing. The phone pair matches (<code class="inl">for="phone"</code> and <code class="inl">id="phone"</code>), which is why it works.</p>
+              <p class="ar">تُوصل التسمية بحقلها بتطابق قيمتين: <code class="inl">for</code> في التسمية و<code class="inl">id</code> في الحقل. وهنا التسمية تقول <code class="inl">for="email"</code> والحقل يقول <code class="inl">id="mail"</code>. ولا عنصر في الصفحة يحمل المعرف <code class="inl">email</code>، فالتسمية تشير إلى لا شيء، والنقر عليها لا يفعل شيئاً. وزوج الهاتف متطابق (<code class="inl">for="phone"</code> مع <code class="inl">id="phone"</code>)، ولهذا يعمل.</p>
+
+              <p class="en"><b>Why it matters more than it looks:</b> a screen reader announces a field by its label. With a broken link, the field is announced as "edit text" with no name — the visitor has no idea what to type. This is also why the course says to give every input a meaningful name: the accessible name and the submitted name are different attributes, and both are needed.</p>
+              <p class="ar"><b>ولماذا هذا أهم مما يبدو:</b> قارئ الشاشة ينطق الحقل بتسميته. وبوصلة مكسورة، يُنطق الحقل "edit text" بلا اسم — فلا يعرف الزائر ماذا يكتب. ولهذا أيضاً تقول المادة إن لكل حقل اسماً مفيداً: الاسم المفهوم للقارئ والاسم المُرسل خاصيتان مختلفتان، وكلتاهما مطلوبة.</p>
+
+              <h5><span class="en">Fix 1 — change the label to match the input</span><span class="ar">الحل ١ — غيّر التسمية لتطابق الحقل</span></h5>
+              <p class="en"><code class="inl">&lt;label for="mail"&gt;Email&lt;/label&gt;</code> &nbsp;… the <code class="inl">id</code> stays <code class="inl">mail</code>. The submitted name is still <code class="inl">email</code>, so nothing on the server changes.</p>
+              <p class="ar"><code class="inl">&lt;label for="mail"&gt;Email&lt;/label&gt;</code> &nbsp;… ويبقى الـ <code class="inl">id</code> هو <code class="inl">mail</code>. والاسم المُرسل ما زال <code class="inl">email</code>، فلا يتغير شيء على الخادم.</p>
+
+              <h5><span class="en">Fix 2 — change the input to match the label</span><span class="ar">الحل ٢ — غيّر الحقل ليطابق التسمية</span></h5>
+              <p class="en"><code class="inl">&lt;input id="email" type="email" name="email"&gt;</code> &nbsp;… now <code class="inl">id</code> and <code class="inl">for</code> agree. This is usually the nicer fix, because the id and the submitted name end up saying the same thing.</p>
+              <p class="ar"><code class="inl">&lt;input id="email" type="email" name="email"&gt;</code> &nbsp;… الآن <code class="inl">id</code> و<code class="inl">for</code> متطابقان. وهذا عادةً الحل الأجمل، لأن المعرف والاسم المُرسل يقولان الشيء نفسه.</p>
+
+              <p class="en"><b>The second way to fix it, without ids at all:</b> put the input <b>inside</b> the label. <code class="inl">&lt;label&gt;Email &lt;input type="email" name="email"&gt;&lt;/label&gt;</code>. A label wraps its field implicitly, so no matching is needed. That is the pattern Example 2 used earlier in this lecture.</p>
+              <p class="ar"><b>والطريقة الثانية بلا معرفات إطلاقاً:</b> ضع الحقل <b>داخل</b> التسمية. <code class="inl">&lt;label&gt;Email &lt;input type="email" name="email"&gt;&lt;/label&gt;</code>. فالتسمية تحتوي حقلها ضمناً، فلا حاجة لأي تطابق. وهذا هو النمط الذي استخدمه المثال ٢ سابقاً في هذه المحاضرة.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercise 3 -->
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 3 · multiple choice</span><span class="ar">تمرين ٣ · اختيار من متعدد</span></div>
+            <h4><span class="en">The list that never opens</span><span class="ar">القائمة التي لا تفتح أبداً</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">Consider the following HTML:</p>
+            <p class="ar">انظر إلى كود HTML التالي:</p>
+            <div class="demo" data-title="Country">
+              <div class="demo-bar">
+                <span class="dnum">Code</span>
+                <span class="dtitle">Read it before you run it</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Country</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    input { font-size: 15px; padding: 6px 8px; width: 240px; }
+  </style>
+</head>
+<body>
+  <input type="text" list="countries" placeholder="Country">
+
+  <datalist id="country">
+    <option value="Saudi Arabia">
+    <option value="Egypt">
+    <option value="Jordan">
+  </datalist>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en">Which statement correctly describes the result?</span><span class="ar">أي عبارة تصف النتيجة وصفاً صحيحاً؟</span></p>
+            <ol type="A" style="margin-top:6px">
+              <li><span class="en">The list opens with all three countries when the field is clicked.</span><span class="ar">تُفتح القائمة بالدول الثلاث عند النقر على الحقل.</span></li>
+              <li><span class="en">No list opens, because <code class="inl">list="countries"</code> does not match <code class="inl">id="country"</code>.</span><span class="ar">لا تُفتح أي قائمة، لأن <code class="inl">list="countries"</code> لا يطابق <code class="inl">id="country"</code>.</span></li>
+              <li><span class="en">The list opens but is empty, because the options have no closing tags.</span><span class="ar">تُفتح القائمة لكنها فارغة، لأن الخيارات بلا وسوم إغلاق.</span></li>
+              <li><span class="en">The three countries are displayed under the field as a permanent list.</span><span class="ar">تُعرض الدول الثلاث تحت الحقل كقائمة دائمة.</span></li>
+            </ol>
+
+            <button class="reveal" type="button" data-target="#a3" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a3">
+              <h5><span class="en">Answer: B</span><span class="ar">الإجابة: ب</span></h5>
+              <p class="en">The input looks for a datalist whose <code class="inl">id</code> is exactly <code class="inl">countries</code>. The datalist's id is <code class="inl">country</code>, singular. They do not match, so the browser finds nothing to attach, and the field behaves like an ordinary text input: no arrow, no list, and no error anywhere.</p>
+              <p class="ar">الحقل يبحث عن datalist معرفها <code class="inl">countries</code> بالضبط. ومعرف الـ datalist هو <code class="inl">country</code> بالمفرد. لا تطابق، فلا يجد المتصفح ما يربطه، ويتصرف الحقل كحقل نص عادي: لا سهم، ولا قائمة، ولا خطأ في أي مكان.</p>
+              <p class="en"><b>Why the others are wrong:</b> C is the tempting one — the missing <code class="inl">&lt;/option&gt;</code> looks like the culprit, but <code class="inl">option</code> is a void-style element in the datalist context and the closing tag is optional; the options are fine. D describes a different element entirely: a permanent visible list would be a <code class="inl">&lt;select size="3"&gt;</code> or a plain <code class="inl">&lt;ul&gt;</code>, never a datalist. A is what the code would do if the two names matched.</p>
+              <p class="ar"><b>ولماذا الخطأ في الباقي:</b> الخيار (ج) هو المغري — غياب <code class="inl">&lt;/option&gt;</code> يبدو السبب، لكن <code class="inl">option</code> في سياق الـ datalist وسم إغلاقه اختياري، والخيارات سليمة. والخيار (د) يصف عنصراً آخر تماماً: القائمة الدائمة الظاهرة تكون <code class="inl">&lt;select size="3"&gt;</code> أو <code class="inl">&lt;ul&gt;</code> عادية، ولا تكون datalist أبداً. والخيار (أ) هو ما كان الكود سيفعله لو تطابق الاسمان.</p>
+              <p class="en"><b>The fix:</b> make them identical — either <code class="inl">list="country"</code> or <code class="inl">id="countries"</code>. One character.</p>
+              <p class="ar"><b>الحل:</b> اجعلهما متطابقين — إما <code class="inl">list="country"</code> أو <code class="inl">id="countries"</code>. حرف واحد.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 14 ================= -->
+      <section class="sec" id="s14">
+        <div class="sec-head"><span class="sec-num">14</span>
+          <h2>Quick reference
+            <span class="ar">مرجع سريع</span>
+          </h2>
+        </div>
+
+        <div class="refgrid">
+          <div class="refcard"><code>&lt;form&gt;</code><span><span class="en">the container for all controls; sends them as one request</span><span class="ar">حاوية كل الأدوات؛ ترسلها في طلب واحد</span></span></div>
+          <div class="refcard"><code>&lt;input type="text"&gt;</code><span><span class="en">one line of text</span><span class="ar">سطر نص واحد</span></span></div>
+          <div class="refcard"><code>&lt;input type="password"&gt;</code><span><span class="en">hides characters on screen</span><span class="ar">يخفي الحروف على الشاشة</span></span></div>
+          <div class="refcard"><code>&lt;input type="submit"&gt;</code><span><span class="en">the send button</span><span class="ar">زر الإرسال</span></span></div>
+          <div class="refcard"><code>&lt;input type="radio"&gt;</code><span><span class="en">one of a group, grouped by name</span><span class="ar">واحد من مجموعة، تجمعها name</span></span></div>
+          <div class="refcard"><code>&lt;input type="checkbox"&gt;</code><span><span class="en">any number, each independent</span><span class="ar">أي عدد، كل واحد مستقل</span></span></div>
+          <div class="refcard"><code>&lt;input type="email"&gt;</code><span><span class="en">the browser checks for an @</span><span class="ar">المتصفح يتحقق من وجود @</span></span></div>
+          <div class="refcard"><code>&lt;input type="number"&gt;</code><span><span class="en">numbers only; min and max limit it</span><span class="ar">أرقام فقط؛ وmin وmax يحددانها</span></span></div>
+          <div class="refcard"><code>placeholder="..."</code><span><span class="en">grey hint, disappears when typing, never submitted</span><span class="ar">تلميح رمادي، يختفي بالكتابة، ولا يُرسل</span></span></div>
+          <div class="refcard"><code>name="..."</code><span><span class="en">the label the server receives; no name, no data</span><span class="ar">الاسم الذي يستقبله الخادم؛ لا اسم، لا بيانات</span></span></div>
+          <div class="refcard"><code>value="..."</code><span><span class="en">what a radio or checkbox sends when chosen</span><span class="ar">ما يرسله الزر أو المربع عند اختياره</span></span></div>
+          <div class="refcard"><code>&lt;datalist id="x"&gt;</code><span><span class="en">suggestions for <code>&lt;input list="x"&gt;</code>; ids must match</span><span class="ar">اقتراحات لـ <code>&lt;input list="x"&gt;</code>؛ يجب تطابق المعرفات</span></span></div>
+          <div class="refcard"><code>&lt;label for="x"&gt;</code><span><span class="en">clicking the word focuses the field with id="x"</span><span class="ar">النقر على الكلمة ينقل المؤشر إلى الحقل ذي id="x"</span></span></div>
+          <div class="refcard"><code>method="post"</code><span><span class="en">sends data in the body, not the URL — for secrets</span><span class="ar">يرسل البيانات في الجسم لا العنوان — للأسرار</span></span></div>
+        </div>
+
+        <h3>Before you submit any form<span class="ar">قبل تسليم أي نموذج</span></h3>
+        <ul>
+          <li><span class="en">Does every control the visitor types into have a <code class="inl">name</code>?</span><span class="ar">هل لكل أداة يكتب فيها الزائر <code class="inl">name</code>؟</span></li>
+          <li><span class="en">Do all radio buttons in one question share the same <code class="inl">name</code>, and each have its own <code class="inl">value</code>?</span><span class="ar">هل تتشارك أزرار السؤال الواحد نفس <code class="inl">name</code>، ولكل منها <code class="inl">value</code> خاصة؟</span></li>
+          <li><span class="en">Is every <code class="inl">label for</code> matched by an existing <code class="inl">id</code>?</span><span class="ar">هل لكل <code class="inl">label for</code> معرف <code class="inl">id</code> موجود؟</span></li>
+          <li><span class="en">Is <code class="inl">list</code> on the input identical to <code class="inl">id</code> on the datalist?</span><span class="ar">هل <code class="inl">list</code> في الحقل مطابق لـ <code class="inl">id</code> في الـ datalist؟</span></li>
+          <li><span class="en">Is the password field <code class="inl">type="password"</code>, and is the form sent by <code class="inl">post</code> over HTTPS?</span><span class="ar">هل حقل كلمة المرور <code class="inl">type="password"</code>، وهل يُرسل النموذج بـ <code class="inl">post</code> عبر HTTPS؟</span></li>
+          <li><span class="en">Does the form still make sense if JavaScript is turned off?</span><span class="ar">هل يبقى النموذج مفهوماً إذا أُوقف JavaScript؟</span></li>
+        </ul>
+      </section>
+
+      <footer>
+        <div class="wrap">
+          <span class="en">Advanced Applications Programming — Lecture 3: HTML Forms. Every example on this page runs in your browser.</span>
+          <span class="ar">Advanced Applications Programming — المحاضرة الثالثة: نماذج HTML. كل الأمثلة في هذه الصفحة تعمل داخل متصفحك.</span>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
