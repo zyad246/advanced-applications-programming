@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 12 · ASP.NET: databases, EF Core and the web app, Advanced Applications Programming</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* ---- real-run console panel ---- */
+  .realtag{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#1c6b47;background:#f0f7f3;border:1px solid #d3e6da;border-radius:999px;padding:2px 8px;font-weight:700}
+  .con-wrap{background:#14181d;height:100%;display:flex;flex-direction:column}
+  .con-bar{display:flex;align-items:center;gap:6px;background:#1c222a;border-bottom:1px solid #2b333d;padding:6px 12px;font-size:11px;color:#93a1ae}
+  .con-bar .dot{width:8px;height:8px;border-radius:50%;background:#3d4652;display:block}
+  .con-bar .run{margin-left:6px;color:#8fc1f7;font-weight:600;letter-spacing:.02em}
+  pre.con{margin:0;padding:12px 14px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.3px;line-height:1.6;color:#e6edf3;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+  pre.con .err{color:#ff9d8a}
+  pre.con .dim{color:#7c8794}
+  .con-foot{background:#1c222a;border-top:1px solid #2b333d;padding:5px 12px;font-size:11px;color:#8b98a5;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .tk-typ{color:#2f5d80}
+  .tk-raz{color:#a8261d;font-weight:600}
+  /* ---- figures ---- */
+  .fig{border:1px solid var(--line);border-radius:8px;padding:18px 16px;margin:20px 0;background:#fbfcfd}
+  .fig .figcap{font-size:12.5px;color:var(--muted);margin-top:12px;border-top:1px dashed #dde2e7;padding-top:10px}
+  .fig .figcap .en,.fig .figcap .ar{display:block}
+  .flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;direction:ltr}
+  .flow .arrow{color:#9aa3ad;font-size:18px;line-height:1}
+  .box{border:1px solid #cfdceb;background:#fff;border-radius:6px;padding:10px 14px;font-size:13px;text-align:center;min-width:110px;line-height:1.35}
+  .box b{display:block;font-size:12.5px;color:var(--accent);margin-bottom:2px}
+  .box.acc{border-color:#b9cfe2;background:var(--accent-soft)}
+  .box.mut{background:#f7f8fa;border-color:var(--line);color:#4a525c}
+  .box small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+  .seq{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}
+  .seq td{padding:7px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+  .seq td.l{text-align:right;color:#39414d;width:32%}
+  .seq td.m{text-align:center;color:#8d97a2;white-space:nowrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;width:36%}
+  .seq td.r{text-align:left;color:#39414d;width:32%}
+  .seq tr.hd td{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+  .seq .req{color:var(--accent);font-weight:600}
+  .seq .res{color:var(--ok);font-weight:600}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+  .twocol .col{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff}
+  .twocol .col h4{margin:0 0 6px;font-size:14px;color:var(--accent)}
+  .twocol .col p{font-size:13.5px;margin:6px 0}
+  .twocol .col ul{font-size:13.5px;margin:6px 0;padding-left:18px}
+  .twocol .col li{margin:3px 0}
+  @media (max-width:900px){.twocol{grid-template-columns:1fr}}
+  /* tables of values side by side */
+  .valgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:16px 0}
+  .valcard{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fff}
+  .valcard .vh{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--accent);font-weight:600;display:block;margin-bottom:4px}
+  .valcard .vb{font-size:13px;color:#39414d}
+</style>
+</head>
+<body class="lang-both">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="navtoggle" type="button" aria-label="Contents">
+      <span class="en">Contents</span><span class="ar">المحتويات</span>
+    </button>
+    <div class="brand">
+      <span class="course">Advanced Applications Programming</span>
+      <span class="lect">Lecture 12 · ASP.NET</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="langswitch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="ar" aria-pressed="false">AR</button>
+      <button type="button" data-lang="both" aria-pressed="true">EN + AR</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h3><span class="en">Contents</span><span class="ar">المحتويات</span></h3>
+    <ol>
+      <li><a href="#s1"><span class="num">1</span><span class="en">Two families of databases</span><span class="ar">عائلتان من قواعد البيانات</span></a></li>
+      <li><a href="#s2"><span class="num">2</span><span class="en">Relational structure</span><span class="ar">البنية العلائقية</span></a></li>
+      <li><a href="#s3"><span class="num">3</span><span class="en">A simple database</span><span class="ar">قاعدة بيانات بسيطة</span></a></li>
+      <li><a href="#s4"><span class="num">4</span><span class="en">ORM</span><span class="ar">الربط الكائني</span></a></li>
+      <li><a href="#s5"><span class="num">5</span><span class="en">EF Core</span><span class="ar">EF Core</span></a></li>
+      <li><a href="#s6"><span class="num">6</span><span class="en">Database-first or code-first</span><span class="ar">قاعدة أولاً أم كود أولاً</span></a></li>
+      <li><a href="#s7"><span class="num">7</span><span class="en">Northwind and SQLite</span><span class="ar">Northwind و SQLite</span></a></li>
+      <li><a href="#s8"><span class="num">8</span><span class="en">The model</span><span class="ar">النموذج</span></a></li>
+      <li><a href="#s9"><span class="num">9</span><span class="en">Conventions</span><span class="ar">الأعراف</span></a></li>
+      <li><a href="#s10"><span class="num">10</span><span class="en">When conventions fail</span><span class="ar">عندما تفشل الأعراف</span></a></li>
+      <li><a href="#s11"><span class="num">11</span><span class="en">Data annotations</span><span class="ar">سمات البيانات</span></a></li>
+      <li><a href="#s12"><span class="num">12</span><span class="en">Fluent API</span><span class="ar">Fluent API</span></a></li>
+      <li><a href="#s13"><span class="num">13</span><span class="en">Data seeding</span><span class="ar">تهيئة البيانات</span></a></li>
+      <li><a href="#s14"><span class="num">14</span><span class="en">Querying with LINQ</span><span class="ar">الاستعلام بـ LINQ</span></a></li>
+      <li><a href="#s15"><span class="num">15</span><span class="en">ASP.NET Core</span><span class="ar">ASP.NET Core</span></a></li>
+      <li><a href="#s16"><span class="num">16</span><span class="en">Browser and server</span><span class="ar">المتصفح والخادم</span></a></li>
+      <li><a href="#s17"><span class="num">17</span><span class="en">Razor Pages, MVC, Blazor</span><span class="ar">Razor Pages و MVC و Blazor</span></a></li>
+      <li><a href="#s18"><span class="num">18</span><span class="en">A working page</span><span class="ar">صفحة تعمل فعلاً</span></a></li>
+      <li><a href="#s19"><span class="num">19</span><span class="en">A JSON endpoint</span><span class="ar">نقطة نهاية JSON</span></a></li>
+      <li><a href="#s20"><span class="num">20</span><span class="en">File types</span><span class="ar">أنواع الملفات</span></a></li>
+      <li><a href="#s21"><span class="num">21</span><span class="en">Exam-style practice</span><span class="ar">تمارين بنمط الامتحان</span></a></li>
+      <li><a href="#s22"><span class="num">22</span><span class="en">Quick reference</span><span class="ar">مرجع سريع</span></a></li>
+    </ol>
+  </aside>
+
+  <main>
+    <div class="wrap">
+
+      <div class="hero">
+        <div class="kicker">Lecture 12</div>
+        <h1>ASP.NET: databases, EF Core and the web app</h1>
+        <p class="sub">
+          <span class="en">A web application is a program that answers HTTP requests. This lecture goes from where the data lives (a relational database), to how C# talks to it (Entity Framework Core), to how a page is produced on the server and sent to the browser (ASP.NET Core with Razor Pages). Every code example below was built and run, and the rendered pages are the real responses the server sent.</span>
+          <span class="ar">تطبيق الويب برنامج يجيب على طلبات HTTP. هذه المحاضرة تنتقل من مكان تخزين البيانات (قاعدة بيانات علائقية)، إلى طريقة حديث C# معها (Entity Framework Core)، إلى طريقة إنتاج صفحة على الخادم وإرسالها إلى المتصفح (ASP.NET Core مع Razor Pages). كل مثال كود بالأسفل بُني وشُغِّل، والصفحات المعروضة هي الاستجابات الحقيقية التي أرسلها الخادم.</span>
+        </p>
+        <div class="meta">
+          <span class="chip"><span class="en">5 EF Core runs with real SQL</span><span class="ar">٥ تشغيلات EF Core بـ SQL حقيقي</span></span>
+          <span class="chip"><span class="en">a real running web app</span><span class="ar">تطبيق ويب يعمل فعلاً</span></span>
+          <span class="chip"><span class="en">English + Arabic</span><span class="ar">عربي + إنجليزي</span></span>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:22px">
+        <span class="tag">How to read the examples <span class="ar" style="display:inline">كيف تقرأ الأمثلة</span></span>
+        <p class="en">Two kinds of evidence appear below. A <b>console panel</b> holds what the program printed when it ran: the SQL that EF Core generated, the rows it read, the schema it created. A <b>rendered panel</b> holds the HTML that the ASP.NET Core server actually returned for an HTTP request, shown in a frame the way a browser draws it, with the request that produced it named in the caption. Nothing is a mock-up: the console text is program output, and the page in the frame is the server's response body.</p>
+        <p class="ar">يظهر نوعان من الأدلة بالأسفل. <b>لوحة الكونسول</b> تحتوي ما طبعه البرنامج عند تشغيله: الـ SQL الذي ولّده EF Core، والصفوف التي قرأها، والمخطط الذي أنشأه. و<b>اللوحة المعروضة</b> تحتوي HTML الذي أعاده خادم ASP.NET Core فعلاً لطلب HTTP، معروضاً في إطار كما يرسمه المتصفح، مع تسمية الطلب الذي أنتجه في التعليق. لا شيء هنا محاكاة: نص الكونسول خرج البرنامج، والصفحة في الإطار هي جسم استجابة الخادم.</p>
+      </div>
+
+      <div class="note" style="margin-top:14px">
+        <span class="tag">What you should be able to do <span class="ar" style="display:inline">ما يجب أن تقدر عليه</span></span>
+        <ul style="margin-bottom:0">
+          <li><span class="en">Say when a relational database fits and when a NoSQL store does, and why the choice is architectural.</span><span class="ar">تحدد متى تناسب قاعدة البيانات العلائقية ومتى يناسب مخزن NoSQL، ولماذا القرار معماري.</span></li>
+          <li><span class="en">Read a small schema: primary keys, foreign keys, and a one-to-many relationship.</span><span class="ar">تقرأ مخططاً صغيراً: المفاتيح الأساسية والأجنبية وعلاقة واحد إلى متعدد.</span></li>
+          <li><span class="en">Explain what an ORM does and what EF Core adds.</span><span class="ar">تشرح ما يفعله ORM وما يضيفه EF Core.</span></li>
+          <li><span class="en">Define an EF Core model by convention, by annotations and by the Fluent API, and predict the schema each produces.</span><span class="ar">تعريف نموذج EF Core بالعُرف وبالسمات وبـ Fluent API، وتتوقع المخطط الذي ينتجه كل منها.</span></li>
+          <li><span class="en">Explain how a Razor Page turns a request into HTML, and what the browser receives.</span><span class="ar">تشرح كيف تحوّل صفحة Razor الطلب إلى HTML، وما يستقبله المتصفح.</span></li>
+        </ul>
+      </div>
+
+
+      <!-- ================= 01 ================= -->
+      <section class="sec" id="s01">
+        <div class="sec-head"><span class="sec-num">01</span>
+          <h2>Two families of databases
+            <span class="ar">عائلتان من قواعد البيانات</span>
+          </h2>
+        </div>
+        <p class="en">Choosing a data store is an architectural decision, not a matter of syntax. Two broad families cover most systems, and they differ in what they assume about your data.</p>
+        <p class="ar">اختيار مخزن البيانات قرار معماري، لا مسألة صياغة. عائلتان واسعتان تغطيان معظم الأنظمة، وتختلفان في افتراضاتهما عن بياناتك.</p>
+        <table class="data">
+          <thead><tr><th><span class="en">Relational (RDBMS)</span><span class="ar">علائقية (RDBMS)</span></th><th><span class="en">NoSQL</span><span class="ar">NoSQL</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="en">Data lives in tables, rows and columns.</span><span class="ar">البيانات في جداول وصفوف وأعمدة.</span></td><td><span class="en">Data lives in documents, key-value pairs, wide columns or graphs.</span><span class="ar">البيانات في مستندات أو أزواج مفتاح وقيمة أو أعمدة واسعة أو رسوم.</span></td></tr>
+            <tr><td><span class="en">Relationships are expressed through keys.</span><span class="ar">العلاقات تُعبَّر عنها بالمفاتيح.</span></td><td><span class="en">Often a flexible model, sometimes denormalized on purpose.</span><span class="ar">غالباً نموذج مرن، وأحياناً غير مطبَّع بقصد.</span></td></tr>
+            <tr><td><span class="en">SQL defines, queries and manipulates the data.</span><span class="ar">SQL تعرّف وتستعلم وتعدّل البيانات.</span></td><td><span class="en">Each product has its own query API.</span><span class="ar">لكل منتج واجهة استعلام خاصة به.</span></td></tr>
+            <tr><td><span class="en">SQL Server, PostgreSQL, MySQL, SQLite</span><span class="ar">SQL Server وPostgreSQL وMySQL وSQLite</span></td><td><span class="en">Azure Cosmos DB, Redis, MongoDB, Cassandra</span><span class="ar">Azure Cosmos DB وRedis وMongoDB وCassandra</span></td></tr>
+            <tr><td><span class="en">Structured business data, transactions, integrity rules.</span><span class="ar">بيانات أعمال منظمة، ومعاملات، وقواعد سلامة.</span></td><td><span class="en">Flexible models, or particular scaling patterns.</span><span class="ar">نماذج مرنة، أو أنماط توسّع معينة.</span></td></tr>
+          </tbody>
+        </table>
+        <div class="note">
+          <span class="tag"><span class="en">The sentence to remember</span><span class="ar">الجملة التي تستحق الحفظ</span></span>
+          <p class="en">A relational database makes you decide the shape of your data <i>before</i> you write it, and then enforces that shape for you. A NoSQL store lets the shape vary, and leaves the enforcing to your application. Neither is better in general; the question is whether your data has a stable shape that other people and other systems depend on.</p><p class="ar">قاعدة البيانات العلائقية تُلزمك بتحديد شكل بياناتك <i>قبل</i> كتابتها، ثم تفرض ذلك الشكل نيابة عنك. أما مخزن NoSQL فيسمح للشكل بالتنوع، ويترك الفرض لتطبيقك. لا واحدة أفضل من الأخرى بشكل مطلق؛ السؤال هو: هل لبياناتك شكل مستقر يعتمد عليه أناس وأنظمة أخرى؟</p>
+        </div>
+      </section>
+
+      <!-- ================= 02 ================= -->
+      <section class="sec" id="s02">
+        <div class="sec-head"><span class="sec-num">02</span>
+          <h2>Relational structure and its trade-offs
+            <span class="ar">البنية العلائقية ومقايضاتها</span>
+          </h2>
+        </div>
+        <p class="en">A relation is a table. Each row is a record, each column an attribute, and the set of columns and their types is the schema. Three things follow: a structured schema, data integrity enforced by constraints, and SQL as the language for everything you do to the data.</p>
+        <p class="ar">العلاقة جدول. كل صف سجل، وكل عمود سمة، ومجموعة الأعمدة وأنواعها هي المخطط. ويترتب على ذلك ثلاثة أمور: مخطط منظم، وسلامة بيانات تفرضها القيود، وSQL لغةً لكل ما تفعله بالبيانات.</p>
+        <table class="data">
+          <thead><tr><th><span class="en">Idea</span><span class="ar">الفكرة</span></th><th><span class="en">What it means in practice</span><span class="ar">ماذا يعني عملياً</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="en">Structured schema</span><span class="ar">مخطط منظم</span></td><td><span class="en">Every table declares its columns, data types and constraints before any row is inserted.</span><span class="ar">كل جدول يعلن أعمدته وأنواعها وقيوده قبل إدخال أي صف.</span></td></tr>
+            <tr><td><span class="en">Primary key (PK)</span><span class="ar">المفتاح الأساسي (PK)</span></td><td><span class="en">Uniquely identifies each record in a table. No two rows share it, and it is never null.</span><span class="ar">يعرّف كل سجل في الجدول تعريفاً فريداً. لا يتشاركه صفان ولا يكون فارغاً.</span></td></tr>
+            <tr><td><span class="en">Foreign key (FK)</span><span class="ar">المفتاح الأجنبي (FK)</span></td><td><span class="en">References a primary key in another table, which is how two tables become related.</span><span class="ar">يشير إلى مفتاح أساسي في جدول آخر، وهكذا يرتبط الجدولان.</span></td></tr>
+            <tr><td><span class="en">JOIN</span><span class="ar">JOIN</span></td><td><span class="en">Combines rows from related tables using those keys.</span><span class="ar">يجمع صفوفاً من جداول مترابطة باستخدام تلك المفاتيح.</span></td></tr>
+            <tr><td><span class="en">Constraints</span><span class="ar">القيود</span></td><td><span class="en"><code class="inl">NOT NULL</code>, <code class="inl">UNIQUE</code>, <code class="inl">FOREIGN KEY</code> keep the data accurate and consistent.</span><span class="ar"><code class="inl">NOT NULL</code> و<code class="inl">UNIQUE</code> و<code class="inl">FOREIGN KEY</code> تحفظ دقة البيانات واتساقها.</span></td></tr>
+            <tr><td><span class="en">SQL</span><span class="ar">SQL</span></td><td><span class="en">Create, read, insert, update, delete, and combine data across tables.</span><span class="ar">إنشاء وقراءة وإدخال وتعديل وحذف ودمج البيانات بين الجداول.</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ================= 03 ================= -->
+      <section class="sec" id="s03">
+        <div class="sec-head"><span class="sec-num">03</span>
+          <h2>A simple relational database
+            <span class="ar">قاعدة بيانات علائقية بسيطة</span>
+          </h2>
+        </div>
+        <p class="en">Two tables are enough to see how keys work: customers and their orders. The customer table has the primary key; the order table carries a copy of it as a foreign key.</p>
+        <p class="ar">جدولان يكفيان لرؤية عمل المفاتيح: العملاء وطلباتهم. جدول العملاء يحمل المفتاح الأساسي، وجدول الطلبات يحمل نسخة منه كمفتاح أجنبي.</p>
+        <div class="twocol">
+          <div class="col">
+            <h4>Customers</h4>
+            <table class="data" style="margin:6px 0">
+              <thead><tr><th>CustomerID (PK)</th><th>CustomerName</th><th>City</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Sara Ahmed</td><td>Jeddah</td></tr>
+                <tr><td>2</td><td>Lina Ali</td><td>Dammam</td></tr>
+                <tr><td>3</td><td>Norah Saleh</td><td>Riyadh</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col">
+            <h4>Orders</h4>
+            <table class="data" style="margin:6px 0">
+              <thead><tr><th>OrderID (PK)</th><th>OrderDate</th><th>CustomerID (FK)</th></tr></thead>
+              <tbody>
+                <tr><td>101</td><td>2026-10-10</td><td>1</td></tr>
+                <tr><td>102</td><td>2026-10-12</td><td>2</td></tr>
+                <tr><td>103</td><td>2026-10-15</td><td>1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="fig">
+          <div class="flow">
+            <div class="box acc"><b>Customers</b>CustomerID (PK)<small>one customer</small></div>
+            <span class="arrow">1 &#8594; *</span>
+            <div class="box"><b>Orders</b>CustomerID (FK)<small>many orders</small></div>
+          </div>
+          <div class="figcap">
+            <span class="en">Reading the relationship: customer 1 (Sara) has orders 101 and 103. The value 1 appears once in Customers, where it is the primary key, and twice in Orders, where it is a foreign key. Nothing else connects the rows.</span>
+            <span class="ar">قراءة العلاقة: العميل 1 (سارة) له الطلبان 101 و103. القيمة 1 تظهر مرة واحدة في Customers حيث المفتاح الأساسي، ومرتين في Orders حيث المفتاح الأجنبي. ولا شيء آخر يربط الصفوف.</span>
+          </div>
+        </div>
+        <div class="note">
+          <span class="tag"><span class="en">What the keys buy you</span><span class="ar">ماذا تشتري لك المفاتيح</span></span>
+          <p class="en">The foreign key is also a promise: the database refuses an order whose <code class="inl">CustomerID</code> does not exist in Customers. That single rule is why a relational database is trusted with money and inventory.</p><p class="ar">المفتاح الأجنبي وعد أيضاً: ترفض قاعدة البيانات طلباً يحمل <code class="inl">CustomerID</code> غير موجود في Customers. هذه القاعدة وحدها سبب الثقة بقاعدة البيانات العلائقية في المال والمخزون.</p>
+        </div>
+      </section>
+
+      <!-- ================= 04 ================= -->
+      <section class="sec" id="s04">
+        <div class="sec-head"><span class="sec-num">04</span>
+          <h2>Object-relational mapping
+            <span class="ar">الربط بين الكائنات والجداول</span>
+          </h2>
+        </div>
+        <p class="en">Your C# code works with objects. Your database works with rows. Something has to translate between the two. <b>Object-relational mapping (ORM)</b> is that layer: it maps a class to a table and a property to a column, and it translates operations into SQL.</p>
+        <p class="ar">كود C# يعمل بالكائنات، وقاعدة البيانات تعمل بالصفوف. لا بد من شيء يترجم بينهما. <b>الربط الكائني العلائقي (ORM)</b> هو تلك الطبقة: يربط الصنف بجدول والخاصية بعمود، ويترجم العمليات إلى SQL.</p>
+        <div class="fig">
+          <div class="flow">
+            <div class="box acc"><b>Application objects</b>C# classes<small>Product { Id, Name, Price }</small></div>
+            <span class="arrow">&#8594;</span>
+            <div class="box mut"><b>ORM mapping layer</b>property &#8594; column<small>LINQ &#8594; SQL</small></div>
+            <span class="arrow">&#8594;</span>
+            <div class="box"><b>Relational tables</b>Products<small>ProductId | ProductName | UnitPrice</small></div>
+          </div>
+          <div class="figcap">
+            <span class="en">Without an ORM you write the SQL yourself and copy values between the result set and your objects by hand, for every query. With an ORM you write C# against objects, and the framework generates the SQL and does the copying.</span>
+            <span class="ar">بدون ORM تكتب SQL بنفسك وتنسخ القيم بين مجموعة النتائج وكائناتك يدوياً، في كل استعلام. ومع ORM تكتب C# على الكائنات، ويولّد الإطار الـ SQL وينفذ النسخ.</span>
+          </div>
+        </div>
+        <table class="data">
+          <thead><tr><th><span class="en">Without an ORM</span><span class="ar">بدون ORM</span></th><th><span class="en">With an ORM</span><span class="ar">مع ORM</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="en">You write and maintain every SQL statement.</span><span class="ar">تكتب وتصون كل جملة SQL.</span></td><td><span class="en">The framework generates the SQL from your C# query.</span><span class="ar">الإطار يولّد الـ SQL من استعلام C# الخاص بك.</span></td></tr>
+            <tr><td><span class="en">You copy values out of the result set by hand.</span><span class="ar">تنسخ القيم من مجموعة النتائج يدوياً.</span></td><td><span class="en">Rows are materialized into objects for you.</span><span class="ar">الصفوف تُحوَّل إلى كائنات نيابة عنك.</span></td></tr>
+            <tr><td><span class="en">A column rename breaks every query that mentions it.</span><span class="ar">تغيير اسم عمود يكسر كل استعلام يذكره.</span></td><td><span class="en">A rename is one line in the model.</span><span class="ar">تغيير الاسم سطر واحد في النموذج.</span></td></tr>
+            <tr><td><span class="en">Full control, and full responsibility.</span><span class="ar">تحكم كامل ومسؤولية كاملة.</span></td><td><span class="en">Less code, at the cost of a layer you must understand.</span><span class="ar">كود أقل، مقابل طبقة يجب أن تفهمها.</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ================= 05 ================= -->
+      <section class="sec" id="s05">
+        <div class="sec-head"><span class="sec-num">05</span>
+          <h2>Entity Framework Core
+            <span class="ar">Entity Framework Core</span>
+          </h2>
+        </div>
+        <p class="en">EF Core is Microsoft's modern ORM for .NET: cross-platform, working against many database engines through providers. It is not the same product as the older Entity Framework 6, which belongs to .NET Framework.</p>
+        <p class="ar">EF Core هو ORM الحديث من مايكروسوفت لـ .NET: يعمل عبر الأنظمة، وعلى محركات قواعد بيانات كثيرة عبر مزوّدات. وهو ليس نفس المنتج القديم Entity Framework 6 الذي يخص .NET Framework.</p>
+        <ul>
+          <li><span class="en"><b>Providers.</b> <code class="inl">Microsoft.EntityFrameworkCore.Sqlite</code>, <code class="inl">.SqlServer</code>, <code class="inl">.Npgsql</code> and others supply the database-specific parts. The EF Core API stays the same.</span><span class="ar"><b>المزوّدات.</b> <code class="inl">Microsoft.EntityFrameworkCore.Sqlite</code> و<code class="inl">.SqlServer</code> و<code class="inl">.Npgsql</code> وغيرها توفّر الأجزاء الخاصة بكل قاعدة. أما واجهة EF Core فتبقى واحدة.</span></li>
+          <li><span class="en"><b>LINQ in, SQL out.</b> You write <code class="inl">db.Products.Where(p =&gt; p.UnitPrice &gt; 12)</code>; EF Core translates it into a <code class="inl">SELECT</code> with a <code class="inl">WHERE</code> clause and sends it to the engine.</span><span class="ar"><b>LINQ داخلاً وSQL خارجاً.</b> تكتب <code class="inl">db.Products.Where(p =&gt; p.UnitPrice &gt; 12)</code>، فيترجمها EF Core إلى <code class="inl">SELECT</code> مع <code class="inl">WHERE</code> ويرسلها إلى المحرك.</span></li>
+          <li><span class="en"><b>Change tracking.</b> EF Core remembers what it loaded. You change a property, call <code class="inl">SaveChanges()</code>, and it works out the <code class="inl">UPDATE</code>.</span><span class="ar"><b>تتبع التغييرات.</b> يتذكر EF Core ما حمّله. تغيّر خاصية وتستدعي <code class="inl">SaveChanges()</code> فيستنتج جملة <code class="inl">UPDATE</code>.</span></li>
+          <li><span class="en"><b>A model.</b> EF Core needs metadata describing how your classes map to the database. Building that model is the next three sections.</span><span class="ar"><b>نموذج.</b> يحتاج EF Core بيانات وصفية تصف كيف تتوافق أصنافك مع قاعدة البيانات. وبناء ذلك النموذج هو موضوع الأقسام الثلاثة التالية.</span></li>
+        </ul>
+        <div class="warn">
+          <span class="tag"><span class="en">EF6 is not EF Core</span><span class="ar">EF6 ليس EF Core</span></span>
+          <p class="en">Exam questions often mix them. EF6 runs only on .NET Framework and is maintained but not developed. EF Core is the current cross-platform framework, has a different API surface, and is the one ASP.NET Core applications use.</p><p class="ar">أسئلة الامتحان تخلط بينهما كثيراً. EF6 يعمل على .NET Framework فقط ويُصان دون تطوير. أما EF Core فهو الإطار الحديث عبر الأنظمة، وله واجهة مختلفة، وهو الذي تستخدمه تطبيقات ASP.NET Core.</p>
+        </div>
+      </section>
+
+      <!-- ================= 06 ================= -->
+      <section class="sec" id="s06">
+        <div class="sec-head"><span class="sec-num">06</span>
+          <h2>Database-first or code-first
+            <span class="ar">قاعدة أولاً أم كود أولاً</span>
+          </h2>
+        </div>
+        <p class="en">There are two directions to start from, and the right one depends on who owns the database.</p>
+        <p class="ar">هناك اتجاهان للبداية، والصحيح يعتمد على من يملك قاعدة البيانات.</p>
+        <div class="twocol">
+          <div class="col">
+            <h4>Database-first</h4>
+            <p class="en">Start from an existing database.</p>
+            <p class="ar">ابدأ من قاعدة موجودة.</p>
+            <ul>
+              <li><span class="en">Inspect the schema, tables, keys and relationships.</span><span class="ar">افحص المخطط والجداول والمفاتيح والعلاقات.</span></li>
+              <li><span class="en">Generate or write entity classes and a <code class="inl">DbContext</code> that match it.</span><span class="ar">ولّد أو اكتب أصناف الكيانات و<code class="inl">DbContext</code> مطابقة لها.</span></li>
+              <li><span class="en">Query and update the existing data.</span><span class="ar">استعلم عن البيانات الموجودة وحدّثها.</span></li>
+            </ul>
+            <p class="en" style="color:#5c6572;font-size:13px">Common with an established enterprise database you do not control.</p>
+            <p class="ar" style="color:#5c6572;font-size:13px">شائع مع قاعدة مؤسسية قائمة لا تملكها.</p>
+          </div>
+          <div class="col">
+            <h4>Code-first</h4>
+            <p class="en">Start from the application's model.</p>
+            <p class="ar">ابدأ من نموذج التطبيق.</p>
+            <ul>
+              <li><span class="en">Define entity classes and relationships in C#.</span><span class="ar">عرّف أصناف الكيانات والعلاقات في C#.</span></li>
+              <li><span class="en">Configure the model with conventions, attributes or Fluent API.</span><span class="ar">اضبط النموذج بالعُرف أو السمات أو Fluent API.</span></li>
+              <li><span class="en">Use migrations to create and evolve the schema.</span><span class="ar">استخدم الترحيلات (migrations) لإنشاء المخطط وتطويره.</span></li>
+            </ul>
+            <p class="en" style="color:#5c6572;font-size:13px">Common when the team owns the data model from day one.</p>
+            <p class="ar" style="color:#5c6572;font-size:13px">شائع عندما يملك الفريق نموذج البيانات من البداية.</p>
+          </div>
+        </div>
+        <p class="en" style="font-size:14px;color:var(--muted)">Neither is universally better. The decision turns on database ownership, governance, legacy constraints and deployment practice.</p>
+        <p class="ar" style="font-size:14px;color:var(--muted)">لا واحدة أفضل مطلقاً. القرار يعتمد على ملكية قاعدة البيانات والحكامة وقيود الأنظمة القديمة وممارسة النشر.</p>
+      </section>
+
+      <!-- ================= 07 ================= -->
+      <section class="sec" id="s07">
+        <div class="sec-head"><span class="sec-num">07</span>
+          <h2>Northwind and SQLite
+            <span class="ar">Northwind و SQLite</span>
+          </h2>
+        </div>
+        <p class="en">Northwind is a sample business database from the early 1990s, still used for teaching because it has a medium-complexity schema and realistic records. Two of its tables are enough for this lecture: <b>Categories</b> and <b>Products</b>.</p>
+        <p class="ar">Northwind قاعدة بيانات تجارية تعليمية من أوائل التسعينيات، ما زالت تُستخدم في التعليم لأن مخططها متوسط التعقيد وسجلاتها واقعية. جدولان منها يكفيان لهذه المحاضرة: <b>Categories</b> و<b>Products</b>.</p>
+        <div class="twocol">
+          <div class="col">
+            <h4>Categories</h4>
+            <table class="data" style="margin:6px 0">
+              <tbody>
+                <tr><td>CategoryId (PK)</td></tr>
+                <tr><td>CategoryName</td></tr>
+                <tr><td>Description</td></tr>
+                <tr><td>Picture</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col">
+            <h4>Products</h4>
+            <table class="data" style="margin:6px 0">
+              <tbody>
+                <tr><td>ProductId (PK)</td></tr>
+                <tr><td>ProductName</td></tr>
+                <tr><td>UnitPrice</td></tr>
+                <tr><td>UnitsInStock</td></tr>
+                <tr><td>CategoryId (FK)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="fig">
+          <div class="flow">
+            <div class="box acc"><b>Categories</b>CategoryId (PK)<small>one category</small></div>
+            <span class="arrow">1 &#8594; *</span>
+            <div class="box"><b>Products</b>CategoryId (FK)<small>zero or many products</small></div>
+          </div>
+          <div class="figcap">
+            <span class="en">Referential meaning: <code class="inl">Products.CategoryId</code> references <code class="inl">Categories.CategoryId</code>. The primary key identifies a category; the foreign key attaches each product to its category.</span>
+            <span class="ar">المعنى المرجعي: <code class="inl">Products.CategoryId</code> يشير إلى <code class="inl">Categories.CategoryId</code>. المفتاح الأساسي يعرّف الفئة، والمفتاح الأجنبي يربط كل منتج بفئته.</span>
+          </div>
+        </div>
+        <div class="tip">
+          <span class="tag"><span class="en">Why SQLite</span><span class="ar">لماذا SQLite</span></span>
+          <p class="en">SQLite is a relational engine inside a single file, with no server process to install. It speaks SQL, keeps the relational rules, and is the fastest way to practise EF Core. Everything below runs on it, and the same EF Core code works on SQL Server by changing one line: the provider.</p><p class="ar">SQLite محرك علائقي داخل ملف واحد، بلا عملية خادم تُثبَّت. يتحدث SQL ويحفظ القواعد العلائقية، وهو أسرع طريق للتدريب على EF Core. كل ما بالأسفل يعمل عليه، والكود نفسه يعمل على SQL Server بتغيير سطر واحد: المزوّد.</p>
+        </div>
+      </section>
+
+      <!-- ================= 08 ================= -->
+      <section class="sec" id="s08">
+        <div class="sec-head"><span class="sec-num">08</span>
+          <h2>What an EF Core model is
+            <span class="ar">ما هو نموذج EF Core</span>
+          </h2>
+        </div>
+        <p class="en">An EF Core model is metadata: a description of how your entity classes map to the data store. It records entity types, properties, keys, relationships, indexes, constraints and provider-specific details. EF Core uses it both to translate LINQ into SQL and to track changes.</p>
+        <p class="ar">نموذج EF Core بيانات وصفية: وصف لكيفية توافق أصناف الكيانات مع مخزن البيانات. يسجل أنواع الكيانات والخصائص والمفاتيح والعلاقات والفهارس والقيود وتفاصيل المزوّد. ويستخدمه EF Core لترجمة LINQ إلى SQL ولتتبع التغييرات معاً.</p>
+        <div class="warn">
+          <span class="tag"><span class="en">The model is not the database</span><span class="ar">النموذج ليس قاعدة البيانات</span></span>
+          <p class="en">This is a distinction exam questions test. The model is the application-side description of the schema. The database is the thing that holds rows. If they disagree, the model is what your code believes, and the disagreement shows up as a runtime error the first time you query.</p><p class="ar">هذا فرق تختبره أسئلة الامتحان. النموذج هو وصف المخطط من جهة التطبيق. أما قاعدة البيانات فهي ما يحمل الصفوف. وإذا اختلفا، فالنموذج هو ما يصدقه كودك، ويظهر الخلاف كخطأ وقت التشغيل عند أول استعلام.</p>
+        </div>
+        <table class="data">
+          <thead><tr><th><span class="en">Approach</span><span class="ar">الطريقة</span></th><th><span class="en">Where the configuration lives</span><span class="ar">أين يوجد الضبط</span></th><th><span class="en">Best suited to</span><span class="ar">الأنسب لـ</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="en">Conventions</span><span class="ar">العُرف</span></td><td><span class="en">Inferred from class and property names, CLR types, relationships</span><span class="ar">مستنتج من أسماء الأصناف والخصائص وأنواع CLR والعلاقات</span></td><td><span class="en">Standard patterns, minimal configuration</span><span class="ar">الأنماط القياسية، بأقل ضبط</span></td></tr>
+            <tr><td><span class="en">Data annotations</span><span class="ar">سمات البيانات</span></td><td><span class="en">Attributes on entity classes and properties</span><span class="ar">سمات على الأصناف والخصائص</span></td><td><span class="en">Simple, local metadata and validation</span><span class="ar">بيانات وصفية وتحقق بسيط ومحلي</span></td></tr>
+            <tr><td><span class="en">Fluent API</span><span class="ar">Fluent API</span></td><td><span class="en"><code class="inl">DbContext.OnModelCreating(ModelBuilder)</code></span><span class="ar"><code class="inl">DbContext.OnModelCreating(ModelBuilder)</code></span></td><td><span class="en">Precise mappings, advanced features, centralized config</span><span class="ar">ربط دقيق وميزات متقدمة وضبط مركزي</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ================= 09 ================= -->
+      <section class="sec" id="s09">
+        <div class="sec-head"><span class="sec-num">09</span>
+          <h2>Conventions: what EF Core infers
+            <span class="ar">العُرف: ما يستنتجه EF Core</span>
+          </h2>
+        </div>
+        <p class="en">Conventions are built-in rules EF Core applies while it discovers and builds the model. They exist so that ordinary classes need no configuration at all. The next example proves what they infer, because the schema below was generated by EF Core from the classes, not written by hand.</p>
+        <p class="ar">العُرف قواعد مدمجة يطبقها EF Core أثناء اكتشاف النموذج وبنائه. وُجدت لكي لا تحتاج الأصناف العادية إلى أي ضبط. المثال التالي يثبت ما تستنتجه، لأن المخطط أدناه ولّده EF Core من الأصناف ولم يُكتب بيد.</p>
+        <table class="data">
+          <thead><tr><th><span class="en">Pattern in the class</span><span class="ar">النمط في الصنف</span></th><th><span class="en">What EF Core infers</span><span class="ar">ما يستنتجه EF Core</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="en">A public class it discovers</span><span class="ar">صنف عام يكتشفه</span></td><td><span class="en">Entity type mapped to a table</span><span class="ar">نوع كيان مربوط بجدول</span></td></tr>
+            <tr><td><span class="en"><code class="inl">Id</code> or <code class="inl">&lt;EntityName&gt;Id</code></span><span class="ar"><code class="inl">Id</code> أو <code class="inl">&lt;EntityName&gt;Id</code></span></td><td><span class="en">Primary key</span><span class="ar">المفتاح الأساسي</span></td></tr>
+            <tr><td><span class="en">A reference navigation plus a matching FK property</span><span class="ar">مرجع تنقّل مع خاصية مفتاح أجنبي مطابقة</span></td><td><span class="en">Relationship and foreign key</span><span class="ar">علاقة ومفتاح أجنبي</span></td></tr>
+            <tr><td><span class="en">A collection navigation</span><span class="ar">تنقّل مجموعة</span></td><td><span class="en">One-to-many, or many-to-many</span><span class="ar">واحد إلى متعدد، أو متعدد إلى متعدد</span></td></tr>
+            <tr><td><span class="en">The CLR type of a property</span><span class="ar">نوع CLR للخاصية</span></td><td><span class="en">A candidate column type, chosen by the provider</span><span class="ar">نوع عمود مرشح، يختاره المزوّد</span></td></tr>
+            <tr><td><span class="en">A nullable property</span><span class="ar">خاصية تقبل null</span></td><td><span class="en">Optionality, where the provider supports it</span><span class="ar">الاختيارية حيث يدعمها المزوّد</span></td></tr>
+          </tbody>
+        </table>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Example 1</span>
+            <span class="dtitle">Two classes in, one schema out <span class="ar" style="display:inline">صنفان داخلاً ومخطط واحد خارجاً</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">C#</div>
+              <pre class="srcview"><code><span class="tk-kw">using</span> <span class="tk-typ">Microsoft</span>.<span class="tk-typ">EntityFrameworkCore</span>;
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Category</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">CategoryId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">CategoryName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-typ">ICollection</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; } = <span class="tk-kw">new</span> <span class="tk-typ">HashSet</span>&lt;<span class="tk-typ">Product</span>&gt;();
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Product</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">ProductId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">ProductName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">decimal</span> <span class="tk-typ">UnitPrice</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">short</span> <span class="tk-typ">UnitsInStock</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">CategoryId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-typ">Category</span> <span class="tk-typ">Category</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">NorthwindContext</span> : <span class="tk-typ">DbContext</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Category</span>&gt; <span class="tk-typ">Categories</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Category</span>&gt;();
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Product</span>&gt;();
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnConfiguring</span>(<span class="tk-typ">DbContextOptionsBuilder</span> options)
+        =&gt; options.<span class="tk-typ">UseSqlite</span>(<span class="tk-str">"Data Source=:memory:"</span>);
+}
+
+
+<span class="tk-kw">class</span> <span class="tk-typ">Program</span>
+{
+    <span class="tk-kw">static</span> <span class="tk-kw">void</span> <span class="tk-typ">Main</span>()
+    {
+        <span class="tk-kw">using</span> <span class="tk-kw">var</span> db = <span class="tk-kw">new</span> <span class="tk-typ">NorthwindContext</span>();
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(db.<span class="tk-typ">Database</span>.<span class="tk-typ">GenerateCreateScript</span>());
+    }
+}
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">dotnet run</span></div><pre class="con"><span>CREATE TABLE "Categories" (</span>
+<span>    "CategoryId" INTEGER NOT NULL CONSTRAINT "PK_Categories" PRIMARY KEY AUTOINCREMENT,</span>
+<span>    "CategoryName" TEXT NULL</span>
+<span>);</span>
+<span>CREATE TABLE "Products" (</span>
+<span>    "ProductId" INTEGER NOT NULL CONSTRAINT "PK_Products" PRIMARY KEY AUTOINCREMENT,</span>
+<span>    "ProductName" TEXT NULL,</span>
+<span>    "UnitPrice" TEXT NOT NULL,</span>
+<span>    "UnitsInStock" INTEGER NOT NULL,</span>
+<span>    "CategoryId" INTEGER NOT NULL,</span>
+<span>    CONSTRAINT "FK_Products_Categories_CategoryId" FOREIGN KEY ("CategoryId") REFERENCES "Categories" ("CategoryId") ON DELETE CASCADE</span>
+<span>);</span>
+<span>CREATE INDEX "IX_Products_CategoryId" ON "Products" ("CategoryId");</span></pre><div class="con-foot">process exit code 0</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the <code class="inl">CREATE TABLE</code> statements EF Core generated from the two classes, without a single attribute. <b>Read them:</b> <code class="inl">CategoryId</code> became <code class="inl">PRIMARY KEY AUTOINCREMENT</code> because of the naming convention; <code class="inl">CategoryId</code> in Products became a real foreign key with <code class="inl">ON DELETE CASCADE</code>; and EF Core added an index on the foreign key column by itself, because SQL Server-style engines need one for fast joins. <b>The surprise:</b> <code class="inl">UnitPrice</code> is <code class="inl">TEXT</code>, not a number. That is the SQLite provider's convention for <code class="inl">decimal</code>, which SQLite has no native type for.</span>
+            <span class="ar"><b>ما تراه:</b> جمل <code class="inl">CREATE TABLE</code> التي ولّدها EF Core من الصنفين، دون أي سمة. <b>اقرأها:</b> صار <code class="inl">CategoryId</code> مفتاحاً أساسياً <code class="inl">PRIMARY KEY AUTOINCREMENT</code> بسبب عُرف التسمية؛ وصار <code class="inl">CategoryId</code> في Products مفتاحاً أجنبياً حقيقياً مع <code class="inl">ON DELETE CASCADE</code>؛ وأضاف EF Core فهرساً على عمود المفتاح الأجنبي من تلقاء نفسه، لأن محركات من نوع SQL Server تحتاج فهرساً للربط السريع. <b>المفاجأة:</b> <code class="inl">UnitPrice</code> نوعه <code class="inl">TEXT</code> لا رقم. هذا عُرف مزوّد SQLite مع <code class="inl">decimal</code>، لأن SQLite لا تملك نوعاً أصلياً له.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 10 ================= -->
+      <section class="sec" id="s10">
+        <div class="sec-head"><span class="sec-num">10</span>
+          <h2>When conventions are not enough
+            <span class="ar">عندما لا تكفي الأعراف</span>
+          </h2>
+        </div>
+        <p class="en">Conventions are a starting point, not a guarantee. Five situations come up constantly and each one needs explicit configuration.</p>
+        <p class="ar">الأعراف نقطة بداية لا ضمان. خمس حالات تتكرر دائماً وكل واحدة تحتاج ضبطاً صريحاً.</p>
+        <ul>
+          <li><span class="en">The database column name differs from the CLR property name.</span><span class="ar">اسم العمود في قاعدة البيانات يختلف عن اسم الخاصية في CLR.</span></li>
+          <li><span class="en">The column uses a provider-specific type such as <code class="inl">money</code>, <code class="inl">ntext</code> or <code class="inl">image</code>.</span><span class="ar">العمود يستخدم نوعاً خاصاً بالمزوّد مثل <code class="inl">money</code> أو <code class="inl">ntext</code> أو <code class="inl">image</code>.</span></li>
+          <li><span class="en">A property needs an explicit maximum length, a required rule, or a precision.</span><span class="ar">خاصية تحتاج طولاً أقصى صريحاً، أو قاعدة إلزام، أو دقة عددية.</span></li>
+          <li><span class="en">A table holds columns the application deliberately does not expose.</span><span class="ar">جدول يحمل أعمدة لا يعرضها التطبيق بقصد.</span></li>
+          <li><span class="en">An existing database has constraints or indexes that the class does not hint at.</span><span class="ar">قاعدة بيانات قائمة فيها قيود أو فهارس لا يشير إليها الصنف.</span></li>
+        </ul>
+      </section>
+
+      <!-- ================= 11 ================= -->
+      <section class="sec" id="s11">
+        <div class="sec-head"><span class="sec-num">11</span>
+          <h2>Data annotations
+            <span class="ar">سمات البيانات</span>
+          </h2>
+        </div>
+        <p class="en">Data annotations are .NET attributes placed directly on an entity class or property. They put the mapping rule next to the thing it affects, which is their whole advantage: you read the property and you see its rule.</p>
+        <p class="ar">سمات البيانات هي سمات .NET تُوضع مباشرة على الصنف أو الخاصية. وتضع قاعدة الربط بجانب الشيء الذي تؤثر فيه، وهذا ميزتها كلها: تقرأ الخاصية فترى قاعدتها.</p>
+        <table class="data">
+          <thead><tr><th><span class="en">Attribute</span><span class="ar">السمة</span></th><th><span class="en">Purpose</span><span class="ar">الغرض</span></th><th><span class="en">Illustrative use</span><span class="ar">استخدام توضيحي</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="en"><code class="inl">[Required]</code></span><span class="ar"><code class="inl">[Required]</code></span></td><td><span class="en">Marks a property as required / non-nullable</span><span class="ar">يعلن الخاصية إلزامية / غير قابلة لـ null</span></td><td><span class="en"><code class="inl">[Required]</code></span><span class="ar"><code class="inl">[Required]</code></span></td></tr>
+            <tr><td><span class="en"><code class="inl">[StringLength(50)]</code></span><span class="ar"><code class="inl">[StringLength(50)]</code></span></td><td><span class="en">Constrains string length; provider behaviour varies</span><span class="ar">يقيّد طول النص؛ وسلوك المزوّد يختلف</span></td><td><span class="en"><code class="inl">[StringLength(40)]</code></span><span class="ar"><code class="inl">[StringLength(40)]</code></span></td></tr>
+            <tr><td><span class="en"><code class="inl">[Column(TypeName = "money")]</code></span><span class="ar"><code class="inl">[Column(TypeName = "money")]</code></span></td><td><span class="en">Specifies the database column type</span><span class="ar">يحدد نوع عمود قاعدة البيانات</span></td><td><span class="en"><code class="inl">[Column(TypeName = "money")]</code></span><span class="ar"><code class="inl">[Column(TypeName = "money")]</code></span></td></tr>
+            <tr><td><span class="en"><code class="inl">[Column("UnitPrice")]</code></span><span class="ar"><code class="inl">[Column("UnitPrice")]</code></span></td><td><span class="en">Maps a property to a differently named column</span><span class="ar">يربط خاصية بعمود باسم مختلف</span></td><td><span class="en"><code class="inl">[Column("UnitPrice")]</code></span><span class="ar"><code class="inl">[Column("UnitPrice")]</code></span></td></tr>
+            <tr><td><span class="en"><code class="inl">[Key]</code></span><span class="ar"><code class="inl">[Key]</code></span></td><td><span class="en">Explicitly identifies the primary key</span><span class="ar">يحدد المفتاح الأساسي صراحة</span></td><td><span class="en"><code class="inl">[Key]</code></span><span class="ar"><code class="inl">[Key]</code></span></td></tr>
+            <tr><td><span class="en"><code class="inl">[Range(1, 10)]</code></span><span class="ar"><code class="inl">[Range(1, 10)]</code></span></td><td><span class="en">Validates a value within a range</span><span class="ar">يتحقق من قيمة داخل مدى</span></td><td><span class="en"><code class="inl">[Range(1, 10)]</code></span><span class="ar"><code class="inl">[Range(1, 10)]</code></span></td></tr>
+            <tr><td><span class="en"><code class="inl">[EmailAddress]</code></span><span class="ar"><code class="inl">[EmailAddress]</code></span></td><td><span class="en">Basic email-format validation</span><span class="ar">تحقق أساسي من صيغة البريد</span></td><td><span class="en"><code class="inl">[EmailAddress]</code></span><span class="ar"><code class="inl">[EmailAddress]</code></span></td></tr>
+          </tbody>
+        </table>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Example 2</span>
+            <span class="dtitle">Four attributes, and the schema they change <span class="ar" style="display:inline">أربع سمات والمخطط الذي تغيّره</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">C#</div>
+              <pre class="srcview"><code><span class="tk-kw">using</span> <span class="tk-typ">System</span>.<span class="tk-typ">ComponentModel</span>.<span class="tk-typ">DataAnnotations</span>;
+<span class="tk-kw">using</span> <span class="tk-typ">System</span>.<span class="tk-typ">ComponentModel</span>.<span class="tk-typ">DataAnnotations</span>.<span class="tk-typ">Schema</span>;
+<span class="tk-kw">using</span> <span class="tk-typ">Microsoft</span>.<span class="tk-typ">EntityFrameworkCore</span>;
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Product</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">ProductId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+
+    [<span class="tk-typ">Required</span>]
+    [<span class="tk-typ">StringLength</span>(<span class="tk-num">40</span>)]
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">ProductName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+
+    [<span class="tk-typ">Column</span>(<span class="tk-str">"UnitPrice"</span>, <span class="tk-typ">TypeName</span> = <span class="tk-str">"money"</span>)]
+    <span class="tk-kw">public</span> <span class="tk-kw">decimal</span>? <span class="tk-typ">Cost</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+
+    [<span class="tk-typ">Column</span>(<span class="tk-str">"UnitsInStock"</span>)]
+    <span class="tk-kw">public</span> <span class="tk-kw">short</span>? <span class="tk-typ">Stock</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">NorthwindContext</span> : <span class="tk-typ">DbContext</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Product</span>&gt;();
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnConfiguring</span>(<span class="tk-typ">DbContextOptionsBuilder</span> options)
+        =&gt; options.<span class="tk-typ">UseSqlite</span>(<span class="tk-str">"Data Source=:memory:"</span>);
+}
+
+<span class="tk-kw">class</span> <span class="tk-typ">Program</span>
+{
+    <span class="tk-kw">static</span> <span class="tk-kw">void</span> <span class="tk-typ">Main</span>()
+    {
+        <span class="tk-kw">using</span> <span class="tk-kw">var</span> db = <span class="tk-kw">new</span> <span class="tk-typ">NorthwindContext</span>();
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(db.<span class="tk-typ">Database</span>.<span class="tk-typ">GenerateCreateScript</span>());
+    }
+}
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">dotnet run</span></div><pre class="con"><span>CREATE TABLE "Products" (</span>
+<span>    "ProductId" INTEGER NOT NULL CONSTRAINT "PK_Products" PRIMARY KEY AUTOINCREMENT,</span>
+<span>    "ProductName" TEXT NOT NULL,</span>
+<span>    "UnitPrice" money NULL,</span>
+<span>    "UnitsInStock" INTEGER NULL</span>
+<span>);</span></pre><div class="con-foot">process exit code 0</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> <code class="inl">ProductName</code> is now <code class="inl">TEXT NOT NULL</code> because of <code class="inl">[Required]</code>; the property called <code class="inl">Cost</code> appears in the database as the column <code class="inl">UnitPrice</code>; and <code class="inl">UnitsInStock</code> is nullable because the property is <code class="inl">short?</code>. <b>Notice what did not happen:</b> <code class="inl">[StringLength(40)]</code> produced no <code class="inl">VARCHAR(40)</code>. SQLite has no length limit on <code class="inl">TEXT</code>, so the annotation is carried in the model but not enforced by this database. That is the limitation below.</span>
+            <span class="ar"><b>ما تراه:</b> صار <code class="inl">ProductName</code> نوعه <code class="inl">TEXT NOT NULL</code> بسبب <code class="inl">[Required]</code>؛ والخاصية المسماة <code class="inl">Cost</code> تظهر في قاعدة البيانات كعمود <code class="inl">UnitPrice</code>؛ و<code class="inl">UnitsInStock</code> تقبل null لأن نوع الخاصية <code class="inl">short?</code>. <b>لاحظ ما لم يحدث:</b> <code class="inl">[StringLength(40)]</code> لم تنتج <code class="inl">VARCHAR(40)</code>. فـ SQLite بلا حد للطول على <code class="inl">TEXT</code>، فالسمة موجودة في النموذج ولا تفرضها هذه القاعدة. وهذا هو القيد المذكور بالأسفل.</span>
+          </div>
+        </div>
+        <div class="warn">
+          <span class="tag"><span class="en">The limitations that lose marks</span><span class="ar">القيد الذي يخسر الدرجات</span></span>
+          <p class="en"><code class="inl">[EmailAddress]</code> does a deliberately basic check. It does not prove the address exists or belongs to the user; ownership needs a confirmation email. <code class="inl">[StringLength]</code> is not honoured identically by every provider, as the schema above shows. And no validation attribute replaces a database constraint, a server-side check, or a business rule.</p><p class="ar"><code class="inl">[EmailAddress]</code> تفحص فحصاً أساسياً بقصد. ولا تثبت وجود العنوان ولا ملكيته للمستخدم؛ والملكية تحتاج رسالة تأكيد. و<code class="inl">[StringLength]</code> لا يلتزم بها كل مزوّد بنفس الطريقة، كما يظهر المخطط أعلاه. ولا سمة تحقق تُغني عن قيد في قاعدة البيانات أو فحص على الخادم أو قاعدة عمل.</p>
+        </div>
+      </section>
+
+      <!-- ================= 12 ================= -->
+      <section class="sec" id="s12">
+        <div class="sec-head"><span class="sec-num">12</span>
+          <h2>The Fluent API
+            <span class="ar">واجهة Fluent API</span>
+          </h2>
+        </div>
+        <p class="en">The Fluent API configures the model through method calls on <code class="inl">ModelBuilder</code>, inside <code class="inl">DbContext.OnModelCreating</code>. It can replace annotations or complement them, and it keeps persistence details out of the entity classes.</p>
+        <p class="ar">تضبط واجهة Fluent النموذج عبر استدعاءات دوال على <code class="inl">ModelBuilder</code> داخل <code class="inl">DbContext.OnModelCreating</code>. ويمكنها أن تحل محل السمات أو تكملها، وتُبقي تفاصيل التخزين خارج أصناف الكيانات.</p>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Example 3</span>
+            <span class="dtitle">The same schema, configured in code <span class="ar" style="display:inline">المخطط نفسه، مضبوطاً في الكود</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">C#</div>
+              <pre class="srcview"><code><span class="tk-kw">using</span> <span class="tk-typ">Microsoft</span>.<span class="tk-typ">EntityFrameworkCore</span>;
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Product</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">ProductId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">ProductName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">decimal</span>? <span class="tk-typ">Cost</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">short</span>? <span class="tk-typ">Stock</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">NorthwindContext</span> : <span class="tk-typ">DbContext</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Product</span>&gt;();
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnConfiguring</span>(<span class="tk-typ">DbContextOptionsBuilder</span> options)
+        =&gt; options.<span class="tk-typ">UseSqlite</span>(<span class="tk-str">"Data Source=:memory:"</span>);
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnModelCreating</span>(<span class="tk-typ">ModelBuilder</span> modelBuilder)
+    {
+        modelBuilder.<span class="tk-typ">Entity</span>&lt;<span class="tk-typ">Product</span>&gt;()
+            .<span class="tk-typ">Property</span>(p =&gt; p.<span class="tk-typ">ProductName</span>)
+            .<span class="tk-typ">IsRequired</span>()
+            .<span class="tk-typ">HasMaxLength</span>(<span class="tk-num">40</span>);
+
+        modelBuilder.<span class="tk-typ">Entity</span>&lt;<span class="tk-typ">Product</span>&gt;()
+            .<span class="tk-typ">Property</span>(p =&gt; p.<span class="tk-typ">Cost</span>)
+            .<span class="tk-typ">HasColumnName</span>(<span class="tk-str">"UnitPrice"</span>)
+            .<span class="tk-typ">HasColumnType</span>(<span class="tk-str">"money"</span>);
+
+        modelBuilder.<span class="tk-typ">Entity</span>&lt;<span class="tk-typ">Product</span>&gt;()
+            .<span class="tk-typ">Property</span>(p =&gt; p.<span class="tk-typ">Stock</span>)
+            .<span class="tk-typ">HasColumnName</span>(<span class="tk-str">"UnitsInStock"</span>);
+    }
+}
+
+<span class="tk-kw">class</span> <span class="tk-typ">Program</span>
+{
+    <span class="tk-kw">static</span> <span class="tk-kw">void</span> <span class="tk-typ">Main</span>()
+    {
+        <span class="tk-kw">using</span> <span class="tk-kw">var</span> db = <span class="tk-kw">new</span> <span class="tk-typ">NorthwindContext</span>();
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(db.<span class="tk-typ">Database</span>.<span class="tk-typ">GenerateCreateScript</span>());
+    }
+}
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">dotnet run</span></div><pre class="con"><span>CREATE TABLE "Products" (</span>
+<span>    "ProductId" INTEGER NOT NULL CONSTRAINT "PK_Products" PRIMARY KEY AUTOINCREMENT,</span>
+<span>    "ProductName" TEXT NOT NULL,</span>
+<span>    "UnitPrice" money NULL,</span>
+<span>    "UnitsInStock" INTEGER NULL</span>
+<span>);</span></pre><div class="con-foot">process exit code 0</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>Compare this output with Example 2.</b> The <code class="inl">CREATE TABLE</code> statement is identical, character for character, but the <code class="inl">Product</code> class above has no attributes at all and the property is called <code class="inl">Cost</code> while the column is <code class="inl">UnitPrice</code>. <b>Why choose one over the other:</b> annotations are shorter and visible at the property; Fluent keeps the entity class plain and can express things attributes cannot, such as a composite key or a filtered index.</span>
+            <span class="ar"><b>قارن هذا الخرج بالمثال ٢.</b> جملة <code class="inl">CREATE TABLE</code> متطابقة حرفاً بحرف، لكن صنف <code class="inl">Product</code> أعلاه بلا أي سمات، والخاصية اسمها <code class="inl">Cost</code> والعمود اسمه <code class="inl">UnitPrice</code>. <b>لماذا تختار هذه أو تلك:</b> السمات أقصر وتظهر عند الخاصية؛ وFluent تُبقي صنف الكيان نقياً وتستطيع التعبير عما لا تقدر عليه السمات، مثل مفتاح مركب أو فهرس مشروط.</span>
+          </div>
+        </div>
+        <table class="data">
+          <thead><tr><th><span class="en">Requirement</span><span class="ar">المطلوب</span></th><th><span class="en">Annotation</span><span class="ar">السمة</span></th><th><span class="en">Fluent API</span><span class="ar">Fluent API</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="en">ProductName cannot be null</span><span class="ar">ProductName لا يقبل null</span></td><td><span class="en"><code class="inl">[Required]</code></span><span class="ar"><code class="inl">[Required]</code></span></td><td><span class="en"><code class="inl">IsRequired()</code></span><span class="ar"><code class="inl">IsRequired()</code></span></td></tr>
+            <tr><td><span class="en">Maximum length is 40</span><span class="ar">الطول الأقصى 40</span></td><td><span class="en"><code class="inl">[StringLength(40)]</code></span><span class="ar"><code class="inl">[StringLength(40)]</code></span></td><td><span class="en"><code class="inl">HasMaxLength(40)</code></span><span class="ar"><code class="inl">HasMaxLength(40)</code></span></td></tr>
+            <tr><td><span class="en">Database type money</span><span class="ar">نوع قاعدة البيانات money</span></td><td><span class="en"><code class="inl">[Column(TypeName = "money")]</code></span><span class="ar"><code class="inl">[Column(TypeName = "money")]</code></span></td><td><span class="en"><code class="inl">HasColumnType("money")</code></span><span class="ar"><code class="inl">HasColumnType("money")</code></span></td></tr>
+            <tr><td><span class="en">Map to the column UnitPrice</span><span class="ar">الربط بالعمود UnitPrice</span></td><td><span class="en"><code class="inl">[Column("UnitPrice")]</code></span><span class="ar"><code class="inl">[Column("UnitPrice")]</code></span></td><td><span class="en"><code class="inl">HasColumnName("UnitPrice")</code></span><span class="ar"><code class="inl">HasColumnName("UnitPrice")</code></span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ================= 13 ================= -->
+      <section class="sec" id="s13">
+        <div class="sec-head"><span class="sec-num">13</span>
+          <h2>Data seeding with HasData
+            <span class="ar">تهيئة البيانات بـ HasData</span>
+          </h2>
+        </div>
+        <p class="en"><code class="inl">HasData</code> declares rows that should exist as part of the model itself. EF Core compares the configured data with the model snapshot and decides what to insert, update or delete. Seed data is applied by a migration, or by <code class="inl">Database.EnsureCreated()</code>.</p>
+        <p class="ar"><code class="inl">HasData</code> تعلن صفوفاً يجب أن توجد كجزء من النموذج نفسه. يقارن EF Core البيانات المعلنة بلقطة النموذج ويقرر ما يُدرج أو يُحدَّث أو يُحذف. وتُطبَّق بيانات التهيئة عبر ترحيل (migration) أو عبر <code class="inl">Database.EnsureCreated()</code>.</p>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Example 4</span>
+            <span class="dtitle">Seed rows, then read them back <span class="ar" style="display:inline">صفوف تهيئة، ثم قراءتها</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">C#</div>
+              <pre class="srcview"><code><span class="tk-kw">using</span> <span class="tk-typ">Microsoft</span>.<span class="tk-typ">EntityFrameworkCore</span>;
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Product</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">ProductId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">ProductName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">decimal</span> <span class="tk-typ">UnitPrice</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">NorthwindContext</span> : <span class="tk-typ">DbContext</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Product</span>&gt;();
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnConfiguring</span>(<span class="tk-typ">DbContextOptionsBuilder</span> options)
+        =&gt; options.<span class="tk-typ">UseSqlite</span>(<span class="tk-str">"Data Source=:memory:"</span>);
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnModelCreating</span>(<span class="tk-typ">ModelBuilder</span> modelBuilder)
+    {
+        modelBuilder.<span class="tk-typ">Entity</span>&lt;<span class="tk-typ">Product</span>&gt;().<span class="tk-typ">HasData</span>(
+            <span class="tk-kw">new</span> <span class="tk-typ">Product</span> { <span class="tk-typ">ProductId</span> = <span class="tk-num">1</span>, <span class="tk-typ">ProductName</span> = <span class="tk-str">"Chai"</span>, <span class="tk-typ">UnitPrice</span> = <span class="tk-num">8.99M</span> },
+            <span class="tk-kw">new</span> <span class="tk-typ">Product</span> { <span class="tk-typ">ProductId</span> = <span class="tk-num">2</span>, <span class="tk-typ">ProductName</span> = <span class="tk-str">"Chang"</span>, <span class="tk-typ">UnitPrice</span> = <span class="tk-num">9.50M</span> },
+            <span class="tk-kw">new</span> <span class="tk-typ">Product</span> { <span class="tk-typ">ProductId</span> = <span class="tk-num">3</span>, <span class="tk-typ">ProductName</span> = <span class="tk-str">"Aniseed Syrup"</span>, <span class="tk-typ">UnitPrice</span> = <span class="tk-num">10.00M</span> });
+    }
+}
+
+<span class="tk-kw">class</span> <span class="tk-typ">Program</span>
+{
+    <span class="tk-kw">static</span> <span class="tk-kw">void</span> <span class="tk-typ">Main</span>()
+    {
+        <span class="tk-kw">using</span> <span class="tk-kw">var</span> db = <span class="tk-kw">new</span> <span class="tk-typ">NorthwindContext</span>();
+        db.<span class="tk-typ">Database</span>.<span class="tk-typ">OpenConnection</span>();
+        db.<span class="tk-typ">Database</span>.<span class="tk-typ">EnsureCreated</span>();
+
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>($<span class="tk-str">"Rows in Products after EnsureCreated: {db.Products.Count()}"</span>);
+        <span class="tk-kw">foreach</span> (<span class="tk-kw">var</span> p <span class="tk-kw">in</span> db.<span class="tk-typ">Products</span>.<span class="tk-typ">OrderBy</span>(p =&gt; p.<span class="tk-typ">ProductId</span>))
+            <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>($<span class="tk-str">"{p.ProductId}   {p.ProductName,-15} {p.UnitPrice}"</span>);
+    }
+}
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">dotnet run</span></div><pre class="con"><span>Rows in Products after EnsureCreated: 3</span>
+<span>1   Chai            8.99</span>
+<span>2   Chang           9.5</span>
+<span>3   Aniseed Syrup   10.0</span></pre><div class="con-foot">process exit code 0</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> three rows exist immediately after <code class="inl">EnsureCreated()</code>, before any <code class="inl">Add</code> or <code class="inl">SaveChanges</code>. <b>Why the ids are written by hand:</b> <code class="inl">ProductId = 1, 2, 3</code> are not optional. A seed row needs a stable primary key so EF Core can recognize the same row across migrations and decide whether it changed. Without it, the model snapshot cannot match the row and every migration would try to insert a new one.</span>
+            <span class="ar"><b>ما تراه:</b> ثلاثة صفوف موجودة فوراً بعد <code class="inl">EnsureCreated()</code>، قبل أي <code class="inl">Add</code> أو <code class="inl">SaveChanges</code>. <b>لماذا تُكتب المعرّفات يدوياً:</b> <code class="inl">ProductId = 1, 2, 3</code> ليست اختيارية. صف التهيئة يحتاج مفتاحاً أساسياً مستقراً ليتعرف EF Core على الصف نفسه بين الترحيلات ويقرر هل تغيّر. وبدونه لا تستطيع لقطة النموذج مطابقة الصف فيحاول كل ترحيل إدراج صف جديد.</span>
+          </div>
+        </div>
+        <div class="warn">
+          <span class="tag"><span class="en">What HasData is not for</span><span class="ar">ما لا تصلح له HasData</span></span>
+          <p class="en">Do not use it for values generated at runtime, such as the current timestamp or data belonging to one user. It is for stable, model-managed reference data: the categories a shop always has, the roles a system defines, the statuses an order can take. The lecture exercise notes that the real Northwind database already contains its records, so its model needs no <code class="inl">HasData</code> at all.</p><p class="ar">لا تستخدمها لقيم تُولَّد وقت التشغيل، مثل الوقت الحالي أو بيانات تخص مستخدماً واحداً. هي لبيانات مرجعية مستقرة يديرها النموذج: الفئات التي يملكها المتجر دائماً، والأدوار التي يعرّفها النظام، والحالات التي يمكن أن يأخذها الطلب. وملاحظة المحاضرة أن قاعدة Northwind الحقيقية تحتوي سجلاتها بالفعل، فنموذجها لا يحتاج <code class="inl">HasData</code> إطلاقاً.</p>
+        </div>
+      </section>
+
+      <!-- ================= 14 ================= -->
+      <section class="sec" id="s14">
+        <div class="sec-head"><span class="sec-num">14</span>
+          <h2>Querying with LINQ
+            <span class="ar">الاستعلام بـ LINQ</span>
+          </h2>
+        </div>
+        <p class="en">This is where the ORM earns its place. You write a C# query against the classes; EF Core translates it into SQL, sends it to the engine, and materializes the rows into objects. The example prints both, so you can see the translation.</p>
+        <p class="ar">هنا يستحق ORM مكانه. تكتب استعلام C# على الأصناف، فيترجمه EF Core إلى SQL ويرسله إلى المحرك ويحوّل الصفوف إلى كائنات. والمثال يطبع الاثنين لترى الترجمة.</p>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Example 5</span>
+            <span class="dtitle">One LINQ query, the SQL it became, and the rows <span class="ar" style="display:inline">استعلام LINQ واحد، والـ SQL الذي صار إليه، والصفوف</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">C#</div>
+              <pre class="srcview"><code><span class="tk-kw">using</span> <span class="tk-typ">Microsoft</span>.<span class="tk-typ">EntityFrameworkCore</span>;
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Category</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">CategoryId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">CategoryName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-typ">ICollection</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; } = <span class="tk-kw">new</span> <span class="tk-typ">HashSet</span>&lt;<span class="tk-typ">Product</span>&gt;();
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Product</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">ProductId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">ProductName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">decimal</span> <span class="tk-typ">UnitPrice</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">short</span> <span class="tk-typ">UnitsInStock</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">CategoryId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-typ">Category</span> <span class="tk-typ">Category</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">NorthwindContext</span> : <span class="tk-typ">DbContext</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Category</span>&gt; <span class="tk-typ">Categories</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Category</span>&gt;();
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Product</span>&gt;();
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnConfiguring</span>(<span class="tk-typ">DbContextOptionsBuilder</span> options)
+        =&gt; options.<span class="tk-typ">UseSqlite</span>(<span class="tk-str">"Data Source=:memory:"</span>);
+}
+
+
+<span class="tk-kw">class</span> <span class="tk-typ">Program</span>
+{
+    <span class="tk-kw">static</span> <span class="tk-kw">void</span> <span class="tk-typ">Main</span>()
+    {
+        <span class="tk-kw">using</span> <span class="tk-kw">var</span> db = <span class="tk-kw">new</span> <span class="tk-typ">NorthwindContext</span>();
+        db.<span class="tk-typ">Database</span>.<span class="tk-typ">OpenConnection</span>();
+        db.<span class="tk-typ">Database</span>.<span class="tk-typ">EnsureCreated</span>();
+
+        <span class="tk-kw">var</span> beverages = <span class="tk-kw">new</span> <span class="tk-typ">Category</span> { <span class="tk-typ">CategoryName</span> = <span class="tk-str">"Beverages"</span> };
+        db.<span class="tk-typ">Categories</span>.<span class="tk-typ">Add</span>(beverages);
+        db.<span class="tk-typ">Products</span>.<span class="tk-typ">AddRange</span>(
+            <span class="tk-kw">new</span> <span class="tk-typ">Product</span> { <span class="tk-typ">ProductName</span> = <span class="tk-str">"Chai"</span>, <span class="tk-typ">UnitPrice</span> = <span class="tk-num">18.00m</span>, <span class="tk-typ">UnitsInStock</span> = <span class="tk-num">39</span>, <span class="tk-typ">Category</span> = beverages },
+            <span class="tk-kw">new</span> <span class="tk-typ">Product</span> { <span class="tk-typ">ProductName</span> = <span class="tk-str">"Chang"</span>, <span class="tk-typ">UnitPrice</span> = <span class="tk-num">19.00m</span>, <span class="tk-typ">UnitsInStock</span> = <span class="tk-num">17</span>, <span class="tk-typ">Category</span> = beverages },
+            <span class="tk-kw">new</span> <span class="tk-typ">Product</span> { <span class="tk-typ">ProductName</span> = <span class="tk-str">"Aniseed Syrup"</span>, <span class="tk-typ">UnitPrice</span> = <span class="tk-num">10.00m</span>, <span class="tk-typ">UnitsInStock</span> = <span class="tk-num">13</span>, <span class="tk-typ">Category</span> = beverages });
+        db.<span class="tk-typ">SaveChanges</span>();
+
+        <span class="tk-kw">var</span> query = db.<span class="tk-typ">Products</span>
+            .<span class="tk-typ">Where</span>(p =&gt; p.<span class="tk-typ">UnitPrice</span> &gt; <span class="tk-num">12</span>)
+            .<span class="tk-typ">OrderBy</span>(p =&gt; p.<span class="tk-typ">ProductName</span>)
+            .<span class="tk-typ">Select</span>(p =&gt; <span class="tk-kw">new</span> { p.<span class="tk-typ">ProductName</span>, p.<span class="tk-typ">UnitPrice</span>, <span class="tk-typ">Category</span> = p.<span class="tk-typ">Category</span>.<span class="tk-typ">CategoryName</span> });
+
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(<span class="tk-str">"--- SQL that EF Core sends ---"</span>);
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(query.<span class="tk-typ">ToQueryString</span>());
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(<span class="tk-str">"--- Rows returned ---"</span>);
+        <span class="tk-kw">foreach</span> (<span class="tk-kw">var</span> p <span class="tk-kw">in</span> query)
+            <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>($<span class="tk-str">"{p.ProductName,-15}{p.UnitPrice,8}   {p.Category}"</span>);
+    }
+}
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">dotnet run</span></div><pre class="con"><span>--- SQL that EF Core sends ---</span>
+<span>SELECT "p"."ProductName", "p"."UnitPrice", "c"."CategoryName" AS "Category"</span>
+<span>FROM "Products" AS "p"</span>
+<span>INNER JOIN "Categories" AS "c" ON "p"."CategoryId" = "c"."CategoryId"</span>
+<span>WHERE ef_compare("p"."UnitPrice", '12.0') &gt; 0</span>
+<span>ORDER BY "p"."ProductName"</span>
+<span>--- Rows returned ---</span>
+<span>Chai               18.0   Beverages</span>
+<span>Chang              19.0   Beverages</span></pre><div class="con-foot">process exit code 0</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see, in order:</b> the SQL EF Core generated, then the rows. <b>Read the SQL:</b> your <code class="inl">.Where(p =&gt; p.UnitPrice &gt; 12)</code> became a <code class="inl">WHERE</code> clause; <code class="inl">.OrderBy</code> became <code class="inl">ORDER BY</code>; and <code class="inl">.Select(p =&gt; p.Category.CategoryName)</code> became an <code class="inl">INNER JOIN</code> on the foreign key, because you asked for a value from the related table. <b>Note <code class="inl">ef_compare</code>:</b> the SQLite provider wraps the decimal comparison in a function, because the column is stored as TEXT. <b>Note the rows:</b> three products were inserted, two came back, and the join supplied the category name without a second query.</span>
+            <span class="ar"><b>ما تراه بالترتيب:</b> الـ SQL الذي ولّده EF Core ثم الصفوف. <b>اقرأ الـ SQL:</b> صار <code class="inl">.Where(p =&gt; p.UnitPrice &gt; 12)</code> جملة <code class="inl">WHERE</code>؛ وصار <code class="inl">.OrderBy</code> هو <code class="inl">ORDER BY</code>؛ وصار <code class="inl">.Select(p =&gt; p.Category.CategoryName)</code> هو <code class="inl">INNER JOIN</code> على المفتاح الأجنبي، لأنك طلبت قيمة من الجدول المرتبط. <b>لاحظ <code class="inl">ef_compare</code>:</b> يغلّف مزوّد SQLite مقارنة decimal بدالة، لأن العمود محفوظ كنص. <b>لاحظ الصفوف:</b> أُدخلت ثلاثة منتجات ورجع اثنان، والربط أتى باسم الفئة دون استعلام ثانٍ.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 15 ================= -->
+      <section class="sec" id="s15">
+        <div class="sec-head"><span class="sec-num">15</span>
+          <h2>ASP.NET Core
+            <span class="ar">ASP.NET Core</span>
+          </h2>
+        </div>
+        <p class="en">ASP.NET Core, released in 2016, is a redesign of ASP.NET. It is cross-platform, runs on modern .NET, uses small modular packages instead of the large <code class="inl">System.Web.dll</code>, and comes with project templates for each of its application models.</p>
+        <p class="ar">ASP.NET Core صدر في 2016 وهو إعادة تصميم لـ ASP.NET. يعمل عبر الأنظمة، وعلى .NET الحديث، ويستخدم حزماً صغيرة معيارية بدل <code class="inl">System.Web.dll</code> الكبيرة، ويأتي بقوالب مشاريع لكل نموذج من نماذج التطبيقات.</p>
+        <div class="fig">
+          <div class="flow">
+            <div class="box acc"><b>Kestrel</b>the web server<small>built into the app</small></div>
+            <span class="arrow">&#8594;</span>
+            <div class="box"><b>Middleware pipeline</b>auth, static files, routing<small>one request passes through</small></div>
+            <span class="arrow">&#8594;</span>
+            <div class="box"><b>Your page or endpoint</b>Razor Page, MVC, minimal API<small>produces the response</small></div>
+          </div>
+          <div class="figcap">
+            <span class="en">Kestrel is Microsoft's cross-platform web server and it ships with the application, so <code class="inl">dotnet run</code> is enough to serve pages. IIS hosting still exists, but Kestrel is the default in most deployments.</span>
+            <span class="ar">Kestrel خادم الويب من مايكروسوفت يعمل عبر الأنظمة ويأتي مع التطبيق، فيكفي <code class="inl">dotnet run</code> لخدمة الصفحات. استضافة IIS ما زالت موجودة، لكن Kestrel هو الافتراضي في معظم عمليات النشر.</span>
+          </div>
+        </div>
+        <ul>
+          <li><span class="en"><b>Authentication</b> establishes and validates who the user is.</span><span class="ar"><b>المصادقة</b> تحدد هوية المستخدم وتتحقق منها.</span></li>
+          <li><span class="en"><b>Authorization</b> decides what an authenticated user may do.</span><span class="ar"><b>التخويل</b> يقرر ما يجوز للمستخدم الموثق فعله.</span></li>
+          <li><span class="en"><b>Caching</b> avoids repeating work that has already been done.</span><span class="ar"><b>التخزين المؤقت</b> يتجنب تكرار عمل تم بالفعل.</span></li>
+          <li><span class="en"><b>Configuration</b> manages settings across environments.</span><span class="ar"><b>الإعدادات</b> تدير الضبط بين البيئات.</span></li>
+          <li><span class="en"><b>Middleware</b> composes the request-processing pipeline.</span><span class="ar"><b>الوسائط (middleware)</b> تؤلف خط معالجة الطلبات.</span></li>
+        </ul>
+      </section>
+
+      <!-- ================= 16 ================= -->
+      <section class="sec" id="s16">
+        <div class="sec-head"><span class="sec-num">16</span>
+          <h2>The browser and the server
+            <span class="ar">المتصفح والخادم</span>
+          </h2>
+        </div>
+        <p class="en">A website is pages served as static files or generated dynamically. The browser sends an HTTP request naming a URL; the server routes it, runs the logic, reads data if needed, and returns a response, usually HTML. In a traditional site the browser is mostly the presentation layer and the processing happens on the server.</p>
+        <p class="ar">الموقع صفحات تُقدَّم كملفات ثابتة أو تُولَّد ديناميكياً. يرسل المتصفح طلب HTTP يسمّي رابطاً؛ فيوجّهه الخادم وينفّذ المنطق ويقرأ البيانات إن لزم ثم يعيد استجابة، غالباً HTML. وفي الموقع التقليدي يكون المتصفح طبقة العرض غالباً والمعالجة على الخادم.</p>
+        <table class="seq">
+          <tr class="hd"><td>Browser</td><td></td><td>ASP.NET Core server</td></tr>
+          <tr><td class="l"></td><td class="m"><span class="req">GET /products</span> &#8594;</td><td class="r">route the request</td></tr>
+          <tr><td class="l"></td><td class="m">&#8594;</td><td class="r">run application logic</td></tr>
+          <tr><td class="l"></td><td class="m">&#8594;</td><td class="r">read data if required</td></tr>
+          <tr><td class="l">renders the page</td><td class="m">&#8592; <span class="res">HTML response</span></td><td class="r"></td></tr>
+          <tr><td class="l"></td><td class="m"><span class="req">POST /products</span> &#8594;</td><td class="r">validate and process data</td></tr>
+          <tr><td class="l">shows the result</td><td class="m">&#8592; <span class="res">response</span></td><td class="r"></td></tr>
+        </table>
+        <p class="en" style="font-size:13.5px;color:var(--muted);text-align:center">The same two directions every web page you have ever used has taken.</p>
+        <p class="ar" style="font-size:13.5px;color:var(--muted);text-align:center">الاتجاهان نفسهما اللذان أخذتهما كل صفحة ويب استخدمتها في حياتك.</p>
+        <table class="data">
+          <thead><tr><th><span class="en">Method</span><span class="ar">الطريقة</span></th><th><span class="en">What it is for</span><span class="ar">الغرض منها</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="en"><code class="inl">GET</code></span><span class="ar"><code class="inl">GET</code></span></td><td><span class="en">Retrieve a page or a resource. It must not change anything on the server.</span><span class="ar">استرجاع صفحة أو مورد. ولا يجب أن يغيّر شيئاً على الخادم.</span></td></tr>
+            <tr><td><span class="en"><code class="inl">POST</code></span><span class="ar"><code class="inl">POST</code></span></td><td><span class="en">Submit data for the server to process, usually creating something.</span><span class="ar">إرسال بيانات ليعالجها الخادم، وغالباً إنشاء شيء.</span></td></tr>
+            <tr><td><span class="en"><code class="inl">PUT</code></span><span class="ar"><code class="inl">PUT</code></span></td><td><span class="en">Replace an existing resource.</span><span class="ar">استبدال مورد قائم.</span></td></tr>
+            <tr><td><span class="en"><code class="inl">DELETE</code></span><span class="ar"><code class="inl">DELETE</code></span></td><td><span class="en">Remove a resource.</span><span class="ar">حذف مورد.</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ================= 17 ================= -->
+      <section class="sec" id="s17">
+        <div class="sec-head"><span class="sec-num">17</span>
+          <h2>Razor Pages, MVC or Blazor
+            <span class="ar">Razor Pages أم MVC أم Blazor</span>
+          </h2>
+        </div>
+        <p class="en">ASP.NET Core offers three ways to build a UI, and they share most of the platform underneath. The choice depends on complexity, interaction requirements, team skills and long-term maintenance, not on which is newest.</p>
+        <p class="ar">تقدّم ASP.NET Core ثلاث طرق لبناء الواجهة، وتتشارك معظم المنصة تحتها. والاختيار يعتمد على التعقيد ومتطلبات التفاعل ومهارات الفريق والصيانة طويلة الأمد، لا على الأحدث.</p>
+        <table class="data">
+          <thead><tr><th><span class="en">Option</span><span class="ar">الخيار</span></th><th><span class="en">Model</span><span class="ar">النموذج</span></th><th><span class="en">Fits</span><span class="ar">يناسب</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="en">Razor Pages</span><span class="ar">Razor Pages</span></td><td><span class="en">A page-oriented model: a <code class="inl">.cshtml</code> file with <code class="inl">@page</code>, plus a page model class</span><span class="ar">نموذج موجّه بالصفحة: ملف <code class="inl">.cshtml</code> مع <code class="inl">@page</code> وصنف نموذج للصفحة</span></td><td><span class="en">Straightforward page-based sites</span><span class="ar">المواقع المبنية على صفحات بسيطة</span></td></tr>
+            <tr><td><span class="en">MVC</span><span class="ar">MVC</span></td><td><span class="en">Model, View, Controller separated into three responsibilities</span><span class="ar">Model وView وController موزعة على ثلاث مسؤوليات</span></td><td><span class="en">Complex, controller-based sites with many shared views</span><span class="ar">المواقع المعقدة القائمة على متحكمات ولها عروض مشتركة كثيرة</span></td></tr>
+            <tr><td><span class="en">Blazor</span><span class="ar">Blazor</span></td><td><span class="en">Reusable UI components written in C# and .NET, in <code class="inl">.razor</code> files</span><span class="ar">مكوّنات واجهة قابلة لإعادة الاستخدام بـ C# و.NET في ملفات <code class="inl">.razor</code></span></td><td><span class="en">Rich interactive UI by a team strong in C#</span><span class="ar">واجهة تفاعلية غنية لفريق قوي في C#</span></td></tr>
+          </tbody>
+        </table>
+        <div class="note">
+          <span class="tag"><span class="en">What the lecture says to choose</span><span class="ar">ما تقوله المحاضرة عن الاختيار</span></span>
+          <p class="en">For new .NET-focused web UI, consider Blazor with Minimal API services. For mature controller-based applications, MVC with Web API remains a valid choice. Razor Pages and MVC are mature and supported, not obsolete: do not migrate a stable application only because a newer UI model exists.</p><p class="ar">لواجهة ويب جديدة بلغة .NET، فكّر في Blazor مع خدمات Minimal API. وللتطبيقات الناضجة القائمة على المتحكمات، يبقى MVC مع Web API خياراً صالحاً. وRazor Pages وMVC ناضجان ومدعومان وليسا قديمين: لا تُرحّل تطبيقاً مستقراً لمجرد وجود نموذج واجهة أحدث.</p>
+        </div>
+        <table class="data">
+          <thead><tr><th><span class="en">Blazor hosting model</span><span class="ar">نموذج استضافة Blazor</span></th><th><span class="en">Where the C# runs</span><span class="ar">أين يعمل C#</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="en">Blazor WebAssembly</span><span class="ar">Blazor WebAssembly</span></td><td><span class="en">In the browser, compiled to WebAssembly</span><span class="ar">في المتصفح، مترجماً إلى WebAssembly</span></td></tr>
+            <tr><td><span class="en">Blazor Server</span><span class="ar">Blazor Server</span></td><td><span class="en">On the server; UI updates travel over a connection</span><span class="ar">على الخادم؛ وتحديثات الواجهة تمر عبر اتصال</span></td></tr>
+            <tr><td><span class="en">Unified model (.NET 8+)</span><span class="ar">النموذج الموحد (.NET 8+)</span></td><td><span class="en">Per component: server or client, configured by the app</span><span class="ar">لكل مكوّن: خادم أو عميل، حسب ضبط التطبيق</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ================= 18 ================= -->
+      <section class="sec" id="s18">
+        <div class="sec-head"><span class="sec-num">18</span>
+          <h2>A working Razor Page, request by request
+            <span class="ar">صفحة Razor تعمل، طلباً بطلب</span>
+          </h2>
+        </div>
+        <p class="en">This section is not a description of a web app. It is a small one that was built and run for this lecture: a Razor Page that lists products from a SQLite database through EF Core, and a form that adds one. Everything you see in the frames below is what the server returned.</p>
+        <p class="ar">هذا القسم ليس وصفاً لتطبيق ويب، بل تطبيق صغير بُني وشُغِّل لهذه المحاضرة: صفحة Razor تعرض منتجات من قاعدة SQLite عبر EF Core، ونموذج يضيف منتجاً. وكل ما تراه في الإطارات بالأسفل هو ما أعاده الخادم.</p>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Example 6</span>
+            <span class="dtitle">Program.cs: the whole application in 30 lines <span class="ar" style="display:inline">Program.cs: التطبيق كله في ٣٠ سطراً</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">Program.cs</div>
+              <pre class="srcview"><code>using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddRazorPages();
+builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
+builder.Services.AddDbContext<span class="tk-tag">&lt;NorthwindContext</span><span class="tk-tag">&gt;</span>(options =&gt;
+    options.UseSqlite("Data Source=northwind.db"));
+
+var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<span class="tk-tag">&lt;NorthwindContext</span><span class="tk-tag">&gt;</span>();
+    db.Database.EnsureCreated();
+    if (!db.Products.Any())
+    {
+        db.Products.AddRange(
+            new Product { ProductName = "Chai", UnitPrice = 18.00m },
+            new Product { ProductName = "Chang", UnitPrice = 19.00m },
+            new Product { ProductName = "Aniseed Syrup", UnitPrice = 10.00m });
+        db.SaveChanges();
+    }
+}
+
+app.MapGet("/api/products", (NorthwindContext db) =&gt;
+    db.Products.OrderBy(p =&gt; p.ProductId)
+      .Select(p =&gt; new { p.ProductId, p.ProductName, p.UnitPrice })
+      .ToList());
+
+app.MapRazorPages();
+app.Run();
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">dotnet run</span></div><pre class="con"><span>info: Microsoft.Hosting.Lifetime[14]</span>
+<span>      Now listening on: http://127.0.0.1:5199</span>
+<span>info: Microsoft.Hosting.Lifetime[0]</span>
+<span>      Application started. Press Ctrl+C to shut down.</span></pre><div class="con-foot">dotnet run  ·  the server is still running here</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the startup log, not a page. <b>Why:</b> <code class="inl">app.Run()</code> starts Kestrel and then blocks forever, waiting for requests. The two log lines are the proof that the server is listening on port 5199. <b>Read the builder:</b> <code class="inl">AddRazorPages</code> registers the page model classes, <code class="inl">AddDbContext</code> registers the EF Core context with the SQLite connection string, and <code class="inl">MapRazorPages</code> turns every <code class="inl">.cshtml</code> file with <code class="inl">@page</code> into a route. The <code class="inl">using</code> block before it creates the database and seeds three products only if the table is empty.</span>
+            <span class="ar"><b>ما تراه:</b> سجل بدء التشغيل لا صفحة. <b>السبب:</b> <code class="inl">app.Run()</code> يشغّل Kestrel ثم ينتظر الطلبات بلا نهاية. والسطران المطبوعان هما الدليل على أن الخادم يستمع على المنفذ 5199. <b>اقرأ الباني:</b> <code class="inl">AddRazorPages</code> يسجل أصناف نماذج الصفحات، و<code class="inl">AddDbContext</code> يسجل سياق EF Core بسلسلة اتصال SQLite، و<code class="inl">MapRazorPages</code> يحوّل كل ملف <code class="inl">.cshtml</code> فيه <code class="inl">@page</code> إلى مسار. وكتلة <code class="inl">using</code> قبله تنشئ قاعدة البيانات وتبذر ثلاثة منتجات فقط إذا كان الجدول فارغاً.</span>
+          </div>
+        </div>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Example 7</span>
+            <span class="dtitle">Index.cshtml: the page template <span class="ar" style="display:inline">Index.cshtml: قالب الصفحة</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">Pages/Index.cshtml</div>
+              <pre class="srcview"><code><span class="tk-raz">@page</span>
+<span class="tk-raz">@model</span> IndexModel
+<span class="tk-raz">@</span>{
+    <span class="tk-typ">Layout</span> = <span class="tk-kw">null</span>;
+    <span class="tk-typ">ViewData</span>[<span class="tk-str">"Title"</span>] = <span class="tk-str">"Northwind products"</span>;
+}
+<span class="tk-tag">&lt;!DOCTYPE</span> html<span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;html</span> <span class="tk-attr">lang</span>=<span class="tk-str">"en"</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;head</span><span class="tk-tag">&gt;</span>
+    <span class="tk-tag">&lt;meta</span> <span class="tk-attr">charset</span>=<span class="tk-str">"utf-8"</span><span class="tk-tag">&gt;</span>
+    <span class="tk-tag">&lt;title</span><span class="tk-tag">&gt;</span><span class="tk-raz">@ViewData["Title"]</span><span class="tk-tag">&lt;/title</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;/head</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;body</span><span class="tk-tag">&gt;</span>
+    <span class="tk-tag">&lt;h1</span><span class="tk-tag">&gt;</span>Northwind products<span class="tk-tag">&lt;/h1</span><span class="tk-tag">&gt;</span>
+
+    <span class="tk-tag">&lt;form</span> <span class="tk-attr">method</span>=<span class="tk-str">"post"</span><span class="tk-tag">&gt;</span>
+        <span class="tk-tag">&lt;label</span> <span class="tk-attr">for</span>=<span class="tk-str">"NewProduct"</span><span class="tk-tag">&gt;</span>New product<span class="tk-tag">&lt;/label</span><span class="tk-tag">&gt;</span>
+        <span class="tk-tag">&lt;input</span> <span class="tk-attr">id</span>=<span class="tk-str">"NewProduct"</span> <span class="tk-attr">name</span>=<span class="tk-str">"NewProduct"</span> <span class="tk-attr">value</span>=<span class="tk-str">""</span> <span class="tk-tag">/&gt;</span>
+        <span class="tk-tag">&lt;button</span> <span class="tk-attr">type</span>=<span class="tk-str">"submit"</span><span class="tk-tag">&gt;</span>Add<span class="tk-tag">&lt;/button</span><span class="tk-tag">&gt;</span>
+        <span class="tk-tag">&lt;span</span> <span class="tk-attr">style</span>=<span class="tk-str">"color:#a8261d"</span><span class="tk-tag">&gt;</span><span class="tk-raz">@Html.ValidationMessage("NewProduct")</span><span class="tk-tag">&lt;/span</span><span class="tk-tag">&gt;</span>
+    <span class="tk-tag">&lt;/form</span><span class="tk-tag">&gt;</span>
+
+    <span class="tk-tag">&lt;table</span> <span class="tk-attr">border</span>=<span class="tk-str">"1"</span> <span class="tk-attr">cellpadding</span>=<span class="tk-str">"6"</span><span class="tk-tag">&gt;</span>
+        <span class="tk-tag">&lt;tr</span><span class="tk-tag">&gt;</span><span class="tk-tag">&lt;th</span><span class="tk-tag">&gt;</span>Id<span class="tk-tag">&lt;/th</span><span class="tk-tag">&gt;</span><span class="tk-tag">&lt;th</span><span class="tk-tag">&gt;</span>Product<span class="tk-tag">&lt;/th</span><span class="tk-tag">&gt;</span><span class="tk-tag">&lt;th</span><span class="tk-tag">&gt;</span>Price<span class="tk-tag">&lt;/th</span><span class="tk-tag">&gt;</span><span class="tk-tag">&lt;/tr</span><span class="tk-tag">&gt;</span>
+        <span class="tk-raz">@foreach</span> (var p in Model.Products)
+        {
+            <span class="tk-tag">&lt;tr</span><span class="tk-tag">&gt;</span>
+                <span class="tk-tag">&lt;td</span><span class="tk-tag">&gt;</span><span class="tk-raz">@p.ProductId</span><span class="tk-tag">&lt;/td</span><span class="tk-tag">&gt;</span>
+                <span class="tk-tag">&lt;td</span><span class="tk-tag">&gt;</span><span class="tk-raz">@p.ProductName</span><span class="tk-tag">&lt;/td</span><span class="tk-tag">&gt;</span>
+                <span class="tk-tag">&lt;td</span><span class="tk-tag">&gt;</span><span class="tk-raz">@p.UnitPrice.ToString("0.00")</span><span class="tk-tag">&lt;/td</span><span class="tk-tag">&gt;</span>
+            <span class="tk-tag">&lt;/tr</span><span class="tk-tag">&gt;</span>
+        }
+    <span class="tk-tag">&lt;/table</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;/body</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;/html</span><span class="tk-tag">&gt;</span>
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Rendered</div>
+              <iframe sandbox="allow-scripts" style="width:100%;border:0;display:block;background:#fff;height:300px" srcdoc="<!DOCTYPE html>
+<html lang=&quot;en&quot;>
+<head>
+    <meta charset=&quot;utf-8&quot;>
+    <title>Northwind products</title>
+</head>
+<body>
+    <h1>Northwind products</h1>
+
+    <form method=&quot;post&quot;>
+        <label for=&quot;NewProduct&quot;>New product</label>
+        <input id=&quot;NewProduct&quot; name=&quot;NewProduct&quot; value=&quot;&quot; />
+        <button type=&quot;submit&quot;>Add</button>
+        <span style=&quot;color:#a8261d&quot;><span class=&quot;field-validation-valid&quot; data-valmsg-for=&quot;NewProduct&quot; data-valmsg-replace=&quot;true&quot;></span></span>
+    <input name=&quot;__RequestVerificationToken&quot; type=&quot;hidden&quot; value=&quot;CfDJ8PopN6sTdyRGnPTd2iiDyD2pGaOBDxlSOCniegqPHwQKpZ0sCyVFfxwV9BFRLW4DZnqRwDBZGdtOxGr-4UmT_Np6WhzdCDWqEyWuGW4UuKnwpcQJhfmbLCzMCcPLT9s5mSjiZSz176WxyZ4ndp243wU&quot; /></form>
+
+    <table border=&quot;1&quot; cellpadding=&quot;6&quot;>
+        <tr><th>Id</th><th>Product</th><th>Price</th></tr>
+            <tr>
+                <td>1</td>
+                <td>Chai</td>
+                <td>18.00</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Chang</td>
+                <td>19.00</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>Aniseed Syrup</td>
+                <td>10.00</td>
+            </tr>
+    </table>
+</body>
+</html>
+" title="Server response"></iframe>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the page a browser draws when it requests <code class="inl">GET /</code>. <b>Why it looks like that:</b> the <code class="inl">@page</code> directive makes the file routable at the site root; <code class="inl">@model IndexModel</code> binds it to the page model class; and the <code class="inl">@foreach</code> loop runs on the server, once per product, emitting one <code class="inl">&lt;tr&gt;</code> each. The browser receives finished HTML and a table. It never sees the C# or the database.</span>
+            <span class="ar"><b>ما تراه:</b> الصفحة التي يرسمها المتصفح عند طلب <code class="inl">GET /</code>. <b>لماذا تبدو هكذا:</b> توجيه <code class="inl">@page</code> يجعل الملف قابلاً للتوجيه في جذر الموقع؛ و<code class="inl">@model IndexModel</code> يربطه بصنف نموذج الصفحة؛ وحلقة <code class="inl">@foreach</code> تعمل على الخادم مرة لكل منتج فتُخرج <code class="inl">&lt;tr&gt;</code> لكل واحد. فيستقبل المتصفح HTML جاهزاً وجدولاً، ولا يرى C# ولا قاعدة البيانات.</span>
+          </div>
+        </div>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Example 8</span>
+            <span class="dtitle">The request, and the response headers <span class="ar" style="display:inline">الطلب وترويسات الاستجابة</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">Request</div>
+              <pre class="srcview"><code>GET / HTTP/1.1
+Host: 127.0.0.1:5199
+User-Agent: python-urllib/3.11
+Accept-Encoding: identity
+Connection: close
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Headers</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">response</span></div><pre class="con"><span>HTTP/1.1 200 OK</span>
+<span>Content-Type: text/html; charset=utf-8</span>
+<span>Date: Sat, 19 Dec 2026 14:52:42 GMT</span>
+<span>Server: Kestrel</span>
+<span>Cache-Control: no-cache, no-store</span>
+<span>Set-Cookie: .AspNetCore.Antiforgery.NFb8CeXx8r4=CfDJ8PopN6sTdyRGnPTd2iiDyD1J1rLwNBZvcBxNqkhUD0mYn634SuPkLCcRg5iyAzBk2DPS6mFm_RfhTOOAYONxUobft4dCRHhbxNwklfiNJEuUdkNuOCsEBN22UWOMZ7966ONKloHeD54mRFpHOS5qD2Q; path=/; samesite=strict; httponly</span></pre><div class="con-foot">the body follows the blank line</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>Read the first line:</b> <code class="inl">200</code> means success, and <code class="inl">text/html; charset=utf-8</code> is the content type, which is how the browser knows to render it as a page rather than download it. <b>Why <code class="inl">Content-Length</code> matters:</b> it tells the client how many bytes to read. <b>Note the cookie:</b> the framework set an antiforgery cookie, which is what makes the form safe to POST, and the next example needs it.</span>
+            <span class="ar"><b>اقرأ السطر الأول:</b> <code class="inl">200</code> تعني النجاح، و<code class="inl">text/html; charset=utf-8</code> هي نوع المحتوى، وهو ما يخبر المتصفح أن يرسمه كصفحة لا أن ينزّله. <b>لماذا يهم <code class="inl">Content-Length</code>:</b> يخبر العميل بعدد البايتات التي يقرأها. <b>لاحظ الكوكي:</b> وضع الإطار كوكي مضاداً للتزوير، وهو ما يجعل إرسال النموذج آمناً، والمثال التالي يحتاجه.</span>
+          </div>
+        </div>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Example 9</span>
+            <span class="dtitle">Index.cshtml.cs: where the page gets its data <span class="ar" style="display:inline">Index.cshtml.cs: من أين تأتي الصفحة ببياناتها</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">Pages/Index.cshtml.cs</div>
+              <pre class="srcview"><code>using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+
+public class IndexModel : PageModel
+{
+    private readonly NorthwindContext _db;
+
+    public IndexModel(NorthwindContext db) =&gt; _db = db;
+
+    public List<span class="tk-tag">&lt;Product</span><span class="tk-tag">&gt;</span> Products { get; private set; } = new();
+
+    [BindProperty]
+    public string NewProduct { get; set; }
+
+    public void OnGet()
+    {
+        Products = _db.Products.OrderBy(p =&gt; p.ProductId).ToList();
+    }
+
+    public IActionResult OnPost()
+    {
+        if (string.IsNullOrWhiteSpace(NewProduct))
+        {
+            ModelState.AddModelError("NewProduct", "Product name is required.");
+            OnGet();
+            return Page();
+        }
+
+        _db.Products.Add(new Product { ProductName = NewProduct, UnitPrice = 0m });
+        _db.SaveChanges();
+
+        OnGet();
+        return Page();
+    }
+}
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">request then response</span></div><pre class="con"><span>POST / HTTP/1.1</span>
+<span>Content-Type: application/x-www-form-urlencoded</span>
+<span>Content-Length: 54</span>
+<span></span>
+<span>NewProduct=Mozzarella+di+Giovanni&amp;__RequestVerificationToken=...</span>
+<span class="dim"></span>
+<span>HTTP/1.1 200 OK</span>
+<span>Content-Type: text/html; charset=utf-8</span>
+<span>Content-Length: 1420</span></pre><div class="con-foot">one POST, handled by OnPost</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>Two handlers, two jobs.</b> <code class="inl">OnGet</code> runs for a GET and loads the list. <code class="inl">OnPost</code> runs for a POST, validates, saves and reloads. <b>Why the model is injected:</b> <code class="inl">NorthwindContext</code> arrives through the constructor, because <code class="inl">AddDbContext</code> registered it and ASP.NET Core builds the page model for you. <b>Why <code class="inl">[BindProperty]</code>:</b> it tells the framework to fill <code class="inl">NewProduct</code> from the posted form field of the same name, so you never parse the body by hand.</span>
+            <span class="ar"><b>معالجان ومهمتان.</b> <code class="inl">OnGet</code> يعمل مع GET ويحمّل القائمة. و<code class="inl">OnPost</code> يعمل مع POST ويتحقق ويحفظ ويعيد التحميل. <b>لماذا يُحقن النموذج:</b> يصل <code class="inl">NorthwindContext</code> عبر الباني، لأن <code class="inl">AddDbContext</code> سجله وASP.NET Core يبني نموذج الصفحة لك. <b>لماذا <code class="inl">[BindProperty]</code>:</b> تخبر الإطار أن يملأ <code class="inl">NewProduct</code> من حقل النموذج المرسل بالاسم نفسه، فلا تحلل الجسم يدوياً.</span>
+          </div>
+        </div>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Example 10</span>
+            <span class="dtitle">The page after a successful POST <span class="ar" style="display:inline">الصفحة بعد POST ناجح</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">Pages/Index.cshtml</div>
+              <pre class="srcview"><code><span class="tk-raz">@page</span>
+<span class="tk-raz">@model</span> IndexModel
+<span class="tk-raz">@</span>{
+    <span class="tk-typ">Layout</span> = <span class="tk-kw">null</span>;
+    <span class="tk-typ">ViewData</span>[<span class="tk-str">"Title"</span>] = <span class="tk-str">"Northwind products"</span>;
+}
+<span class="tk-tag">&lt;!DOCTYPE</span> html<span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;html</span> <span class="tk-attr">lang</span>=<span class="tk-str">"en"</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;head</span><span class="tk-tag">&gt;</span>
+    <span class="tk-tag">&lt;meta</span> <span class="tk-attr">charset</span>=<span class="tk-str">"utf-8"</span><span class="tk-tag">&gt;</span>
+    <span class="tk-tag">&lt;title</span><span class="tk-tag">&gt;</span><span class="tk-raz">@ViewData["Title"]</span><span class="tk-tag">&lt;/title</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;/head</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;body</span><span class="tk-tag">&gt;</span>
+    <span class="tk-tag">&lt;h1</span><span class="tk-tag">&gt;</span>Northwind products<span class="tk-tag">&lt;/h1</span><span class="tk-tag">&gt;</span>
+
+    <span class="tk-tag">&lt;form</span> <span class="tk-attr">method</span>=<span class="tk-str">"post"</span><span class="tk-tag">&gt;</span>
+        <span class="tk-tag">&lt;label</span> <span class="tk-attr">for</span>=<span class="tk-str">"NewProduct"</span><span class="tk-tag">&gt;</span>New product<span class="tk-tag">&lt;/label</span><span class="tk-tag">&gt;</span>
+        <span class="tk-tag">&lt;input</span> <span class="tk-attr">id</span>=<span class="tk-str">"NewProduct"</span> <span class="tk-attr">name</span>=<span class="tk-str">"NewProduct"</span> <span class="tk-attr">value</span>=<span class="tk-str">""</span> <span class="tk-tag">/&gt;</span>
+        <span class="tk-tag">&lt;button</span> <span class="tk-attr">type</span>=<span class="tk-str">"submit"</span><span class="tk-tag">&gt;</span>Add<span class="tk-tag">&lt;/button</span><span class="tk-tag">&gt;</span>
+        <span class="tk-tag">&lt;span</span> <span class="tk-attr">style</span>=<span class="tk-str">"color:#a8261d"</span><span class="tk-tag">&gt;</span><span class="tk-raz">@Html.ValidationMessage("NewProduct")</span><span class="tk-tag">&lt;/span</span><span class="tk-tag">&gt;</span>
+    <span class="tk-tag">&lt;/form</span><span class="tk-tag">&gt;</span>
+
+    <span class="tk-tag">&lt;table</span> <span class="tk-attr">border</span>=<span class="tk-str">"1"</span> <span class="tk-attr">cellpadding</span>=<span class="tk-str">"6"</span><span class="tk-tag">&gt;</span>
+        <span class="tk-tag">&lt;tr</span><span class="tk-tag">&gt;</span><span class="tk-tag">&lt;th</span><span class="tk-tag">&gt;</span>Id<span class="tk-tag">&lt;/th</span><span class="tk-tag">&gt;</span><span class="tk-tag">&lt;th</span><span class="tk-tag">&gt;</span>Product<span class="tk-tag">&lt;/th</span><span class="tk-tag">&gt;</span><span class="tk-tag">&lt;th</span><span class="tk-tag">&gt;</span>Price<span class="tk-tag">&lt;/th</span><span class="tk-tag">&gt;</span><span class="tk-tag">&lt;/tr</span><span class="tk-tag">&gt;</span>
+        <span class="tk-raz">@foreach</span> (var p in Model.Products)
+        {
+            <span class="tk-tag">&lt;tr</span><span class="tk-tag">&gt;</span>
+                <span class="tk-tag">&lt;td</span><span class="tk-tag">&gt;</span><span class="tk-raz">@p.ProductId</span><span class="tk-tag">&lt;/td</span><span class="tk-tag">&gt;</span>
+                <span class="tk-tag">&lt;td</span><span class="tk-tag">&gt;</span><span class="tk-raz">@p.ProductName</span><span class="tk-tag">&lt;/td</span><span class="tk-tag">&gt;</span>
+                <span class="tk-tag">&lt;td</span><span class="tk-tag">&gt;</span><span class="tk-raz">@p.UnitPrice.ToString("0.00")</span><span class="tk-tag">&lt;/td</span><span class="tk-tag">&gt;</span>
+            <span class="tk-tag">&lt;/tr</span><span class="tk-tag">&gt;</span>
+        }
+    <span class="tk-tag">&lt;/table</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;/body</span><span class="tk-tag">&gt;</span>
+<span class="tk-tag">&lt;/html</span><span class="tk-tag">&gt;</span>
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Rendered</div>
+              <iframe sandbox="allow-scripts" style="width:100%;border:0;display:block;background:#fff;height:330px" srcdoc="<!DOCTYPE html>
+<html lang=&quot;en&quot;>
+<head>
+    <meta charset=&quot;utf-8&quot;>
+    <title>Northwind products</title>
+</head>
+<body>
+    <h1>Northwind products</h1>
+
+    <form method=&quot;post&quot;>
+        <label for=&quot;NewProduct&quot;>New product</label>
+        <input id=&quot;NewProduct&quot; name=&quot;NewProduct&quot; value=&quot;&quot; />
+        <button type=&quot;submit&quot;>Add</button>
+        <span style=&quot;color:#a8261d&quot;><span class=&quot;field-validation-valid&quot; data-valmsg-for=&quot;NewProduct&quot; data-valmsg-replace=&quot;true&quot;></span></span>
+    <input name=&quot;__RequestVerificationToken&quot; type=&quot;hidden&quot; value=&quot;CfDJ8PopN6sTdyRGnPTd2iiDyD05w3iyWiOIajjR_RK5pp5RNpJsthVs_x0tn8tzAixomf01MhuW5snef3O-u4P4m26EfO79NFAwifWH_mr9qrvvvVK1lNRAkj_osRmEbq7IyDaU5Lj8iX_XOWcs4yFDVqs&quot; /></form>
+
+    <table border=&quot;1&quot; cellpadding=&quot;6&quot;>
+        <tr><th>Id</th><th>Product</th><th>Price</th></tr>
+            <tr>
+                <td>1</td>
+                <td>Chai</td>
+                <td>18.00</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Chang</td>
+                <td>19.00</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>Aniseed Syrup</td>
+                <td>10.00</td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>Mozzarella di Giovanni</td>
+                <td>0.00</td>
+            </tr>
+    </table>
+</body>
+</html>
+" title="Server response"></iframe>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> a fourth row, <code class="inl">Mozzarella di Giovanni</code>, and the page was re-rendered by the server with it. <b>What happened in order:</b> the browser posted the form; <code class="inl">OnPost</code> checked <code class="inl">NewProduct</code>, added a <code class="inl">Product</code> to the context, called <code class="inl">SaveChanges()</code> which became an <code class="inl">INSERT</code>, then reloaded the list and returned the page. <b>What a production app would do differently:</b> return <code class="inl">RedirectToPage()</code> instead, so a refresh does not re-submit the form.</span>
+            <span class="ar"><b>ما تراه:</b> صف رابع، <code class="inl">Mozzarella di Giovanni</code>، وقد أعاد الخادم رسم الصفحة به. <b>ما حدث بالترتيب:</b> أرسل المتصفح النموذج؛ ففحص <code class="inl">OnPost</code> قيمة <code class="inl">NewProduct</code>، وأضاف <code class="inl">Product</code> إلى السياق، واستدعى <code class="inl">SaveChanges()</code> فصارت <code class="inl">INSERT</code>، ثم أعاد تحميل القائمة وأرجع الصفحة. <b>ما يفعله تطبيق إنتاجي بدلاً من ذلك:</b> يُرجع <code class="inl">RedirectToPage()</code> كي لا يُعيد التحديث إرسال النموذج.</span>
+          </div>
+        </div>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Example 11</span>
+            <span class="dtitle">The same page when validation fails <span class="ar" style="display:inline">الصفحة نفسها عند فشل التحقق</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">Pages/Index.cshtml.cs (the check)</div>
+              <pre class="srcview"><code>if (string.IsNullOrWhiteSpace(NewProduct))
+{
+    ModelState.AddModelError("NewProduct", "Product name is required.");
+    OnGet();
+    return Page();
+}</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Rendered</div>
+              <iframe sandbox="allow-scripts" style="width:100%;border:0;display:block;background:#fff;height:330px" srcdoc="<!DOCTYPE html>
+<html lang=&quot;en&quot;>
+<head>
+    <meta charset=&quot;utf-8&quot;>
+    <title>Northwind products</title>
+</head>
+<body>
+    <h1>Northwind products</h1>
+
+    <form method=&quot;post&quot;>
+        <label for=&quot;NewProduct&quot;>New product</label>
+        <input id=&quot;NewProduct&quot; name=&quot;NewProduct&quot; value=&quot;&quot; />
+        <button type=&quot;submit&quot;>Add</button>
+        <span style=&quot;color:#a8261d&quot;><span class=&quot;field-validation-error&quot; data-valmsg-for=&quot;NewProduct&quot; data-valmsg-replace=&quot;true&quot;>Product name is required.</span></span>
+    <input name=&quot;__RequestVerificationToken&quot; type=&quot;hidden&quot; value=&quot;CfDJ8PopN6sTdyRGnPTd2iiDyD1hjna0IIVduWg3WOCEZdiyYScMnH_h-HQtLOlaCt1wN7pw9YUXwKf89A2q5D36RcGW4kQ68mE4lL4Pf2buT0qzlaaSdhQ6U5wxc_u0TOEq7ZZEz7DHf_T1fvj9YVOzqG0&quot; /></form>
+
+    <table border=&quot;1&quot; cellpadding=&quot;6&quot;>
+        <tr><th>Id</th><th>Product</th><th>Price</th></tr>
+            <tr>
+                <td>1</td>
+                <td>Chai</td>
+                <td>18.00</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Chang</td>
+                <td>19.00</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>Aniseed Syrup</td>
+                <td>10.00</td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>Mozzarella di Giovanni</td>
+                <td>0.00</td>
+            </tr>
+    </table>
+</body>
+</html>
+" title="Server response"></iframe>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the red message <code class="inl">Product name is required.</code> beside the field, and still three rows. <b>Why:</b> <code class="inl">OnPost</code> found the name empty, added an error to <code class="inl">ModelState</code> and returned the page instead of saving. <b>Why the message appears where it does:</b> <code class="inl">@Html.ValidationMessage("NewProduct")</code> in the template is the placeholder that prints the error for that field. Nothing was written to the database, and the status code is still 200: a validation failure is a normal response, not a server error.</span>
+            <span class="ar"><b>ما تراه:</b> الرسالة الحمراء <code class="inl">Product name is required.</code> بجانب الحقل، وما زال الجدول ثلاثة صفوف. <b>السبب:</b> وجد <code class="inl">OnPost</code> الاسم فارغاً، فأضاف خطأً إلى <code class="inl">ModelState</code> وأرجع الصفحة بدل الحفظ. <b>لماذا تظهر الرسالة في مكانها:</b> <code class="inl">@Html.ValidationMessage("NewProduct")</code> في القالب هي الموضع الذي يطبع خطأ ذلك الحقل. ولم يُكتب شيء في قاعدة البيانات، ورمز الحالة ما زال 200: فشل التحقق استجابة طبيعية لا خطأ خادم.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 19 ================= -->
+      <section class="sec" id="s19">
+        <div class="sec-head"><span class="sec-num">19</span>
+          <h2>The same data as a JSON service
+            <span class="ar">البيانات نفسها كخدمة JSON</span>
+          </h2>
+        </div>
+        <p class="en">Not every client wants a page. A minimal API endpoint returns data instead of HTML, from the same context and the same database. Four lines of <code class="inl">Program.cs</code> add it next to the Razor Pages.</p>
+        <p class="ar">ليس كل عميل يريد صفحة. نقطة نهاية Minimal API تُرجع بيانات بدل HTML، من السياق نفسه وقاعدة البيانات نفسها. أربعة أسطر في <code class="inl">Program.cs</code> تضيفها بجانب صفحات Razor.</p>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Example 12</span>
+            <span class="dtitle">One endpoint, and the JSON it returned <span class="ar" style="display:inline">نقطة نهاية واحدة، وJSON الذي أعادته</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">Program.cs (the endpoint)</div>
+              <pre class="srcview"><code>app.MapGet("/api/products", (NorthwindContext db) =&gt;
+    db.Products.OrderBy(p =&gt; p.ProductId)
+      .Select(p =&gt; new { p.ProductId, p.ProductName, p.UnitPrice })
+      .ToList());</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">response</span></div><pre class="con"><span>HTTP/1.1 200 OK</span>
+<span>Content-Type: application/json; charset=utf-8</span>
+<span class="dim"></span>
+<span>[{"productId":1,"productName":"Chai","unitPrice":18.0},{"productId":2,"productName":"Chang","uni</span>
+<span>tPrice":19.0},{"productId":3,"productName":"Aniseed Syrup","unitPrice":10.0},{"productId":4,"pro</span>
+<span>ductName":"Mozzarella di Giovanni","unitPrice":0.0}]</span></pre><div class="con-foot">GET /api/products</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the same four products, as JSON, after the POST that added the fourth. <b>Why:</b> the lambda receives <code class="inl">NorthwindContext</code> from dependency injection, exactly like the page model did, and returns a list of anonymous objects. ASP.NET Core serializes them and sets the content type for you. <b>The point for the exam:</b> the database, the model and the context are shared; only the way the result is presented differs.</span>
+            <span class="ar"><b>ما تراه:</b> المنتجات الأربعة نفسها بصيغة JSON، بعد الـ POST الذي أضاف الرابع. <b>السبب:</b> تستقبل الدالة <code class="inl">NorthwindContext</code> من حقن التبعيات، تماماً كنموذج الصفحة، وتُرجع قائمة كائنات مجهولة. فيسلسلها ASP.NET Core ويضبط نوع المحتوى نيابة عنك. <b>الدرس للامتحان:</b> قاعدة البيانات والنموذج والسياق مشتركة، ويختلف فقط شكل عرض النتيجة.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 20 ================= -->
+      <section class="sec" id="s20">
+        <div class="sec-head"><span class="sec-num">20</span>
+          <h2>File types and directives
+            <span class="ar">أنواع الملفات والتوجيهات</span>
+          </h2>
+        </div>
+        <p class="en">Four file names carry meaning in an ASP.NET Core project. Getting one wrong changes routing, imports or rendering, and the error usually appears somewhere else entirely.</p>
+        <p class="ar">أربعة أسماء ملفات لها معنى في مشروع ASP.NET Core. الخطأ في واحد منها يغيّر التوجيه أو الاستيراد أو الرسم، ويظهر الخطأ عادة في مكان آخر تماماً.</p>
+        <table class="data">
+          <thead><tr><th><span class="en">File</span><span class="ar">الملف</span></th><th><span class="en">What it is</span><span class="ar">ما هو</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="en"><code class="inl">Customer.razor</code></span><span class="ar"><code class="inl">Customer.razor</code></span></td><td><span class="en">A Blazor component</span><span class="ar">مكوّن Blazor</span></td></tr>
+            <tr><td><span class="en"><code class="inl">@page "/customers"</code> in a <code class="inl">.razor</code> file</span><span class="ar"><code class="inl">@page "/customers"</code> في ملف <code class="inl">.razor</code></span></td><td><span class="en">Makes that component routable at that URL</span><span class="ar">يجعل المكوّن قابلاً للتوجيه على ذلك الرابط</span></td></tr>
+            <tr><td><span class="en"><code class="inl">_Imports.razor</code></span><span class="ar"><code class="inl">_Imports.razor</code></span></td><td><span class="en">Shared <code class="inl">using</code> directives for components</span><span class="ar">توجيهات <code class="inl">using</code> مشتركة للمكوّنات</span></td></tr>
+            <tr><td><span class="en"><code class="inl">.cshtml</code></span><span class="ar"><code class="inl">.cshtml</code></span></td><td><span class="en">Razor Pages, MVC views and MVC layouts</span><span class="ar">صفحات Razor وعروض MVC وتخطيطات MVC</span></td></tr>
+            <tr><td><span class="en"><code class="inl">_ViewStart.cshtml</code></span><span class="ar"><code class="inl">_ViewStart.cshtml</code></span></td><td><span class="en">Sets the default layout for views</span><span class="ar">يحدد التخطيط الافتراضي للعروض</span></td></tr>
+            <tr><td><span class="en"><code class="inl">_ViewImports.cshtml</code></span><span class="ar"><code class="inl">_ViewImports.cshtml</code></span></td><td><span class="en">Shared directives and tag helpers for views</span><span class="ar">توجيهات ومساعدات وسوم مشتركة للعروض</span></td></tr>
+            <tr><td><span class="en"><code class="inl">@page</code> at the top of a <code class="inl">.cshtml</code> file</span><span class="ar"><code class="inl">@page</code> أعلى ملف <code class="inl">.cshtml</code></span></td><td><span class="en">Turns the file into a routable Razor Page</span><span class="ar">يحوّل الملف إلى صفحة Razor قابلة للتوجيه</span></td></tr>
+          </tbody>
+        </table>
+        <div class="warn">
+          <span class="tag"><span class="en">The mistake that costs the most time</span><span class="ar">الخطأ الذي يضيّع أكثر وقت</span></span>
+          <p class="en">A <code class="inl">.cshtml</code> file without <code class="inl">@page</code> is a view, not a page: it has no route, and a request for its path returns 404. A <code class="inl">.razor</code> file without <code class="inl">@page</code> is a component, not a page: it renders only where another page uses it. The extension and the directive together decide what the file is.</p><p class="ar">ملف <code class="inl">.cshtml</code> بلا <code class="inl">@page</code> هو عرض لا صفحة: لا مسار له، وطلب مساره يعيد 404. وملف <code class="inl">.razor</code> بلا <code class="inl">@page</code> مكوّن لا صفحة: لا يُرسم إلا حيث تستخدمه صفحة أخرى. الامتداد والتوجيه معاً يقرران ماهية الملف.</p>
+        </div>
+      </section>
+
+      <!-- ================= 21 ================= -->
+      <section class="sec" id="s21">
+        <div class="sec-head"><span class="sec-num">21</span>
+          <h2>Exam-style practice
+            <span class="ar">تمارين بنمط الامتحان</span>
+          </h2>
+        </div>
+        <p class="en">These follow the question shapes of the C# quiz papers, applied to this lecture's material: multiple choice, read the schema, find the bug, fill in the blanks. Where a question can be run, the run is shown.</p>
+        <p class="ar">هذه تتبع أنماط أسئلة الكويز في مادة C#، مطبقة على مادة هذه المحاضرة: اختيار من متعدد، وقراءة مخطط، واكتشاف خطأ، وإكمال فراغات. وحيث يمكن تشغيل السؤال يُعرض التشغيل.</p>
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 1 · multiple choice</span><span class="ar">تمرين 1 · اختيار من متعدد</span></div>
+            <h4><span class="en">Which approach starts from an existing database?</span><span class="ar">أي طريقة تبدأ من قاعدة بيانات قائمة؟</span></h4>
+          </div>
+          <div class="ex-body">
+            <ul style="font-size:14px"><li><span class="en">A. Code-first, because you write the classes first.</span><span class="ar">A. Code-first، لأنك تكتب الأصناف أولاً.</span></li><li><span class="en">B. Database-first, because you inspect the schema and generate the classes from it.</span><span class="ar">B. Database-first، لأنك تفحص المخطط وتولّد الأصناف منه.</span></li><li><span class="en">C. Both start from the database.</span><span class="ar">C. كلتاهما تبدأ من قاعدة البيانات.</span></li><li><span class="en">D. Neither, EF Core always creates the database.</span><span class="ar">D. لا واحدة، فـ EF Core ينشئ قاعدة البيانات دائماً.</span></li></ul>
+            
+            <button class="reveal" type="button" data-target="#a1" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+            <div class="answer" id="a1">
+              <h5>Answer <span class="ar" style="display:inline">الإجابة</span></h5>
+              <span class="en"><p><b>B.</b> Database-first begins with an existing schema: you inspect tables and keys, then generate or write matching entity classes and a <code class="inl">DbContext</code>. Code-first begins with the application model and uses migrations to create the schema. The reason to prefer one is ownership, not preference: if another team owns the database, you do not get to design it.</p></span>
+              <span class="ar"><p><b>B.</b> Database-first تبدأ بمخطط قائم: تفحص الجداول والمفاتيح ثم تولّد أو تكتب أصناف كيانات مطابقة و<code class="inl">DbContext</code>. أما Code-first فتبدأ من نموذج التطبيق وتستخدم الترحيلات لإنشاء المخطط. وسبب تفضيل إحداهما هو الملكية لا الرغبة: إذا كان فريق آخر يملك قاعدة البيانات فلا يحق لك تصميمها.</p></span>
+            </div>
+          </div>
+        </div>
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 2 · read the schema</span><span class="ar">تمرين 2 · اقرأ المخطط</span></div>
+            <h4><span class="en">What did conventions infer here?</span><span class="ar">ما الذي استنتجه العُرف هنا؟</span></h4>
+          </div>
+          <div class="ex-body">
+            
+        <p class="en">The schema below came from two classes with no attributes and no Fluent configuration. Say which part of the classes produced each line.</p>
+        <p class="ar">المخطط أدناه نتج عن صنفين بلا سمات وبلا ضبط Fluent. قل أي جزء من الصنفين أنتج كل سطر.</p><pre class="srcview" style="border:1px solid var(--line);border-radius:6px;background:var(--code-bg);padding:10px 14px;margin:12px 0"><code><span class="tk-typ">CREATE</span> <span class="tk-typ">TABLE</span> <span class="tk-str">"Categories"</span> (
+    <span class="tk-str">"CategoryId"</span> <span class="tk-typ">INTEGER</span> <span class="tk-typ">NOT</span> <span class="tk-typ">NULL</span> <span class="tk-typ">CONSTRAINT</span> <span class="tk-str">"PK_Categories"</span> <span class="tk-typ">PRIMARY</span> <span class="tk-typ">KEY</span> <span class="tk-typ">AUTOINCREMENT</span>,
+    <span class="tk-str">"CategoryName"</span> <span class="tk-typ">TEXT</span> <span class="tk-typ">NULL</span>
+);
+
+<span class="tk-typ">CREATE</span> <span class="tk-typ">TABLE</span> <span class="tk-str">"Products"</span> (
+    <span class="tk-str">"ProductId"</span> <span class="tk-typ">INTEGER</span> <span class="tk-typ">NOT</span> <span class="tk-typ">NULL</span> <span class="tk-typ">CONSTRAINT</span> <span class="tk-str">"PK_Products"</span> <span class="tk-typ">PRIMARY</span> <span class="tk-typ">KEY</span> <span class="tk-typ">AUTOINCREMENT</span>,
+    <span class="tk-str">"ProductName"</span> <span class="tk-typ">TEXT</span> <span class="tk-typ">NULL</span>,
+    <span class="tk-str">"UnitPrice"</span> <span class="tk-typ">TEXT</span> <span class="tk-typ">NOT</span> <span class="tk-typ">NULL</span>,
+    <span class="tk-str">"UnitsInStock"</span> <span class="tk-typ">INTEGER</span> <span class="tk-typ">NOT</span> <span class="tk-typ">NULL</span>,
+    <span class="tk-str">"CategoryId"</span> <span class="tk-typ">INTEGER</span> <span class="tk-typ">NOT</span> <span class="tk-typ">NULL</span>,
+    <span class="tk-typ">CONSTRAINT</span> <span class="tk-str">"FK_Products_Categories_CategoryId"</span> <span class="tk-typ">FOREIGN</span> <span class="tk-typ">KEY</span> (<span class="tk-str">"CategoryId"</span>)
+        <span class="tk-typ">REFERENCES</span> <span class="tk-str">"Categories"</span> (<span class="tk-str">"CategoryId"</span>) <span class="tk-typ">ON</span> <span class="tk-typ">DELETE</span> <span class="tk-typ">CASCADE</span>
+);
+
+<span class="tk-typ">CREATE</span> <span class="tk-typ">INDEX</span> <span class="tk-str">"IX_Products_CategoryId"</span> <span class="tk-typ">ON</span> <span class="tk-str">"Products"</span> (<span class="tk-str">"CategoryId"</span>);</code></pre>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Proof</span>
+            <span class="dtitle">The classes, and the run that produced it <span class="ar" style="display:inline">الصنفان والتشغيل الذي أنتجه</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">C#</div>
+              <pre class="srcview"><code><span class="tk-kw">using</span> <span class="tk-typ">Microsoft</span>.<span class="tk-typ">EntityFrameworkCore</span>;
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Category</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">CategoryId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">CategoryName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-typ">ICollection</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; } = <span class="tk-kw">new</span> <span class="tk-typ">HashSet</span>&lt;<span class="tk-typ">Product</span>&gt;();
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Product</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">ProductId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">ProductName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">decimal</span> <span class="tk-typ">UnitPrice</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">short</span> <span class="tk-typ">UnitsInStock</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">CategoryId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-typ">Category</span> <span class="tk-typ">Category</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">NorthwindContext</span> : <span class="tk-typ">DbContext</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Category</span>&gt; <span class="tk-typ">Categories</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Category</span>&gt;();
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Product</span>&gt;();
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnConfiguring</span>(<span class="tk-typ">DbContextOptionsBuilder</span> options)
+        =&gt; options.<span class="tk-typ">UseSqlite</span>(<span class="tk-str">"Data Source=:memory:"</span>);
+}
+
+
+<span class="tk-kw">class</span> <span class="tk-typ">Program</span>
+{
+    <span class="tk-kw">static</span> <span class="tk-kw">void</span> <span class="tk-typ">Main</span>()
+    {
+        <span class="tk-kw">using</span> <span class="tk-kw">var</span> db = <span class="tk-kw">new</span> <span class="tk-typ">NorthwindContext</span>();
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(db.<span class="tk-typ">Database</span>.<span class="tk-typ">GenerateCreateScript</span>());
+    }
+}
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">dotnet run</span></div><pre class="con"><span>CREATE TABLE "Categories" (</span>
+<span>    "CategoryId" INTEGER NOT NULL CONSTRAINT "PK_Categories" PRIMARY KEY AUTOINCREMENT,</span>
+<span>    "CategoryName" TEXT NULL</span>
+<span>);</span>
+<span>CREATE TABLE "Products" (</span>
+<span>    "ProductId" INTEGER NOT NULL CONSTRAINT "PK_Products" PRIMARY KEY AUTOINCREMENT,</span>
+<span>    "ProductName" TEXT NULL,</span>
+<span>    "UnitPrice" TEXT NOT NULL,</span>
+<span>    "UnitsInStock" INTEGER NOT NULL,</span>
+<span>    "CategoryId" INTEGER NOT NULL,</span>
+<span>    CONSTRAINT "FK_Products_Categories_CategoryId" FOREIGN KEY ("CategoryId") REFERENCES "Categories" ("CategoryId") ON DELETE CASCADE</span>
+<span>);</span>
+<span>CREATE INDEX "IX_Products_CategoryId" ON "Products" ("CategoryId");</span></pre><div class="con-foot">process exit code 0</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>Line by line.</b> <code class="inl">CategoryId</code> is the primary key because of the <code class="inl">&lt;EntityName&gt;Id</code> convention, and <code class="inl">AUTOINCREMENT</code> because the CLR type is <code class="inl">int</code>. The foreign key and the index were inferred from <code class="inl">Product.Category</code> together with <code class="inl">Product.CategoryId</code>: the reference navigation named the table, the FK property supplied the column. <code class="inl">TEXT NULL</code> for the two strings comes from a plain <code class="inl">string</code> property in a model where nullable reference types are off. And <code class="inl">UnitPrice TEXT</code> is the provider's mapping for <code class="inl">decimal</code>, the one line students misread as a bug.</span>
+            <span class="ar"><b>سطراً سطراً.</b> <code class="inl">CategoryId</code> مفتاح أساسي بسبب عُرف <code class="inl">&lt;EntityName&gt;Id</code>، و<code class="inl">AUTOINCREMENT</code> لأن نوع CLR هو <code class="inl">int</code>. والمفتاح الأجنبي والفهرس استُنتجا من <code class="inl">Product.Category</code> مع <code class="inl">Product.CategoryId</code>: مرجع التنقل سمّى الجدول، وخاصية المفتاح الأجنبي وفّرت العمود. و<code class="inl">TEXT NULL</code> للنصين يأتي من خاصية <code class="inl">string</code> عادية في نموذج أُوقفت فيه أنواع المرجع القابلة لـ null. و<code class="inl">UnitPrice TEXT</code> هو ربط المزوّد لـ <code class="inl">decimal</code>، وهو السطر الذي يقرأه الطلاب خطأً.</span>
+          </div>
+        </div>
+            
+            <button class="reveal" type="button" data-target="#a2" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+            <div class="answer" id="a2">
+              <h5>Answer <span class="ar" style="display:inline">الإجابة</span></h5>
+              <span class="en"><p>The primary key follows the <code class="inl">&lt;EntityName&gt;Id</code> convention. The foreign key and its index follow from the pair: a reference navigation <code class="inl">Product.Category</code> plus an <code class="inl">int CategoryId</code> property. The <code class="inl">TEXT</code> type for <code class="inl">UnitPrice</code> is the SQLite provider mapping <code class="inl">decimal</code>, not an error. Nothing here was configured by hand, which is the whole point of conventions.</p></span>
+              <span class="ar"><p>المفتاح الأساسي يتبع عُرف <code class="inl">&lt;EntityName&gt;Id</code>. والمفتاح الأجنبي وفهرسه ينتجان من الزوج: مرجع تنقل <code class="inl">Product.Category</code> مع خاصية <code class="inl">int CategoryId</code>. ونوع <code class="inl">TEXT</code> لـ <code class="inl">UnitPrice</code> هو ربط مزوّد SQLite لـ <code class="inl">decimal</code>، وليس خطأ. ولا شيء هنا ضُبط يدوياً، وهذا هو معنى الأعراف كله.</p></span>
+            </div>
+          </div>
+        </div>
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 3 · find the bug</span><span class="ar">تمرين 3 · اكتشف الخطأ</span></div>
+            <h4><span class="en">The model that accepts a blank product name.</span><span class="ar">النموذج الذي يقبل اسماً فارغاً للمنتج.</span></h4>
+          </div>
+          <div class="ex-body">
+            
+        <p class="en">This model compiles, creates its table, and saves a product with no name at all. Nothing warns you. Read the generated schema first, then the run.</p>
+        <p class="ar">هذا النموذج يُترجم وينشئ جدوله ويحفظ منتجاً بلا اسم إطلاقاً. ولا شيء يحذّرك. اقرأ المخطط المولّد أولاً ثم التشغيل.</p>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">The bug</span>
+            <span class="dtitle">A null name goes in without complaint <span class="ar" style="display:inline">اسم فارغ يدخل دون اعتراض</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">C#</div>
+              <pre class="srcview"><code>
+<span class="tk-kw">using</span> <span class="tk-typ">Microsoft</span>.<span class="tk-typ">EntityFrameworkCore</span>;
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Product</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">ProductId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">ProductName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">decimal</span> <span class="tk-typ">UnitPrice</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">NorthwindContext</span> : <span class="tk-typ">DbContext</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Product</span>&gt;();
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnConfiguring</span>(<span class="tk-typ">DbContextOptionsBuilder</span> options)
+        =&gt; options.<span class="tk-typ">UseSqlite</span>(<span class="tk-str">"Data Source=:memory:"</span>);
+}
+
+<span class="tk-kw">class</span> <span class="tk-typ">Program</span>
+{
+    <span class="tk-kw">static</span> <span class="tk-kw">void</span> <span class="tk-typ">Main</span>()
+    {
+        <span class="tk-kw">using</span> <span class="tk-kw">var</span> db = <span class="tk-kw">new</span> <span class="tk-typ">NorthwindContext</span>();
+        db.<span class="tk-typ">Database</span>.<span class="tk-typ">OpenConnection</span>();
+        db.<span class="tk-typ">Database</span>.<span class="tk-typ">EnsureCreated</span>();
+
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(db.<span class="tk-typ">Database</span>.<span class="tk-typ">GenerateCreateScript</span>());
+
+        db.<span class="tk-typ">Products</span>.<span class="tk-typ">Add</span>(<span class="tk-kw">new</span> <span class="tk-typ">Product</span> { <span class="tk-typ">ProductName</span> = <span class="tk-kw">null</span>, <span class="tk-typ">UnitPrice</span> = <span class="tk-num">5m</span> });
+        db.<span class="tk-typ">SaveChanges</span>();
+
+        <span class="tk-kw">var</span> p = db.<span class="tk-typ">Products</span>.<span class="tk-typ">Single</span>();
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>($<span class="tk-str">"Saved. ProductId={p.ProductId}, ProductName={(p.ProductName ?? "</span>(<span class="tk-kw">null</span>)<span class="tk-str">")}"</span>);
+    }
+}
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">dotnet run</span></div><pre class="con"><span>CREATE TABLE "Products" (</span>
+<span>    "ProductId" INTEGER NOT NULL CONSTRAINT "PK_Products" PRIMARY KEY AUTOINCREMENT,</span>
+<span>    "ProductName" TEXT NULL,</span>
+<span>    "UnitPrice" TEXT NOT NULL</span>
+<span>);</span>
+<span>Saved. ProductId=1, ProductName=(null)</span></pre><div class="con-foot">process exit code 0</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> <code class="inl">"ProductName" TEXT NULL</code> in the schema, then <code class="inl">Saved. ProductId=1, ProductName=(null)</code>. <b>Why:</b> the property is <code class="inl">string</code> with no <code class="inl">[Required]</code>, so the column is nullable, so the database has no rule to break. The application now holds a product that cannot be displayed, and every page that prints it has to handle null.</span>
+            <span class="ar"><b>ما تراه:</b> <code class="inl">"ProductName" TEXT NULL</code> في المخطط، ثم <code class="inl">Saved. ProductId=1, ProductName=(null)</code>. <b>السبب:</b> الخاصية <code class="inl">string</code> بلا <code class="inl">[Required]</code>، فالعمود يقبل null، فلا قاعدة تكسرها قاعدة البيانات. وصار في التطبيق منتج لا يمكن عرضه، وكل صفحة تطبعه يجب أن تتعامل مع null.</span>
+          </div>
+        </div>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">The fix</span>
+            <span class="dtitle">One attribute, and the database refuses <span class="ar" style="display:inline">سمة واحدة، فترفض قاعدة البيانات</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">C#</div>
+              <pre class="srcview"><code>
+<span class="tk-kw">using</span> <span class="tk-typ">System</span>.<span class="tk-typ">ComponentModel</span>.<span class="tk-typ">DataAnnotations</span>;
+<span class="tk-kw">using</span> <span class="tk-typ">Microsoft</span>.<span class="tk-typ">EntityFrameworkCore</span>;
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Product</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">ProductId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    [<span class="tk-typ">Required</span>]
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">ProductName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">decimal</span> <span class="tk-typ">UnitPrice</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">NorthwindContext</span> : <span class="tk-typ">DbContext</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Product</span>&gt;();
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnConfiguring</span>(<span class="tk-typ">DbContextOptionsBuilder</span> options)
+        =&gt; options.<span class="tk-typ">UseSqlite</span>(<span class="tk-str">"Data Source=:memory:"</span>);
+}
+
+<span class="tk-kw">class</span> <span class="tk-typ">Program</span>
+{
+    <span class="tk-kw">static</span> <span class="tk-kw">void</span> <span class="tk-typ">Main</span>()
+    {
+        <span class="tk-kw">using</span> <span class="tk-kw">var</span> db = <span class="tk-kw">new</span> <span class="tk-typ">NorthwindContext</span>();
+        db.<span class="tk-typ">Database</span>.<span class="tk-typ">OpenConnection</span>();
+        db.<span class="tk-typ">Database</span>.<span class="tk-typ">EnsureCreated</span>();
+
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(db.<span class="tk-typ">Database</span>.<span class="tk-typ">GenerateCreateScript</span>());
+
+        db.<span class="tk-typ">Products</span>.<span class="tk-typ">Add</span>(<span class="tk-kw">new</span> <span class="tk-typ">Product</span> { <span class="tk-typ">ProductName</span> = <span class="tk-kw">null</span>, <span class="tk-typ">UnitPrice</span> = <span class="tk-num">5m</span> });
+        db.<span class="tk-typ">SaveChanges</span>();
+
+        <span class="tk-kw">var</span> p = db.<span class="tk-typ">Products</span>.<span class="tk-typ">Single</span>();
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>($<span class="tk-str">"Saved. ProductId={p.ProductId}, ProductName={(p.ProductName ?? "</span>(<span class="tk-kw">null</span>)<span class="tk-str">")}"</span>);
+    }
+}
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">dotnet run</span></div><pre class="con"><span>CREATE TABLE "Products" (</span>
+<span>    "ProductId" INTEGER NOT NULL CONSTRAINT "PK_Products" PRIMARY KEY AUTOINCREMENT,</span>
+<span>    "ProductName" TEXT NOT NULL,</span>
+<span>    "UnitPrice" TEXT NOT NULL</span>
+<span>);</span>
+<span class="err">Unhandled exception. Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.</span>
+<span class="err"> ---&gt; Microsoft.Data.Sqlite.SqliteException (0x80004005): SQLite Error 19: 'NOT NULL constraint failed: Products.ProductName'.</span>
+<span class="err">   at Microsoft.Data.Sqlite.SqliteException.ThrowExceptionForRC(Int32 rc, sqlite3 db)</span>
+<span class="err">   at Microsoft.Data.Sqlite.SqliteDataReader.NextResult()</span>
+<span class="err">   at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReader(CommandBehavior behavior)</span>
+<span class="err">   at Microsoft.Data.Sqlite.SqliteCommand.ExecuteDbDataReader(CommandBehavior behavior)</span>
+<span class="err">   at Microsoft.EntityFrameworkCore.Storage.RelationalCommand.ExecuteReader(RelationalCommandParameterObject parameterObject)</span>
+<span class="dim">   ... 13 more stack frames omitted</span></pre><div class="con-foot">process exit code 134</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the schema now says <code class="inl">"ProductName" TEXT NOT NULL</code>, and the same insert fails with <code class="inl">DbUpdateException</code> wrapping <code class="inl">SQLite Error 19: 'NOT NULL constraint failed: Products.ProductName'</code>. <b>Read the chain:</b> the outer exception is EF Core's, the inner one is the database driver's, and the innermost message is the rule that was broken. That is where the real reason lives, which is why the message tells you to see the inner exception.</span>
+            <span class="ar"><b>ما تراه:</b> المخطط الآن يقول <code class="inl">"ProductName" TEXT NOT NULL</code>، ويفشل الإدراج نفسه بـ <code class="inl">DbUpdateException</code> يغلّف <code class="inl">SQLite Error 19: 'NOT NULL constraint failed: Products.ProductName'</code>. <b>اقرأ السلسلة:</b> الاستثناء الخارجي من EF Core، والداخلي من مشغّل قاعدة البيانات، والرسالة الأعمق هي القاعدة التي كُسرت. هناك السبب الحقيقي، ولهذا تقول الرسالة انظر إلى الاستثناء الداخلي.</span>
+          </div>
+        </div>
+            <p class="en" style="font-size:14px;color:var(--muted)">The stack trace below the message was shortened on this page; the lines shown are the first of each exception.</p>
+            <p class="ar" style="font-size:14px;color:var(--muted)">تتبع الاستدعاءات تحت الرسالة اختُصر في هذه الصفحة؛ والسطور المعروضة هي أول سطر من كل استثناء.</p>
+            
+            <button class="reveal" type="button" data-target="#a3" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+            <div class="answer" id="a3">
+              <h5>Answer <span class="ar" style="display:inline">الإجابة</span></h5>
+              <span class="en"><p><b>The bug:</b> <code class="inl">ProductName</code> is declared without <code class="inl">[Required]</code>, so conventions map it to a nullable column. <b>The cause:</b> the model is the only thing that tells EF Core what the rules are; a rule that is not in the model does not exist for the database. <b>The fix:</b> <code class="inl">[Required]</code>, or <code class="inl">.IsRequired()</code> in Fluent, which makes the column <code class="inl">NOT NULL</code> and turns the bad insert into a real database error. <b>Note:</b> the fix moves the failure from silent corruption to a loud exception, and that is the improvement.</p></span>
+              <span class="ar"><p><b>الخطأ:</b> <code class="inl">ProductName</code> معلنة بلا <code class="inl">[Required]</code>، فتربطها الأعراف بعمود يقبل null. <b>السبب:</b> النموذج هو الشيء الوحيد الذي يخبر EF Core بالقواعد؛ والقاعدة غير الموجودة في النموذج غير موجودة بالنسبة لقاعدة البيانات. <b>التصليح:</b> <code class="inl">[Required]</code> أو <code class="inl">.IsRequired()</code> في Fluent، فيصير العمود <code class="inl">NOT NULL</code> ويتحول الإدراج الخاطئ إلى خطأ حقيقي في قاعدة البيانات. <b>لاحظ:</b> التصليح ينقل الفشل من فساد صامت إلى استثناء صريح، وهذا هو التحسن.</p></span>
+            </div>
+          </div>
+        </div>
+      
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 4 · read the SQL</span><span class="ar">تمرين 4 · اقرأ الـ SQL</span></div>
+            <h4><span class="en">Which C# query produced this SQL?</span><span class="ar">أي استعلام C# أنتج هذا الـ SQL؟</span></h4>
+          </div>
+          <div class="ex-body">
+            <pre class="srcview" style="border:1px solid var(--line);border-radius:6px;background:var(--code-bg);padding:10px 14px;margin:12px 0"><code><span class="tk-typ">SELECT</span> <span class="tk-str">"p"</span>.<span class="tk-str">"ProductName"</span>, <span class="tk-str">"p"</span>.<span class="tk-str">"UnitPrice"</span>, <span class="tk-str">"c"</span>.<span class="tk-str">"CategoryName"</span> <span class="tk-typ">AS</span> <span class="tk-str">"Category"</span>
+<span class="tk-typ">FROM</span> <span class="tk-str">"Products"</span> <span class="tk-typ">AS</span> <span class="tk-str">"p"</span>
+<span class="tk-typ">INNER</span> <span class="tk-typ">JOIN</span> <span class="tk-str">"Categories"</span> <span class="tk-typ">AS</span> <span class="tk-str">"c"</span> <span class="tk-typ">ON</span> <span class="tk-str">"p"</span>.<span class="tk-str">"CategoryId"</span> = <span class="tk-str">"c"</span>.<span class="tk-str">"CategoryId"</span>
+<span class="tk-typ">WHERE</span> ef_compare(<span class="tk-str">"p"</span>.<span class="tk-str">"UnitPrice"</span>, <span class="tk-str">'12.0'</span>) &gt; <span class="tk-num">0</span>
+<span class="tk-typ">ORDER</span> <span class="tk-typ">BY</span> <span class="tk-str">"p"</span>.<span class="tk-str">"ProductName"</span></code></pre><ul style="font-size:14px"><li><span class="en">A. <code class="inl">db.Products.Where(p =&gt; p.UnitPrice &gt; 12).OrderBy(p =&gt; p.ProductName).Select(p =&gt; new { p.ProductName, p.UnitPrice, p.Category.CategoryName })</code></span><span class="ar">A. <code class="inl">db.Products.Where(p =&gt; p.UnitPrice &gt; 12).OrderBy(p =&gt; p.ProductName).Select(p =&gt; new { p.ProductName, p.UnitPrice, p.Category.CategoryName })</code></span></li><li><span class="en">B. <code class="inl">db.Products.Where(p =&gt; p.UnitPrice &gt; 12).ToList()</code> then select in memory</span><span class="ar">B. <code class="inl">db.Products.Where(p =&gt; p.UnitPrice &gt; 12).ToList()</code> ثم الاختيار في الذاكرة</span></li><li><span class="en">C. <code class="inl">db.Categories.Where(c =&gt; c.CategoryId == 1)</code></span><span class="ar">C. <code class="inl">db.Categories.Where(c =&gt; c.CategoryId == 1)</code></span></li><li><span class="en">D. <code class="inl">db.Products.Find(1)</code></span><span class="ar">D. <code class="inl">db.Products.Find(1)</code></span></li></ul>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Proof</span>
+            <span class="dtitle">The query, and the SQL it produced <span class="ar" style="display:inline">الاستعلام، والـ SQL الذي أنتجه</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">C#</div>
+              <pre class="srcview"><code><span class="tk-kw">using</span> <span class="tk-typ">Microsoft</span>.<span class="tk-typ">EntityFrameworkCore</span>;
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Category</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">CategoryId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">CategoryName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-typ">ICollection</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; } = <span class="tk-kw">new</span> <span class="tk-typ">HashSet</span>&lt;<span class="tk-typ">Product</span>&gt;();
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Product</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">ProductId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">ProductName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">decimal</span> <span class="tk-typ">UnitPrice</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">short</span> <span class="tk-typ">UnitsInStock</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">CategoryId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-typ">Category</span> <span class="tk-typ">Category</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">NorthwindContext</span> : <span class="tk-typ">DbContext</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Category</span>&gt; <span class="tk-typ">Categories</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Category</span>&gt;();
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Product</span>&gt;();
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnConfiguring</span>(<span class="tk-typ">DbContextOptionsBuilder</span> options)
+        =&gt; options.<span class="tk-typ">UseSqlite</span>(<span class="tk-str">"Data Source=:memory:"</span>);
+}
+
+
+<span class="tk-kw">class</span> <span class="tk-typ">Program</span>
+{
+    <span class="tk-kw">static</span> <span class="tk-kw">void</span> <span class="tk-typ">Main</span>()
+    {
+        <span class="tk-kw">using</span> <span class="tk-kw">var</span> db = <span class="tk-kw">new</span> <span class="tk-typ">NorthwindContext</span>();
+        db.<span class="tk-typ">Database</span>.<span class="tk-typ">OpenConnection</span>();
+        db.<span class="tk-typ">Database</span>.<span class="tk-typ">EnsureCreated</span>();
+
+        <span class="tk-kw">var</span> beverages = <span class="tk-kw">new</span> <span class="tk-typ">Category</span> { <span class="tk-typ">CategoryName</span> = <span class="tk-str">"Beverages"</span> };
+        db.<span class="tk-typ">Categories</span>.<span class="tk-typ">Add</span>(beverages);
+        db.<span class="tk-typ">Products</span>.<span class="tk-typ">AddRange</span>(
+            <span class="tk-kw">new</span> <span class="tk-typ">Product</span> { <span class="tk-typ">ProductName</span> = <span class="tk-str">"Chai"</span>, <span class="tk-typ">UnitPrice</span> = <span class="tk-num">18.00m</span>, <span class="tk-typ">UnitsInStock</span> = <span class="tk-num">39</span>, <span class="tk-typ">Category</span> = beverages },
+            <span class="tk-kw">new</span> <span class="tk-typ">Product</span> { <span class="tk-typ">ProductName</span> = <span class="tk-str">"Chang"</span>, <span class="tk-typ">UnitPrice</span> = <span class="tk-num">19.00m</span>, <span class="tk-typ">UnitsInStock</span> = <span class="tk-num">17</span>, <span class="tk-typ">Category</span> = beverages },
+            <span class="tk-kw">new</span> <span class="tk-typ">Product</span> { <span class="tk-typ">ProductName</span> = <span class="tk-str">"Aniseed Syrup"</span>, <span class="tk-typ">UnitPrice</span> = <span class="tk-num">10.00m</span>, <span class="tk-typ">UnitsInStock</span> = <span class="tk-num">13</span>, <span class="tk-typ">Category</span> = beverages });
+        db.<span class="tk-typ">SaveChanges</span>();
+
+        <span class="tk-kw">var</span> query = db.<span class="tk-typ">Products</span>
+            .<span class="tk-typ">Where</span>(p =&gt; p.<span class="tk-typ">UnitPrice</span> &gt; <span class="tk-num">12</span>)
+            .<span class="tk-typ">OrderBy</span>(p =&gt; p.<span class="tk-typ">ProductName</span>)
+            .<span class="tk-typ">Select</span>(p =&gt; <span class="tk-kw">new</span> { p.<span class="tk-typ">ProductName</span>, p.<span class="tk-typ">UnitPrice</span>, <span class="tk-typ">Category</span> = p.<span class="tk-typ">Category</span>.<span class="tk-typ">CategoryName</span> });
+
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(<span class="tk-str">"--- SQL that EF Core sends ---"</span>);
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(query.<span class="tk-typ">ToQueryString</span>());
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(<span class="tk-str">"--- Rows returned ---"</span>);
+        <span class="tk-kw">foreach</span> (<span class="tk-kw">var</span> p <span class="tk-kw">in</span> query)
+            <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>($<span class="tk-str">"{p.ProductName,-15}{p.UnitPrice,8}   {p.Category}"</span>);
+    }
+}
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">dotnet run</span></div><pre class="con"><span>--- SQL that EF Core sends ---</span>
+<span>SELECT "p"."ProductName", "p"."UnitPrice", "c"."CategoryName" AS "Category"</span>
+<span>FROM "Products" AS "p"</span>
+<span>INNER JOIN "Categories" AS "c" ON "p"."CategoryId" = "c"."CategoryId"</span>
+<span>WHERE ef_compare("p"."UnitPrice", '12.0') &gt; 0</span>
+<span>ORDER BY "p"."ProductName"</span>
+<span>--- Rows returned ---</span>
+<span>Chai               18.0   Beverages</span>
+<span>Chang              19.0   Beverages</span></pre><div class="con-foot">process exit code 0</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the SQL first, then the rows. <b>Why A and not B:</b> <code class="inl">ToList()</code> in B would run the filter in the database and then pull every matching row into memory before selecting, so the projection would never appear in SQL. Here the projection is inside the query, which is why only three columns are selected and why the join exists at all.</span>
+            <span class="ar"><b>ما تراه:</b> الـ SQL أولاً ثم الصفوف. <b>لماذا A لا B:</b> <code class="inl">ToList()</code> في B ستنفّذ الفلترة في قاعدة البيانات ثم تسحب كل صف مطابق إلى الذاكرة قبل الاختيار، فلن يظهر الإسقاط في الـ SQL أبداً. هنا الإسقاط داخل الاستعلام، ولهذا تُختار ثلاثة أعمدة فقط ولهذا يوجد الربط.</span>
+          </div>
+        </div>
+            
+            <button class="reveal" type="button" data-target="#a4" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+            <div class="answer" id="a4">
+              <h5>Answer <span class="ar" style="display:inline">الإجابة</span></h5>
+              <span class="en"><p><b>A.</b> The three clauses map one to one: <code class="inl">Where</code> to <code class="inl">WHERE</code>, <code class="inl">OrderBy</code> to <code class="inl">ORDER BY</code>, and the navigation <code class="inl">p.Category.CategoryName</code> to the <code class="inl">INNER JOIN</code>. The <code class="inl">Select</code> decides which columns appear. Had the query called <code class="inl">ToList()</code> before the <code class="inl">Select</code>, the projection would have run in memory and the SQL would have been <code class="inl">SELECT *</code>.</p></span>
+              <span class="ar"><p><b>A.</b> الجمل الثلاث تتقابل واحداً بواحد: <code class="inl">Where</code> مع <code class="inl">WHERE</code>، و<code class="inl">OrderBy</code> مع <code class="inl">ORDER BY</code>، ومرجع التنقل <code class="inl">p.Category.CategoryName</code> مع <code class="inl">INNER JOIN</code>. أما <code class="inl">Select</code> فيحدد الأعمدة الظاهرة. ولو استدعى الاستعلام <code class="inl">ToList()</code> قبل <code class="inl">Select</code> لجرى الإسقاط في الذاكرة ولكان الـ SQL هو <code class="inl">SELECT *</code>.</p></span>
+            </div>
+          </div>
+        </div>
+      
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 5 · fill in the blanks</span><span class="ar">تمرين 5 · أكمل الفراغات</span></div>
+            <h4><span class="en">Configure the model in code.</span><span class="ar">اضبط النموذج في الكود.</span></h4>
+          </div>
+          <div class="ex-body">
+            
+        <p class="en">Complete the Fluent configuration so that it produces exactly the schema of Example 2: <code class="inl">ProductName</code> not null with a maximum length of 40, the <code class="inl">Cost</code> property mapped to the column <code class="inl">UnitPrice</code> with type <code class="inl">money</code>, and <code class="inl">Stock</code> mapped to <code class="inl">UnitsInStock</code>.</p>
+        <p class="ar">أكمل ضبط Fluent لينتج المخطط نفسه في المثال ٢: <code class="inl">ProductName</code> غير قابل لـ null وبطول أقصى 40، والخاصية <code class="inl">Cost</code> مربوطة بالعمود <code class="inl">UnitPrice</code> بنوع <code class="inl">money</code>، و<code class="inl">Stock</code> مربوطة بـ <code class="inl">UnitsInStock</code>.</p>
+        <table class="data">
+          <thead><tr><th>Requirement</th><th>The call that does it</th></tr></thead>
+          <tbody>
+            <tr><td>cannot be null</td><td><code class="inl">.IsRequired()</code></td></tr>
+            <tr><td>maximum length 40</td><td><code class="inl">.HasMaxLength(40)</code></td></tr>
+            <tr><td>database type money</td><td><code class="inl">.HasColumnType("money")</code></td></tr>
+            <tr><td>map to the column UnitPrice</td><td><code class="inl">.HasColumnName("UnitPrice")</code></td></tr>
+            <tr><td>map to the column UnitsInStock</td><td><code class="inl">.HasColumnName("UnitsInStock")</code></td></tr>
+          </tbody>
+        </table>
+        <div class="demo ">
+          <div class="demo-bar">
+            <span class="dnum">Proof</span>
+            <span class="dtitle">The configuration, and the schema it produced <span class="ar" style="display:inline">الضبط والمخطط الذي أنتجه</span></span>
+            <span class="grow"></span>
+            <span class="realtag">real run</span>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">C#</div>
+              <pre class="srcview"><code><span class="tk-kw">using</span> <span class="tk-typ">Microsoft</span>.<span class="tk-typ">EntityFrameworkCore</span>;
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">Product</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-kw">int</span> <span class="tk-typ">ProductId</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">string</span> <span class="tk-typ">ProductName</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">decimal</span>? <span class="tk-typ">Cost</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+    <span class="tk-kw">public</span> <span class="tk-kw">short</span>? <span class="tk-typ">Stock</span> { <span class="tk-kw">get</span>; <span class="tk-kw">set</span>; }
+}
+
+<span class="tk-kw">public</span> <span class="tk-kw">class</span> <span class="tk-typ">NorthwindContext</span> : <span class="tk-typ">DbContext</span>
+{
+    <span class="tk-kw">public</span> <span class="tk-typ">DbSet</span>&lt;<span class="tk-typ">Product</span>&gt; <span class="tk-typ">Products</span> =&gt; <span class="tk-typ">Set</span>&lt;<span class="tk-typ">Product</span>&gt;();
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnConfiguring</span>(<span class="tk-typ">DbContextOptionsBuilder</span> options)
+        =&gt; options.<span class="tk-typ">UseSqlite</span>(<span class="tk-str">"Data Source=:memory:"</span>);
+
+    <span class="tk-kw">protected</span> <span class="tk-kw">override</span> <span class="tk-kw">void</span> <span class="tk-typ">OnModelCreating</span>(<span class="tk-typ">ModelBuilder</span> modelBuilder)
+    {
+        modelBuilder.<span class="tk-typ">Entity</span>&lt;<span class="tk-typ">Product</span>&gt;()
+            .<span class="tk-typ">Property</span>(p =&gt; p.<span class="tk-typ">ProductName</span>)
+            .<span class="tk-typ">IsRequired</span>()
+            .<span class="tk-typ">HasMaxLength</span>(<span class="tk-num">40</span>);
+
+        modelBuilder.<span class="tk-typ">Entity</span>&lt;<span class="tk-typ">Product</span>&gt;()
+            .<span class="tk-typ">Property</span>(p =&gt; p.<span class="tk-typ">Cost</span>)
+            .<span class="tk-typ">HasColumnName</span>(<span class="tk-str">"UnitPrice"</span>)
+            .<span class="tk-typ">HasColumnType</span>(<span class="tk-str">"money"</span>);
+
+        modelBuilder.<span class="tk-typ">Entity</span>&lt;<span class="tk-typ">Product</span>&gt;()
+            .<span class="tk-typ">Property</span>(p =&gt; p.<span class="tk-typ">Stock</span>)
+            .<span class="tk-typ">HasColumnName</span>(<span class="tk-str">"UnitsInStock"</span>);
+    }
+}
+
+<span class="tk-kw">class</span> <span class="tk-typ">Program</span>
+{
+    <span class="tk-kw">static</span> <span class="tk-kw">void</span> <span class="tk-typ">Main</span>()
+    {
+        <span class="tk-kw">using</span> <span class="tk-kw">var</span> db = <span class="tk-kw">new</span> <span class="tk-typ">NorthwindContext</span>();
+        <span class="tk-typ">Console</span>.<span class="tk-typ">WriteLine</span>(db.<span class="tk-typ">Database</span>.<span class="tk-typ">GenerateCreateScript</span>());
+    }
+}
+</code></pre>
+            </div>
+            <div class="demo-out" style="padding:0">
+              <div class="pane-label">Console</div>
+              <div class="con-wrap"><div class="con-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="run">dotnet run</span></div><pre class="con"><span>CREATE TABLE "Products" (</span>
+<span>    "ProductId" INTEGER NOT NULL CONSTRAINT "PK_Products" PRIMARY KEY AUTOINCREMENT,</span>
+<span>    "ProductName" TEXT NOT NULL,</span>
+<span>    "UnitPrice" money NULL,</span>
+<span>    "UnitsInStock" INTEGER NULL</span>
+<span>);</span></pre><div class="con-foot">process exit code 0</div></div>
+            </div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the same <code class="inl">CREATE TABLE</code> as Example 2, from a class with no attributes. <b>Why the calls chain:</b> each one returns the property builder, so the next call applies to the same property.</span>
+            <span class="ar"><b>ما تراه:</b> نفس <code class="inl">CREATE TABLE</code> في المثال ٢، من صنف بلا سمات. <b>لماذا تتسلسل الاستدعاءات:</b> كل واحد يُرجع باني الخاصية، فينطبق التالي على الخاصية نفسها.</span>
+          </div>
+        </div>
+            
+            <button class="reveal" type="button" data-target="#a5" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+            <div class="answer" id="a5">
+              <h5>Answer <span class="ar" style="display:inline">الإجابة</span></h5>
+              <span class="en"><p>The answer is in the code panel: <code class="inl">IsRequired()</code> then <code class="inl">HasMaxLength(40)</code> on <code class="inl">ProductName</code>, then <code class="inl">HasColumnName</code> and <code class="inl">HasColumnType</code> on <code class="inl">Cost</code>, then <code class="inl">HasColumnName</code> on <code class="inl">Stock</code>. The exam point is that every annotation in the table of section 12 has a Fluent equivalent, and that Fluent can express mappings annotations cannot.</p></span>
+              <span class="ar"><p>الإجابة في لوحة الكود: <code class="inl">IsRequired()</code> ثم <code class="inl">HasMaxLength(40)</code> على <code class="inl">ProductName</code>، ثم <code class="inl">HasColumnName</code> و<code class="inl">HasColumnType</code> على <code class="inl">Cost</code>، ثم <code class="inl">HasColumnName</code> على <code class="inl">Stock</code>. ودرس الامتحان أن لكل سمة في جدول القسم ١٢ مقابلاً في Fluent، وأن Fluent تعبّر عن ربط لا تعبّر عنه السمات.</p></span>
+            </div>
+          </div>
+        </div>
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 6 · short answer</span><span class="ar">تمرين 6 · إجابة قصيرة</span></div>
+            <h4><span class="en">Which UI model, and why?</span><span class="ar">أي نموذج واجهة، ولماذا؟</span></h4>
+          </div>
+          <div class="ex-body">
+            
+        <p class="en">Three situations. Answer each in one sentence, naming the model and the reason.</p>
+        <p class="ar">ثلاث حالات. أجب عن كل واحدة بجملة واحدة، بذكر النموذج والسبب.</p>
+        <ol style="font-size:14px">
+          <li><span class="en">A small site with ten mostly-static pages and one contact form.</span><span class="ar">موقع صغير فيه عشرة صفحات شبه ثابتة ونموذج تواصل واحد.</span></li>
+          <li><span class="en">A large application with thirty controllers, shared layouts and a separate mobile API.</span><span class="ar">تطبيق كبير بثلاثين متحكماً وتخطيطات مشتركة وAPI منفصل للجوال.</span></li>
+          <li><span class="en">A data-entry screen with live filtering, built by a team that writes C# all day and avoids JavaScript.</span><span class="ar">شاشة إدخال بيانات بفلترة فورية، يبنيها فريق يكتب C# طوال اليوم ويتجنب JavaScript.</span></li>
+        </ol>
+            
+            <button class="reveal" type="button" data-target="#a6" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+            <div class="answer" id="a6">
+              <h5>Answer <span class="ar" style="display:inline">الإجابة</span></h5>
+              <span class="en"><p><b>1. Razor Pages.</b> A page-focused model fits a page-based site: each page is one file with its own model, with no controller layer to maintain. <b>2. MVC with Web API.</b> Many controllers, shared views and a separate API is exactly the controller-based case. <b>3. Blazor.</b> Live filtering needs interactivity in the browser, and Blazor gives it in C# instead of JavaScript. None of these answers says the others are obsolete: Razor Pages and MVC are mature and supported, and a stable application should not be migrated only because a newer model exists.</p></span>
+              <span class="ar"><p><b>١. Razor Pages.</b> النموذج الموجّه بالصفحة يناسب موقعاً مبنياً على صفحات: كل صفحة ملف واحد بنموذجه، بلا طبقة متحكم تصونها. <b>٢. MVC مع Web API.</b> متحكمات كثيرة وعروض مشتركة وAPI منفصل هي الحالة القائمة على المتحكمات بعينها. <b>٣. Blazor.</b> الفلترة الفورية تحتاج تفاعلاً في المتصفح، وBlazor توفره بـ C# بدل JavaScript. ولا واحدة من هذه الإجابات تقول إن الأخرى قديمة: فRazor Pages وMVC ناضجان ومدعومان، والتطبيق المستقر لا يُرحّل لمجرد وجود نموذج أحدث.</p></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 22 ================= -->
+      <section class="sec" id="s22">
+        <div class="sec-head"><span class="sec-num">22</span>
+          <h2>Quick reference
+            <span class="ar">مرجع سريع</span>
+          </h2>
+        </div>
+        <div class="refgrid">
+          <div class="refcard"><code>PK / FK</code><span><span class="en">identity, and the link to another table</span><span class="ar">الهوية، والرابط إلى جدول آخر</span></span></div>
+          <div class="refcard"><code>ORM</code><span><span class="en">maps classes to tables, LINQ to SQL</span><span class="ar">يربط الأصناف بالجداول وLINQ بـ SQL</span></span></div>
+          <div class="refcard"><code>DbContext</code><span><span class="en">the session with the database</span><span class="ar">الجلسة مع قاعدة البيانات</span></span></div>
+          <div class="refcard"><code>DbSet&lt;Product&gt;</code><span><span class="en">a table you can query</span><span class="ar">جدول يمكن الاستعلام عنه</span></span></div>
+          <div class="refcard"><code>OnModelCreating</code><span><span class="en">where the Fluent API lives</span><span class="ar">حيث يعيش Fluent API</span></span></div>
+          <div class="refcard"><code>[Required]</code><span><span class="en">the column becomes NOT NULL</span><span class="ar">يصير العمود NOT NULL</span></span></div>
+          <div class="refcard"><code>[Column("UnitPrice")]</code><span><span class="en">rename the column, keep the property</span><span class="ar">تغيير اسم العمود وإبقاء الخاصية</span></span></div>
+          <div class="refcard"><code>HasData</code><span><span class="en">seed rows, with explicit keys</span><span class="ar">صفوف تهيئة بمفاتيح صريحة</span></span></div>
+          <div class="refcard"><code>EnsureCreated()</code><span><span class="en">creates the schema from the model</span><span class="ar">ينشئ المخطط من النموذج</span></span></div>
+          <div class="refcard"><code>ToQueryString()</code><span><span class="en">shows the SQL a LINQ query becomes</span><span class="ar">يعرض الـ SQL الذي يصير إليه استعلام LINQ</span></span></div>
+          <div class="refcard"><code>dotnet run</code><span><span class="en">starts Kestrel and serves the site</span><span class="ar">يشغّل Kestrel ويخدم الموقع</span></span></div>
+          <div class="refcard"><code>@page</code><span><span class="en">makes a .cshtml file routable</span><span class="ar">يجعل ملف .cshtml قابلاً للتوجيه</span></span></div>
+          <div class="refcard"><code>OnGet / OnPost</code><span><span class="en">the two handlers of a Razor Page</span><span class="ar">معالجا صفحة Razor</span></span></div>
+          <div class="refcard"><code>[BindProperty]</code><span><span class="en">fills a property from the posted form</span><span class="ar">يملأ خاصية من النموذج المرسل</span></span></div>
+          <div class="refcard"><code>ModelState</code><span><span class="en">holds validation errors for the page</span><span class="ar">يحمل أخطاء التحقق للصفحة</span></span></div>
+          <div class="refcard"><code>MapRazorPages()</code><span><span class="en">turns pages into routes</span><span class="ar">يحوّل الصفحات إلى مسارات</span></span></div>
+          <div class="refcard"><code>MapGet("/api/...")</code><span><span class="en">a minimal API endpoint</span><span class="ar">نقطة نهاية Minimal API</span></span></div>
+          <div class="refcard"><code>app.Run()</code><span><span class="en">starts the server and blocks</span><span class="ar">يشغّل الخادم وينتظر</span></span></div>
+        </div>
+
+        <h3>Before you submit any EF Core or ASP.NET work<span class="ar">قبل تسليم أي عمل في EF Core أو ASP.NET</span></h3>
+
+        <ul>
+          <li><span class="en">Is every property that must not be null marked <code class="inl">[Required]</code> or <code class="inl">.IsRequired()</code>?</span><span class="ar">هل كل خاصية لا تقبل null معلنة <code class="inl">[Required]</code> أو <code class="inl">.IsRequired()</code>؟</span></li>
+          <li><span class="en">Does the model have a foreign key property for every navigation, so EF Core does not invent a shadow one?</span><span class="ar">هل للنموذج خاصية مفتاح أجنبي لكل مرجع تنقل، كي لا يخترع EF Core واحداً خفياً؟</span></li>
+          <li><span class="en">Did you read the schema EF Core generated instead of assuming it?</span><span class="ar">هل قرأت المخطط الذي ولّده EF Core بدل افتراضه؟</span></li>
+          <li><span class="en">Does every seed row have an explicit primary key?</span><span class="ar">هل لكل صف تهيئة مفتاح أساسي صريح؟</span></li>
+          <li><span class="en">Does the page model do its work in <code class="inl">OnGet</code>/<code class="inl">OnPost</code> rather than in the template?</span><span class="ar">هل يعمل نموذج الصفحة داخل <code class="inl">OnGet</code>/<code class="inl">OnPost</code> لا في القالب؟</span></li>
+          <li><span class="en">Does a failed validation return the page with a message instead of throwing?</span><span class="ar">هل إرجاع التحقق الفاشل يعيد الصفحة برسالة بدل إطلاق استثناء؟</span></li>
+          <li><span class="en">Would a refresh after a submitted form create a duplicate row?</span><span class="ar">هل تحديث الصفحة بعد إرسال النموذج يُنشئ صفاً مكرراً؟</span></li>
+        </ul>
+      </section>
+
+      <footer>
+        <div class="wrap">
+          <span class="en">Advanced Applications Programming · Lecture 12 · ASP.NET</span>
+          <span class="ar">Advanced Applications Programming · Lecture 12 · ASP.NET</span>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
