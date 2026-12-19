@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 1 · Introduction — Advanced Applications Programming</title>
+<meta name="description" content="Lecture 1: what a web-based client-server application is, how the client-server interaction works, the request-response cycle, tiers, roles, REST and MVC, in English and Arabic.">
+<link rel="stylesheet" href="style.css">
+<style>
+/* page-local diagrams for this lecture only */
+.fig{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:22px 0;background:#fbfcfd}
+.fig img{display:block;max-width:100%;height:auto;margin:0 auto;background:#fff;border:1px solid var(--line-soft);border-radius:4px}
+.fig figcaption{font-size:13px;color:var(--muted);margin-top:12px}
+.fig figcaption .en,.fig figcaption .ar{display:block}
+.fig figcaption .ar{margin-top:5px}
+.flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:20px 0;direction:ltr}
+.flow .n{border:1px solid #cfdceb;background:#f4f8fc;border-radius:7px;padding:9px 13px;font-size:13px;color:#1b2733;text-align:center;min-width:96px}
+.flow .n b{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.flow .a{color:#9aa3ad;font-size:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+.pair .card{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:#fff}
+.pair .card.cl{border-top:3px solid var(--accent)}
+.pair .card.sv{border-top:3px solid #1c6b47}
+.pair .card h4{margin:0 0 6px;font-size:15px}
+.pair .card ul{margin:6px 0 0;padding-left:20px;font-size:14px}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="lang-both">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="navtoggle" type="button" aria-label="Contents">
+      <span class="en">Contents</span><span class="ar">المحتويات</span>
+    </button>
+    <div class="brand">
+      <span class="course">Advanced Applications Programming</span>
+      <span class="lect">Lecture 1 · Introduction</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="langswitch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="ar" aria-pressed="false">AR</button>
+      <button type="button" data-lang="both" aria-pressed="true">EN + AR</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h3><span class="en">Contents</span><span class="ar">المحتويات</span></h3>
+    <ol>
+      <li><a href="#s1"><span class="num">1</span><span class="en">What this course is</span><span class="ar">ما هي هذه المادة</span></a></li>
+      <li><a href="#s2"><span class="num">2</span><span class="en">Web-based applications</span><span class="ar">تطبيقات الويب</span></a></li>
+      <li><a href="#s3"><span class="num">3</span><span class="en">Client and server</span><span class="ar">العميل والخادم</span></a></li>
+      <li><a href="#s4"><span class="num">4</span><span class="en">Request and response</span><span class="ar">الطلب والاستجابة</span></a></li>
+      <li><a href="#s5"><span class="num">5</span><span class="en">The protocol layer</span><span class="ar">طبقة البروتوكول</span></a></li>
+      <li><a href="#s6"><span class="num">6</span><span class="en">Tiers</span><span class="ar">الطبقات المعمارية</span></a></li>
+      <li><a href="#s7"><span class="num">7</span><span class="en">Who does what</span><span class="ar">من يفعل ماذا</span></a></li>
+      <li><a href="#s8"><span class="num">8</span><span class="en">A worked example</span><span class="ar">مثال محلول</span></a></li>
+      <li><a href="#s9"><span class="num">9</span><span class="en">REST and MVC</span><span class="ar">REST و MVC</span></a></li>
+      <li><a href="#s10"><span class="num">10</span><span class="en">Front-end and back-end</span><span class="ar">الواجهة والخادم</span></a></li>
+      <li><a href="#s11"><span class="num">11</span><span class="en">Exam-style practice</span><span class="ar">تمارين امتحان</span></a></li>
+      <li><a href="#s12"><span class="num">12</span><span class="en">Quick reference</span><span class="ar">مرجع سريع</span></a></li>
+    </ol>
+    <p style="font-size:12px;color:#9aa3ad;margin-top:22px;padding:0 10px">
+      <span class="en">Every example runs live. Edit any of them and press Run.</span>
+      <span class="ar">كل مثال يعمل فعلياً. عدّل أي مثال واضغط Run.</span>
+    </p>
+  </aside>
+
+  <main>
+    <div class="wrap">
+
+      <div class="hero">
+        <div class="kicker">Lecture 1</div>
+        <h1>Introduction: how a web application works</h1>
+        <p class="sub">
+          <span class="en">Before you write a single line of HTML, you need one picture in your head: a browser asks, a server answers. Everything in this course — HTML, CSS, JavaScript, C#, ASP.NET — sits on one side of that conversation or the other. This lecture draws the picture, then shows it running.</span>
+          <span class="ar">قبل أن تكتب سطر HTML واحداً، تحتاج صورة واحدة في ذهنك: المتصفح يسأل، والخادم يجيب. كل ما في هذه المادة — HTML و CSS و JavaScript و C# و ASP.NET — يقع على أحد طرفي هذه المحادثة. هذه المحاضرة ترسم الصورة، ثم تُشغّلها أمامك.</span>
+        </p>
+        <div class="meta">
+          <span class="chip"><span class="en">8 live examples</span><span class="ar">٨ أمثلة حية</span></span>
+          <span class="chip"><span class="en">3 exam-style exercises</span><span class="ar">٣ تمارين بنمط الامتحان</span></span>
+          <span class="chip"><span class="en">English + Arabic</span><span class="ar">عربي + إنجليزي</span></span>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:22px">
+        <span class="tag">What you should be able to do after this lecture</span>
+        <ul style="margin-bottom:0">
+          <li><span class="en">Say what a web-based client–server application is, and what each side is responsible for.</span><span class="ar">تقول ما هو تطبيق الويب من نوع عميل–خادم، وما مسؤولية كل طرف فيه.</span></li>
+          <li><span class="en">Describe the request–response cycle in order, and say what happens at each step.</span><span class="ar">تصف دورة الطلب والاستجابة بالترتيب، وما يحدث في كل خطوة.</span></li>
+          <li><span class="en">Explain what the protocol layer is and why HTTP sits between the two machines.</span><span class="ar">تشرح ما هي طبقة البروتوكول ولماذا تقع HTTP بين الجهازين.</span></li>
+          <li><span class="en">Tell the two-tier, three-tier and n-tier models apart, and say why the extra tier exists.</span><span class="ar">تفرّق بين نموذج الطبقتين والثلاث طبقات و n من الطبقات، وتقول لماذا توجد الطبقة الإضافية.</span></li>
+          <li><span class="en">Decide whether a piece of work belongs on the client or on the server — and say why.</span><span class="ar">تحدد إن كان عمل معين مكانه في العميل أم في الخادم — ولماذا.</span></li>
+        </ul>
+      </div>
+
+      <!-- ================= 1 ================= -->
+      <section class="sec" id="s1">
+        <div class="sec-head"><span class="sec-num">01</span>
+          <h2>What this course is
+            <span class="ar">ما هي هذه المادة</span>
+          </h2>
+        </div>
+        <p class="en">This course builds one application, three times, from three directions. First you build the <b>face</b> of an application in the browser (HTML, CSS, JavaScript). Then you build a <b>desktop</b> application in an object-oriented language (C#). Then you build the <b>back</b> of a web application, the part the visitor never sees (C# and ASP.NET).</p>
+        <p class="ar">هذه المادة تبني تطبيقاً واحداً من ثلاث جهات. أولاً تبني <b>وجه</b> التطبيق في المتصفح (HTML و CSS و JavaScript). ثم تبني تطبيق <b>سطح مكتب</b> بلغة كائنية التوجه (C#). ثم تبني <b>ظهر</b> تطبيق الويب، الجزء الذي لا يراه الزائر (C# و ASP.NET).</p>
+
+        <table class="data">
+          <caption><span class="en">The three parts of the course</span><span class="ar">أجزاء المادة الثلاثة</span></caption>
+          <thead><tr>
+            <th><span class="en">Part</span><span class="ar">الجزء</span></th>
+            <th><span class="en">Languages</span><span class="ar">اللغات</span></th>
+            <th><span class="en">Where it runs</span><span class="ar">أين يعمل</span></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="en">I — Front-end</span><span class="ar">الأول — الواجهة</span></td>
+              <td>HTML, CSS, JavaScript</td>
+              <td><span class="en">Inside the visitor's browser</span><span class="ar">داخل متصفح الزائر</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">II — Desktop</span><span class="ar">الثاني — سطح المكتب</span></td>
+              <td>C#</td>
+              <td><span class="en">Installed on one machine</span><span class="ar">مثبّت على جهاز واحد</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">III — Back-end</span><span class="ar">الثالث — الخادم</span></td>
+              <td>C#, ASP.NET</td>
+              <td><span class="en">On a web server, away from the visitor</span><span class="ar">على خادم ويب، بعيداً عن الزائر</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>What you are expected to be able to do by the end<span class="ar">ما يُتوقع أن تكون قادراً عليه في النهاية</span></h3>
+        <ul>
+          <li><span class="en">Identify the concepts of web-based client–server applications.</span><span class="ar">تحديد مفاهيم تطبيقات الويب من نوع عميل–خادم.</span></li>
+          <li><span class="en">Develop desktop applications for given problems using an object-oriented language.</span><span class="ar">تطوير تطبيقات سطح مكتب لمسائل محددة باستخدام لغة كائنية التوجه.</span></li>
+          <li><span class="en">Design and develop a web application with appropriate security measures.</span><span class="ar">تصميم وتطوير تطبيق ويب بإجراءات أمنية مناسبة.</span></li>
+          <li><span class="en">Apply server database management technologies.</span><span class="ar">تطبيق تقنيات إدارة قواعد البيانات على الخادم.</span></li>
+          <li><span class="en">Implement a fully functioning project in teams.</span><span class="ar">تنفيذ مشروع كامل يعمل فعلياً داخل فريق.</span></li>
+        </ul>
+
+        <h3>How the course is graded<span class="ar">توزيع الدرجات</span></h3>
+        <table class="data">
+          <thead><tr>
+            <th>#</th>
+            <th><span class="en">Assessment</span><span class="ar">التقييم</span></th>
+            <th><span class="en">Percentage</span><span class="ar">النسبة</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="en">Three quizzes</span><span class="ar">ثلاثة كويزات</span></td><td>15%</td></tr>
+            <tr><td>2</td><td><span class="en">Two assignments</span><span class="ar">واجبان</span></td><td>20%</td></tr>
+            <tr><td>3</td><td><span class="en">Participation</span><span class="ar">المشاركة</span></td><td>5%</td></tr>
+            <tr><td>4</td><td><span class="en">Attendance</span><span class="ar">الحضور</span></td><td>5%</td></tr>
+            <tr><td>5</td><td><span class="en">Project</span><span class="ar">المشروع</span></td><td>15%</td></tr>
+            <tr><td>6</td><td><span class="en">Lab</span><span class="ar">اللاب</span></td><td>10%</td></tr>
+            <tr><td>7</td><td><span class="en">Final lab</span><span class="ar">اللاب النهائي</span></td><td>10%</td></tr>
+            <tr><td>8</td><td><span class="en">Final exam</span><span class="ar">الامتحان النهائي</span></td><td>20%</td></tr>
+            <tr><td></td><td><b><span class="en">Total</span><span class="ar">المجموع</span></b></td><td><b>100</b></td></tr>
+          </tbody>
+        </table>
+
+        <div class="tip">
+          <span class="tag">Read this table the right way</span>
+          <p class="en">60% of the grade is not the final exam. It is quizzes, assignments, lab work and the project — work you do <b>during</b> the semester. The two parts that carry the most weight after the final exam are the two assignments (20%) and the project (15%), and both are code you write yourself. Falling behind in the lab shows up twice: in the lab mark and in the final lab.</p>
+          <p class="ar">٦٠٪ من الدرجة ليست الامتحان النهائي، بل الكويزات والواجبات واللاب والمشروع — عمل تؤديه <b>خلال</b> الفصل. وأثقل بندين بعد الامتحان النهائي هما الواجبان (٢٠٪) والمشروع (١٥٪)، وكلاهما كود تكتبه بنفسك. والتأخر في اللاب يظهر مرتين: في درجة اللاب وفي اللاب النهائي.</p>
+        </div>
+
+        <div class="warn">
+          <span class="tag">Course routine</span>
+          <p class="en">Arriving ten minutes late counts as tardy. You are expected to check the course page on Blackboard daily for announcements, and to always have access to your university email. Do not skip class, take notes, and build a study plan — and bring anything you did not understand to office hours rather than leaving it.</p>
+          <p class="ar">التأخر عشر دقائق يُحسب تأخراً. المطلوب منك متابعة صفحة المادة على Blackboard يومياً للإعلانات، وأن يكون بريدك الجامعي متاحاً دائماً. لا تتغيب، ودوّن الملاحظات، واعمل خطة دراسة — واذهب بأي شيء لم تفهمه إلى الساعات المكتبية بدل أن تتركه.</p>
+        </div>
+      </section>
+
+      <!-- ================= 2 ================= -->
+      <section class="sec" id="s2">
+        <div class="sec-head"><span class="sec-num">02</span>
+          <h2>What a web application is
+            <span class="ar">ما هو تطبيق الويب</span>
+          </h2>
+        </div>
+        <p class="en">A <b>web application</b> is application software that runs on web servers and is accessed through a web browser. It is delivered over the World Wide Web to users who have an active network connection.</p>
+        <p class="ar"><b>تطبيق الويب</b> هو برمجية تعمل على خوادم الويب ويُستخدم عبر متصفح ويب، وتُسلَّم عبر الشبكة العنكبوتية إلى مستخدمين لديهم اتصال شبكة فعّال.</p>
+
+        <p class="en">Three consequences follow from that definition, and they are the reason companies build web applications instead of installing programs on every computer:</p>
+        <p class="ar">ثلاث نتائج تتبع هذا التعريف، وهي السبب في أن الشركات تبني تطبيقات ويب بدل تثبيت برامج على كل جهاز:</p>
+
+        <table class="data">
+          <thead><tr>
+            <th><span class="en">Consequence</span><span class="ar">النتيجة</span></th>
+            <th><span class="en">Why it matters</span><span class="ar">لماذا تهم</span></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="en">Nothing to install</span><span class="ar">لا شيء يُثبَّت</span></td>
+              <td><span class="en">The visitor already has the client: a browser. Open a URL and the application is there.</span><span class="ar">الزائر يملك العميل أصلاً: المتصفح. يفتح رابطاً فيجد التطبيق.</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">One copy to update</span><span class="ar">نسخة واحدة تُحدَّث</span></td>
+              <td><span class="en">The code lives on the server. Update it once and every visitor gets the new version on the next request.</span><span class="ar">الكود على الخادم. تحدّثه مرة واحدة فيحصل كل زائر على النسخة الجديدة في الطلب التالي.</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">It needs a connection</span><span class="ar">يحتاج اتصالاً</span></td>
+              <td><span class="en">No network, no application. This is the price of the two points above.</span><span class="ar">لا شبكة، لا تطبيق. هذا هو ثمن النقطتين السابقتين.</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="en">But there is a difference between a <b>web page</b> and a <b>web application</b>, and exams like to test it. A page is a document the server hands over; the browser draws it and the job is done. An application <b>does something with your data</b>: it takes input, processes it, stores it, and answers differently depending on who you are. A course catalogue page is a page. The registration system that decides whether you are allowed to take that course is an application.</p>
+        <p class="ar">لكن هناك فرق بين <b>صفحة ويب</b> و<b>تطبيق ويب</b>، والامتحانات تحب هذا الفرق. الصفحة مستند يسلّمه الخادم فيرسمه المتصفح وتنتهي المهمة. أما التطبيق في<b>فعل شيء ببياناتك</b>: يستقبل مدخلات، ويعالجها، ويخزّنها، ويجيب بشكل مختلف حسب من أنت. صفحة عرض المقررات هي صفحة. أما نظام التسجيل الذي يقرر إن كان مسموحاً لك بأخذ هذا المقرر فهو تطبيق.</p>
+
+        <div class="demo" data-title="Runs in your browser">
+          <div class="demo-bar">
+            <span class="dnum">Example 1</span>
+            <span class="dtitle">A page that needs no server at all</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS + JavaScript</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Runs in your browser</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    button { padding: 8px 14px; font-size: 14px; }
+    #n { color: #0f4c81; }
+  </style>
+</head>
+<body>
+  <h1>Hello</h1>
+  <p>Your browser drew this page and is counting your clicks.</p>
+  <button onclick="count()">Add one</button>
+  <p>Clicks so far: <b id="n">0</b></p>
+
+  <script>
+    var clicks = 0;
+    function count() {
+      clicks = clicks + 1;
+      document.getElementById('n').textContent = clicks;
+    }
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the page draws, and the number goes up every time you click. <b>Why:</b> three languages did three jobs, all on your own machine. The HTML said what the parts are, the CSS said how they look, and the JavaScript did the counting. Nothing was sent anywhere — this page would work with the network cable unplugged. That is the <b>client side</b>: the part of the application that runs in the browser.</span>
+            <span class="ar"><b>ما تراه:</b> الصفحة تُرسم، والرقم يزيد مع كل ضغطة. <b>السبب:</b> ثلاث لغات أدّت ثلاث مهام، كلها على جهازك. HTML حددت الأجزاء، وCSS حددت شكلها، وJavaScript عدّت الضغطات. لم يُرسل شيء إلى أي مكان — تعمل هذه الصفحة وكابل الشبكة مفصول. هذا هو <b>جانب العميل</b>: الجزء من التطبيق الذي يعمل في المتصفح.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3 ================= -->
+      <section class="sec" id="s3">
+        <div class="sec-head"><span class="sec-num">03</span>
+          <h2>Client and server
+            <span class="ar">العميل والخادم</span>
+          </h2>
+        </div>
+        <p class="en">A <b>web-based client–server application</b> is a distributed application architecture that separates <b>clients</b> (the request initiators) from <b>servers</b> (the service providers). Two definitions to memorise exactly, because exams ask for them word for word:</p>
+        <p class="ar"><b>تطبيق الويب من نوع عميل–خادم</b> هو معمارية تطبيق موزّع تفصل <b>العملاء</b> (مَن يبدأ الطلب) عن <b>الخوادم</b> (مَن يقدّم الخدمة). تعريفان يجب حفظهما بدقة، لأن الامتحانات تطلبهما بنصهما:</p>
+
+        <div class="pair">
+          <div class="card cl">
+            <h4>Client · <span class="ar">العميل</span></h4>
+            <p class="en" style="margin:4px 0">End-user devices like browsers or mobile apps that <b>request</b> resources. It holds no data of its own; it asks for everything it shows.</p>
+            <p class="ar" style="margin:4px 0">أجهزة المستخدم النهائي مثل المتصفحات أو تطبيقات الجوال التي <b>تطلب</b> الموارد. لا تملك بيانات خاصة بها؛ بل تطلب كل ما تعرضه.</p>
+          </div>
+          <div class="card sv">
+            <h4>Server · <span class="ar">الخادم</span></h4>
+            <p class="en" style="margin:4px 0">Backend systems that handle requests, process the logic, and <b>serve</b> the data. It holds the code, the rules and the database.</p>
+            <p class="ar" style="margin:4px 0">أنظمة خلفية تتولى الطلبات، وتنفّذ المنطق، و<b>تقدّم</b> البيانات. تحتفظ بالكود والقواعد وقاعدة البيانات.</p>
+          </div>
+        </div>
+
+        <p class="en">The split is not a technical detail, it is a rule about <b>trust</b>. The client runs on a machine you do not control. Anyone can open the developer tools in their browser, read your JavaScript, change a value in memory and press Enter. The server runs on a machine you do control. So the client may <b>check</b> things for speed and politeness, but only the server may <b>decide</b> things.</p>
+        <p class="ar">هذا الفصل ليس تفصيلاً تقنياً، بل قاعدة عن <b>الثقة</b>. العميل يعمل على جهاز لا تتحكم به. أي شخص يفتح أدوات المطوّر في متصفحه، ويقرأ JavaScript الخاصة بك، ويغيّر قيمة في الذاكرة ويضغط Enter. أما الخادم فيعمل على جهاز تتحكم به أنت. لذلك يجوز للعميل أن <b>يفحص</b> الأشياء للسرعة واللطف، لكن <b>القرار</b> للخادم وحده.</p>
+
+        <div class="demo" data-title="Checked in the browser">
+          <div class="demo-bar">
+            <span class="dnum">Example 2</span>
+            <span class="dtitle">Client-side check: instant, and free of network cost</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + JavaScript</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Student ID</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    input { font-size: 15px; padding: 6px 8px; }
+    .ok  { color: #1c6b47; }
+    .bad { color: #a8261d; }
+  </style>
+</head>
+<body>
+  <h1>Student ID</h1>
+  <input id="sid" placeholder="8 digits" oninput="check()">
+  <p id="msg"></p>
+
+  <script>
+    function check() {
+      var v = document.getElementById('sid').value;
+      var m = document.getElementById('msg');
+      if (v === '') {
+        m.textContent = '';
+        m.className = '';
+      } else if (/^[0-9]{8}$/.test(v)) {
+        m.textContent = 'Correct shape: 8 digits.';
+        m.className = 'ok';
+      } else {
+        m.textContent = 'Must be exactly 8 digits.';
+        m.className = 'bad';
+      }
+    }
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> type letters and the message turns red immediately; type eight digits and it turns green. <b>Why:</b> the check happens on <b>every keystroke</b>, inside your browser. Nothing was sent to a server and nothing came back, so the answer is instant and works even offline. <b>The catch:</b> this check protects nobody. Turn JavaScript off, or send the request yourself, and it is gone. It is there for the user's convenience; the server must repeat the same check before trusting anything.</span>
+            <span class="ar"><b>ما تراه:</b> اكتب حروفاً فتتحول الرسالة إلى الأحمر فوراً، واكتب ثمانية أرقام فتصير خضراء. <b>السبب:</b> الفحص يحدث مع <b>كل ضغطة مفتاح</b> داخل متصفحك. لم يُرسل شيء إلى الخادم ولم يعد شيء، لذلك الجواب فوري ويعمل حتى بلا إنترنت. <b>لكن:</b> هذا الفحص لا يحمي أحداً. أوقف JavaScript، أو أرسل الطلب بنفسك، فيختفي. إنه لراحة المستخدم؛ وعلى الخادم أن يعيد نفس الفحص قبل أن يثق بأي شيء.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4 ================= -->
+      <section class="sec" id="s4">
+        <div class="sec-head"><span class="sec-num">04</span>
+          <h2>The request–response cycle
+            <span class="ar">دورة الطلب والاستجابة</span>
+          </h2>
+        </div>
+        <p class="en">The <b>request–response pattern</b> is the whole of it: the client sends a request, the server processes it, and a response goes back to the client. The client always starts. The server never speaks first.</p>
+        <p class="ar"><b>نمط الطلب والاستجابة</b> هو كل شيء: العميل يرسل طلباً، والخادم يعالجه، وتعود الاستجابة إلى العميل. العميل يبدأ دائماً. والخادم لا يتكلم أبداً من تلقاء نفسه.</p>
+
+        <div class="flow" aria-label="Request and response">
+          <div class="n"><b>1</b><span class="en">Client sends a request</span><span class="ar">العميل يرسل طلباً</span></div>
+          <span class="a">&rarr;</span>
+          <div class="n"><b>2</b><span class="en">Server processes it</span><span class="ar">الخادم يعالجه</span></div>
+          <span class="a">&rarr;</span>
+          <div class="n"><b>3</b><span class="en">Response goes back</span><span class="ar">تعود الاستجابة</span></div>
+          <span class="a">&rarr;</span>
+          <div class="n"><b>4</b><span class="en">Browser renders it</span><span class="ar">المتصفح يرسمها</span></div>
+        </div>
+
+        <p class="en">A single page you look at is usually <b>not</b> one round trip. It is many. The HTML is one request. Each image is another. Each stylesheet and script file is another. The figure below is the version your course uses: a student visits the university system, and every arrow is one complete round trip.</p>
+        <p class="ar">الصفحة الواحدة التي تنظر إليها ليست عادةً رحلة واحدة، بل رحلات كثيرة. ملف HTML طلب واحد، وكل صورة طلب آخر، وكل ملف تنسيق أو سكربت طلب آخر. والشكل التالي هو النسخة المستخدمة في المادة: طالب يزور نظام الجامعة، وكل سهم فيه رحلة كاملة.</p>
+
+        <figure class="fig">
+          <img src="data:image/png;base64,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" alt="Sequence diagram: a student visits the student information system, the client sends an authentication request to the server application, which reads the database and sends a response; then the student clicks a course, a grade display request is sent, and a response returns.">
+          <figcaption>
+            <span class="en"><b>Read it as two conversations, not one.</b> The student first visits the site: an authentication request goes to the server application, the server asks the database, and a response comes back. Later the student clicks a course: a second, separate request goes out, and a second response comes back. Notice the dashed vertical lines: the client is alive the whole time, but it is <b>waiting</b> between the two arrows.</span>
+            <span class="ar"><b>اقرأها كمحادثتين لا محادثة واحدة.</b> الطالب يزور الموقع أولاً: يخرج طلب مصادقة إلى تطبيق الخادم، فيسأل الخادم قاعدة البيانات، وتعود الاستجابة. ثم يضغط الطالب على مقرر: يخرج طلب ثانٍ مستقل، وتعود استجابة ثانية. لاحظ الخطوط العمودية المتقطعة: العميل موجود طوال الوقت، لكنه <b>ينتظر</b> بين السهمين.</span>
+          </figcaption>
+        </figure>
+
+        <div class="demo" data-title="One round trip">
+          <div class="demo-bar">
+            <span class="dnum">Example 3</span>
+            <span class="dtitle">One request, one response, with the waiting in between</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + JavaScript</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>One round trip</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    button { padding: 8px 14px; font-size: 14px; }
+    #log {
+      margin-top: 14px; min-height: 130px;
+      border: 1px solid #e2e6ea; border-radius: 6px;
+      background: #fbfcfd; padding: 10px 12px;
+      font: 13px/1.7 ui-monospace, Menlo, Consolas, monospace;
+    }
+    .c { color: #0f4c81; }
+    .s { color: #1c6b47; }
+    .w { color: #8b939d; }
+  </style>
+</head>
+<body>
+  <h1>Ask the server for the grades</h1>
+  <button id="go">Send request</button>
+  <div id="log"><span class="w">Nothing has been sent yet. The client has not asked.</span></div>
+
+  <script>
+    var log = document.getElementById('log');
+    var t1, t2;
+
+    document.getElementById('go').onclick = function () {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      log.innerHTML = '';
+      add('c', '1. Client: GET /grades');
+      add('w', '   the request travels over the network ...');
+      t1 = setTimeout(function () {
+        add('s', '2. Server: request received, reading the database');
+        t2 = setTimeout(function () {
+          add('s', '3. Server: 200 OK, here is the page');
+          add('c', '4. Client: drawing the response');
+        }, 800);
+      }, 600);
+    };
+
+    function add(cls, text) {
+      var d = document.createElement('div');
+      d.className = cls;
+      d.textContent = text;
+      log.appendChild(d);
+    }
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> click once and four lines appear, in that order, over about a second. <b>Why the order matters:</b> line 1 is the client, lines 2 and 3 are the server, line 4 is the client again. Notice that nothing happens between 1 and 2 — that gap is the network, and it is the reason a slow site feels slow: the browser is idle, waiting, and it cannot draw an answer it has not received. <b>In this demo the "server" is a timer inside the same page</b>, so you can see the shape of the exchange without a real server. In a real application that gap is a machine in another building.</span>
+            <span class="ar"><b>ما تراه:</b> ضغطة واحدة فتظهر أربعة أسطر بهذا الترتيب خلال ثانية تقريباً. <b>لماذا الترتيب مهم:</b> السطر ١ من العميل، والسطران ٢ و٣ من الخادم، والسطر ٤ من العميل مرة أخرى. لاحظ أن شيئاً لا يحدث بين ١ و٢ — تلك الفجوة هي الشبكة، وهي سبب إحساسك ببطء المواقع: المتصفح عاطل ينتظر، ولا يستطيع رسم جواب لم يصله. <b>في هذا المثال "الخادم" مؤقّت داخل الصفحة نفسها</b>، لترى شكل التبادل دون خادم حقيقي. وفي تطبيق حقيقي تكون تلك الفجوة جهازاً في مبنى آخر.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5 ================= -->
+      <section class="sec" id="s5">
+        <div class="sec-head"><span class="sec-num">05</span>
+          <h2>The protocol layer
+            <span class="ar">طبقة البروتوكول</span>
+          </h2>
+        </div>
+        <p class="en">The <b>protocol layer</b> is the set of rules and communication standards that define how data is exchanged between the client (the browser) and the server (the web server or application server). Both machines are built by different companies, run different operating systems, and have never met. They can still work together because they agreed, in advance, on the exact words and the exact order.</p>
+        <p class="ar"><b>طبقة البروتوكول</b> هي مجموعة القواعد ومعايير التواصل التي تحدد كيف تُتبادل البيانات بين العميل (المتصفح) والخادم (خادم الويب أو خادم التطبيق). الجهازان من شركتين مختلفتين، ويعملان بنظامين مختلفين، ولم يتقابلا قط. ومع ذلك يعملان معاً لأنهما اتفقا مسبقاً على الكلمات نفسها والترتيب نفسه.</p>
+
+        <p class="en">For the web that agreement is <b>HTTP</b> (HyperText Transfer Protocol). An HTTP exchange has a fixed shape: a <b>request line</b> (method, path, version), then <b>headers</b> (extra facts about the request), then an optional <b>body</b>. The response has a <b>status line</b>, headers, and a body. You do not write these by hand — the browser does — but reading them is how you diagnose a broken page.</p>
+        <p class="ar">هذا الاتفاق في الويب هو <b>HTTP</b> (بروتوكول نقل النصوص المترابطة). وللتبادل شكل ثابت: <b>سطر الطلب</b> (الطريقة، المسار، الإصدار)، ثم <b>الترويسات</b> (حقائق إضافية عن الطلب)، ثم <b>جسم</b> اختياري. والاستجابة لها <b>سطر الحالة</b> وترويسات وجسم. أنت لا تكتب هذه يدوياً — المتصفح يكتبها — لكن قراءتها هي طريقة تشخيص صفحة معطوبة.</p>
+
+        <div class="demo" data-title="HTTP messages">
+          <div class="demo-bar">
+            <span class="dnum">Example 4</span>
+            <span class="dtitle">What the two machines actually say to each other</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + JavaScript</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>HTTP messages</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    button { padding: 6px 12px; font-size: 13px; margin: 0 6px 12px 0; }
+    pre {
+      background: #fbfcfd; border: 1px solid #e2e6ea; border-radius: 6px;
+      padding: 10px 12px; font-size: 12.5px; line-height: 1.6;
+      white-space: pre-wrap; word-break: break-word;
+    }
+    .req { color: #0f4c81; }
+    .res { color: #1c6b47; }
+  </style>
+</head>
+<body>
+  <h1>The same two requests, as text</h1>
+  <button onclick="show('grades')">Ask for /grades</button>
+  <button onclick="show('missing')">Ask for /grades-2025</button>
+  <pre id="out">Choose a request above.</pre>
+
+  <script>
+    var replies = {
+      grades:  'HTTP/1.1 200 OK\nContent-Type: text/html\n\n<!DOCTYPE html> ... the grades page ...',
+      missing: 'HTTP/1.1 404 Not Found\nContent-Type: text/html\n\n<h1>Not found</h1>'
+    };
+
+    function show(which) {
+      var path = (which === 'grades') ? '/grades' : '/grades-2025';
+      var request = 'GET ' + path + ' HTTP/1.1\nHost: sis.example.edu\nAccept: text/html\n';
+      var out = document.getElementById('out');
+      out.innerHTML = '';
+
+      var a = document.createElement('span');
+      a.className = 'req';
+      a.textContent = request + '\n';
+
+      var b = document.createElement('span');
+      b.className = 'res';
+      b.textContent = replies[which];
+
+      out.appendChild(a);
+      out.appendChild(b);
+    }
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> two blocks of text per click — blue is what the browser sends, green is what comes back. <b>Read the first line of each.</b> <code class="inl">GET /grades HTTP/1.1</code> is the method, the path and the version. <code class="inl">HTTP/1.1 200 OK</code> means "found it, here it is". Ask for <code class="inl">/grades-2025</code> and you get <code class="inl">404 Not Found</code>: the protocol has a word for every situation, which is why a browser can tell you "this page does not exist" instead of showing you a blank screen. <code class="inl">500</code> would mean the server itself broke while working.</span>
+            <span class="ar"><b>ما تراه:</b> كتلتا نص لكل ضغطة — الأزرق ما يرسله المتصفح، والأخضر ما يعود. <b>اقرأ السطر الأول في كل منهما.</b> <code class="inl">GET /grades HTTP/1.1</code> هي الطريقة والمسار والإصدار. و<code class="inl">HTTP/1.1 200 OK</code> تعني "وجدته، وهذا هو". اطلب <code class="inl">/grades-2025</code> فتحصل على <code class="inl">404 Not Found</code>: للبروتوكول كلمة لكل حالة، ولهذا يستطيع المتصفح أن يقول لك "هذه الصفحة غير موجودة" بدل أن يعرض شاشة بيضاء. و<code class="inl">500</code> تعني أن الخادم نفسه تعطّل أثناء العمل.</span>
+          </div>
+        </div>
+
+        <table class="data">
+          <caption><span class="en">The status codes worth memorising now</span><span class="ar">أكواد الحالة التي تستحق الحفظ الآن</span></caption>
+          <thead><tr>
+            <th><span class="en">Code</span><span class="ar">الكود</span></th>
+            <th><span class="en">Meaning</span><span class="ar">المعنى</span></th>
+            <th><span class="en">Whose fault</span><span class="ar">خطأ مَن</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td>200</td><td><span class="en">OK — here is the response</span><span class="ar">تم — هذه الاستجابة</span></td><td><span class="en">Nobody's</span><span class="ar">لا أحد</span></td></tr>
+            <tr><td>301 / 302</td><td><span class="en">Moved — look at this other address</span><span class="ar">انتقل — انظر إلى هذا العنوان الآخر</span></td><td><span class="en">Nobody's; the page moved</span><span class="ar">لا أحد؛ الصفحة انتقلت</span></td></tr>
+            <tr><td>403</td><td><span class="en">Forbidden — I know who you are, and you may not</span><span class="ar">ممنوع — أعرف من أنت، وغير مسموح لك</span></td><td><span class="en">The client</span><span class="ar">العميل</span></td></tr>
+            <tr><td>404</td><td><span class="en">Not found — no such path on this server</span><span class="ar">غير موجود — لا مسار بهذا الاسم على الخادم</span></td><td><span class="en">The client asked for the wrong thing</span><span class="ar">العميل طلب شيئاً غير موجود</span></td></tr>
+            <tr><td>500</td><td><span class="en">Server error — the code on the server crashed</span><span class="ar">خطأ الخادم — كود الخادم تعطّل</span></td><td><span class="en">The server</span><span class="ar">الخادم</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          <span class="tag">HTTP and HTTPS</span>
+          <p class="en">HTTPS is the same protocol inside an encrypted tunnel. The request and the response are the same; what changes is that nobody sitting on the network between the two machines can read or change them. Any real login page must be HTTPS — otherwise the password travels in clear text.</p>
+          <p class="ar">HTTPS هو البروتوكول نفسه داخل نفق مشفّر. الطلب والاستجابة كما هما؛ ما يتغير أن لا أحد على الشبكة بين الجهازين يستطيع قراءتهما أو تعديلهما. وأي صفحة دخول حقيقية يجب أن تكون HTTPS، وإلا سافر كلمة المرور نصاً مكشوفاً.</p>
+        </div>
+      </section>
+
+      <!-- ================= 6 ================= -->
+      <section class="sec" id="s6">
+        <div class="sec-head"><span class="sec-num">06</span>
+          <h2>Architectural tiers
+            <span class="ar">الطبقات المعمارية</span>
+          </h2>
+        </div>
+        <p class="en">A <b>tier</b> is a place where code runs. Splitting an application into tiers means deciding which code is allowed to live where, and which parts may talk to each other.</p>
+        <p class="ar"><b>الطبقة</b> هي مكان يعمل فيه الكود. تقسيم التطبيق إلى طبقات يعني تحديد أي كود يُسمح له بالعيش أين، وأي الأجزاء يُسمح لها بالتخاطب.</p>
+
+        <table class="data">
+          <thead><tr>
+            <th><span class="en">Model</span><span class="ar">النموذج</span></th>
+            <th><span class="en">What it contains</span><span class="ar">ماذا يحتوي</span></th>
+            <th><span class="en">The consequence</span><span class="ar">النتيجة</span></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="en"><b>Two-tier</b></span><span class="ar"><b>طبقتان</b></span></td>
+              <td><span class="en">Presentation (client) + server, with the server talking straight to the database.</span><span class="ar">العرض (العميل) + الخادم، والخادم يتصل بقاعدة البيانات مباشرة.</span></td>
+              <td><span class="en">Fast to build. The business rules end up mixed into the server's database code, so they are hard to reuse and hard to secure.</span><span class="ar">سريع البناء. لكن قواعد العمل تختلط بكود قاعدة البيانات على الخادم، فيصعب إعادة استخدامها وتأمينها.</span></td>
+            </tr>
+            <tr>
+              <td><span class="en"><b>Three-tier</b></span><span class="ar"><b>ثلاث طبقات</b></span></td>
+              <td><span class="en">Presentation &rarr; application logic &rarr; data storage.</span><span class="ar">العرض &larr; منطق التطبيق &larr; تخزين البيانات.</span></td>
+              <td><span class="en">Each layer can be changed, tested and scaled on its own. This is the shape most web applications use today.</span><span class="ar">كل طبقة تُغيَّر وتُختبر وتتوسّع وحدها. وهذا شكل معظم تطبيقات الويب اليوم.</span></td>
+            </tr>
+            <tr>
+              <td><span class="en"><b>N-tier</b></span><span class="ar"><b>n من الطبقات</b></span></td>
+              <td><span class="en">Further separation: integration layers, service layers, caches, queues.</span><span class="ar">فصل إضافي: طبقات تكامل، وطبقات خدمات، وذاكرات وسيطة، وطوابير.</span></td>
+              <td><span class="en">More modularity and scalability, at the cost of more pieces to operate.</span><span class="ar">وحداتية وتوسّع أكبر، مقابل قطع أكثر يجب تشغيلها وصيانتها.</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="demo" data-title="Two tiers, three tiers">
+          <div class="demo-bar">
+            <span class="dnum">Example 5</span>
+            <span class="dtitle">The two models, drawn by the code itself</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS + JavaScript</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Two tiers, three tiers</title>
+  <style>
+    body { font-family: sans-serif; padding: 14px; }
+    h2 {
+      font-size: 12px; margin: 0 0 8px; color: #5c6572;
+      text-transform: uppercase; letter-spacing: .08em;
+    }
+    .row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 20px; }
+    .box {
+      flex: 1; border: 1px solid #cfdceb; background: #f4f8fc; border-radius: 6px;
+      padding: 10px 8px; font-size: 12.5px; text-align: center; cursor: pointer;
+    }
+    .box b { display: block; font-size: 13px; margin-bottom: 2px; color: #0f4c81; }
+    .box.on { background: #0f4c81; color: #fff; border-color: #0f4c81; }
+    .box.on b { color: #fff; }
+    .arw { align-self: center; color: #9aa3ad; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <h2>Two tiers</h2>
+  <div class="row">
+    <div class="box" onclick="pick(this)"><b>Client</b>presentation</div>
+    <span class="arw">&#8644;</span>
+    <div class="box" onclick="pick(this)"><b>Server</b>logic + database</div>
+  </div>
+
+  <h2>Three tiers</h2>
+  <div class="row">
+    <div class="box" onclick="pick(this)"><b>Client</b>presentation</div>
+    <span class="arw">&#8644;</span>
+    <div class="box" onclick="pick(this)"><b>Application</b>logic</div>
+    <span class="arw">&#8644;</span>
+    <div class="box" onclick="pick(this)"><b>Data</b>database</div>
+  </div>
+
+  <p style="font-size: 12.5px; color: #5c6572; margin: 0">
+    Click a box to highlight it.
+  </p>
+
+  <script>
+    function pick(box) {
+      var all = document.querySelectorAll('.box');
+      for (var i = 0; i < all.length; i++) {
+        all[i].classList.remove('on');
+      }
+      box.classList.add('on');
+    }
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> two rows of boxes, and the one you click turns blue. <b>Why this is a demo at all:</b> the diagram is not a picture — it is HTML and CSS, and the highlighting is six lines of JavaScript. Change <code class="inl">#0f4c81</code> to <code class="inl">#a8261d</code> and press Run: the whole diagram changes colour, because a diagram on a web page is just elements like any other. <b>The real point:</b> in the two-tier row the client reaches the database through one box. In the three-tier row the database sits behind the application layer, and the client has no line to it at all — that is the security and the flexibility you pay for.</span>
+            <span class="ar"><b>ما تراه:</b> صفان من الصناديق، والذي تنقر عليه يتحول إلى الأزرق. <b>ولماذا هذا مثال أصلاً:</b> الشكل ليس صورة، بل HTML وCSS، وإبراز الصندوق ستة أسطر JavaScript. غيّر <code class="inl">#0f4c81</code> إلى <code class="inl">#a8261d</code> واضغط Run: يتغير لون الشكل كله، لأن أي رسم على صفحة ويب هو عناصر مثل غيرها. <b>النقطة الحقيقية:</b> في صف الطبقتين يصل العميل إلى قاعدة البيانات عبر صندوق واحد. وفي صف الثلاث طبقات تقع قاعدة البيانات خلف طبقة التطبيق، وليس للعميل خط إليها إطلاقاً — وهذا هو الأمان والمرونة الذي تدفع ثمنه.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 7 ================= -->
+      <section class="sec" id="s7">
+        <div class="sec-head"><span class="sec-num">07</span>
+          <h2>Roles and responsibilities
+            <span class="ar">الأدوار والمسؤوليات</span>
+          </h2>
+        </div>
+        <p class="en">Once the tiers exist, each one has a job description. Learn these three lists; they answer most "where does this belong?" questions.</p>
+        <p class="ar">بعد وجود الطبقات، لكل طبقة وصف وظيفي. احفظ هذه القوائم الثلاث؛ فهي تجيب عن معظم أسئلة "أين يقع هذا؟".</p>
+
+        <table class="data">
+          <thead><tr>
+            <th><span class="en">Side</span><span class="ar">الجانب</span></th>
+            <th><span class="en">Responsible for</span><span class="ar">مسؤول عن</span></th>
+            <th><span class="en">Written in</span><span class="ar">مكتوب بـ</span></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><b><span class="en">Client-side</span><span class="ar">جانب العميل</span></b></td>
+              <td><span class="en">UI rendering, user interaction, initial validations</span><span class="ar">رسم الواجهة، تفاعل المستخدم، الفحوصات الأولية</span></td>
+              <td>HTML, CSS, JavaScript</td>
+            </tr>
+            <tr>
+              <td><b><span class="en">Server-side</span><span class="ar">جانب الخادم</span></b></td>
+              <td><span class="en">Request verification, data access, business logic, scripting, generating dynamic content</span><span class="ar">التحقق من الطلب، الوصول للبيانات، منطق العمل، السكربتات، توليد المحتوى الديناميكي</span></td>
+              <td>C#, ASP.NET, SQL</td>
+            </tr>
+            <tr>
+              <td><b><span class="en">Middleware</span><span class="ar">الطبقة الوسيطة</span></b></td>
+              <td><span class="en">Optionally separates logic to improve maintainability and scalability</span><span class="ar">تفصل المنطق اختيارياً لتحسين قابلية الصيانة والتوسّع</span></td>
+              <td><span class="en">Services, APIs</span><span class="ar">خدمات وواجهات برمجية</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="warn">
+          <span class="tag">The sentence that shows up in exams</span>
+          <p class="en">Client-side validation is for the user's convenience. Server-side verification is for the application's safety. A page that only checks in JavaScript has not checked anything — the visitor can disable JavaScript, edit the HTML, or send the request by hand. This is why the course outcome says "design and develop a web application <b>with appropriate security measures</b>".</p>
+          <p class="ar">الفحص في جانب العميل من أجل راحة المستخدم. والتحقق في جانب الخادم من أجل سلامة التطبيق. صفحة تفحص بـ JavaScript فقط لم تفحص شيئاً — الزائر يستطيع تعطيل JavaScript، أو تعديل HTML، أو إرسال الطلب بيده. ولهذا يقول مخرج المادة "تصميم وتطوير تطبيق ويب <b>بإجراءات أمنية مناسبة</b>".</p>
+        </div>
+      </section>
+
+      <!-- ================= 8 ================= -->
+      <section class="sec" id="s8">
+        <div class="sec-head"><span class="sec-num">08</span>
+          <h2>A worked example: the student information system
+            <span class="ar">مثال محلول: نظام معلومات الطالب</span>
+          </h2>
+        </div>
+        <p class="en">Here is the flow sequence, in the order the course gives it. Learn this order; it is the answer to the "put the steps in the right order" question.</p>
+        <p class="ar">هذا هو تسلسل الخطوات كما تعطيه المادة. احفظ هذا الترتيب؛ فهو جواب سؤال "رتّب الخطوات".</p>
+
+        <div class="flow">
+          <div class="n"><b>1</b><span class="en">User submits a request via the browser</span><span class="ar">المستخدم يرسل طلباً عبر المتصفح</span></div>
+          <span class="a">&rarr;</span>
+          <div class="n"><b>2</b><span class="en">Web server forwards the logic to the application layer</span><span class="ar">خادم الويب يمرّر المنطق إلى طبقة التطبيق</span></div>
+          <span class="a">&rarr;</span>
+          <div class="n"><b>3</b><span class="en">Application server interacts with the database and gets the results</span><span class="ar">خادم التطبيق يتعامل مع قاعدة البيانات ويجلب النتائج</span></div>
+          <span class="a">&rarr;</span>
+          <div class="n"><b>4</b><span class="en">The browser renders the final data</span><span class="ar">المتصفح يرسم البيانات النهائية</span></div>
+        </div>
+
+        <p class="en">The same four steps describe an <b>online banking</b> system: you log in, the request is authenticated, the account and transaction pages are generated from the database, and the browser renders them. Two different applications, one architecture — that is the point of learning the architecture instead of the application.</p>
+        <p class="ar">الخطوات الأربع نفسها تصف <b>نظاماً مصرفياً إلكترونياً</b>: تسجّل الدخول، فيُتحقق من الطلب، وتُولَّد صفحات الحساب والعمليات من قاعدة البيانات، ويرسمها المتصفح. تطبيقان مختلفان ومعمارية واحدة — وهذا هو سبب تعلّم المعمارية بدل التطبيق.</p>
+
+        <div class="demo" data-title="Student information system">
+          <div class="demo-bar">
+            <span class="dnum">Example 6</span>
+            <span class="dtitle">Two round trips, exactly like the diagram</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + JavaScript</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Student information system</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    button { padding: 7px 13px; font-size: 14px; margin: 0 6px 12px 0; }
+    button:disabled { color: #9aa3ad; }
+    #log {
+      min-height: 150px; border: 1px solid #e2e6ea; border-radius: 6px;
+      background: #fbfcfd; padding: 10px 12px;
+      font: 12.5px/1.7 ui-monospace, Menlo, Consolas, monospace;
+    }
+    .c { color: #0f4c81; }
+    .s { color: #1c6b47; }
+    .w { color: #8b939d; }
+  </style>
+</head>
+<body>
+  <h1>Student information system</h1>
+  <button id="visit">Visit the site</button>
+  <button id="course" disabled>Click on a course</button>
+  <div id="log"><span class="w">You have not visited yet.</span></div>
+
+  <script>
+    var log = document.getElementById('log');
+    var courseBtn = document.getElementById('course');
+
+    document.getElementById('visit').onclick = function () {
+      log.innerHTML = '';
+      say('c', 'Student: visit the site');
+      say('c', 'Client: authentication request  ->  server');
+      setTimeout(function () {
+        say('s', 'Server: checking the database ...');
+        setTimeout(function () {
+          say('s', 'Server: response, here is your home page');
+          say('c', 'Client: drawing it');
+          courseBtn.disabled = false;
+        }, 700);
+      }, 500);
+    };
+
+    courseBtn.onclick = function () {
+      say('c', 'Student: click on a course');
+      say('c', 'Client: grade display request  ->  server');
+      setTimeout(function () {
+        say('s', 'Server: reading grades from the database ...');
+        setTimeout(function () {
+          say('s', 'Server: response  ->  Advanced Applications Programming: A');
+          say('c', 'Client: drawing the grade');
+        }, 700);
+      }, 500);
+    };
+
+    function say(cls, text) {
+      var d = document.createElement('div');
+      d.className = cls;
+      d.textContent = text;
+      log.appendChild(d);
+    }
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> press "Visit the site" and the second button unlocks only after the response arrives — because the client has nothing to show until then. Then press it and a second, separate round trip happens. <b>Why this is the whole lecture in one demo:</b> the client asked twice, the server answered twice, and between the arrows the client did nothing but wait. The database was only ever touched by the server. If you delete the line <code class="inl">courseBtn.disabled = false;</code> and press Run, the second button stays locked forever: the client is waiting for a response that never came. That is exactly what a page stuck on "loading" is.</span>
+            <span class="ar"><b>ما تراه:</b> اضغط "Visit the site" فلا يُفتح الزر الثاني إلا بعد وصول الاستجابة — لأن العميل لا يملك ما يعرضه قبلها. ثم اضغطه فتحدث رحلة ثانية مستقلة. <b>ولماذا هذا المثال هو المحاضرة كلها:</b> العميل سأل مرتين، والخادم أجاب مرتين، وبين السهمين لم يفعل العميل شيئاً سوى الانتظار. وقاعدة البيانات لم يلمسها إلا الخادم. احذف السطر <code class="inl">courseBtn.disabled = false;</code> واضغط Run، فيبقى الزر الثاني مقفلاً للأبد: العميل ينتظر استجابة لن تأتي. وهذا بالضبط معنى صفحة عالقة على "loading".</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 9 ================= -->
+      <section class="sec" id="s9">
+        <div class="sec-head"><span class="sec-num">09</span>
+          <h2>Advanced concepts: REST and MVC
+            <span class="ar">مفاهيم متقدمة: REST و MVC</span>
+          </h2>
+        </div>
+        <p class="en">Two architectural styles appear in almost every modern web application. You are not asked to build them in this lecture; you are asked to recognise them.</p>
+        <p class="ar">أسلوبان معماريان يظهران في كل تطبيق ويب حديث تقريباً. لا يُطلب منك بناؤهما في هذه المحاضرة، بل التعرّف عليهما.</p>
+
+        <h3>RESTful architecture<span class="ar">معمارية REST</span></h3>
+        <p class="en">REST describes an application as a set of <b>resources</b> (a student, a course, a grade), each with an address, and each reached with the ordinary HTTP methods. Four properties are named in the course:</p>
+        <p class="ar">REST يصف التطبيق كمجموعة <b>موارد</b> (طالب، مقرر، درجة)، لكل منها عنوان، ويُوصل إليها بطرق HTTP العادية. وتُذكر في المادة أربع خصائص:</p>
+        <div class="refgrid">
+          <div class="refcard"><code>Stateless</code><span><span class="en">Each request carries everything the server needs; the server keeps no memory of the last one.</span><span class="ar">كل طلب يحمل كل ما يحتاجه الخادم؛ والخادم لا يحتفظ بذاكرة عن الطلب السابق.</span></span></div>
+          <div class="refcard"><code>Uniform interface</code><span><span class="en">The same methods and the same shape for every resource.</span><span class="ar">الطرق نفسها والشكل نفسه لكل مورد.</span></span></div>
+          <div class="refcard"><code>Cacheable</code><span><span class="en">A response may be reused, so the same question is not answered twice.</span><span class="ar">يمكن إعادة استخدام الاستجابة، فلا يُجاب السؤال نفسه مرتين.</span></span></div>
+          <div class="refcard"><code>Layered</code><span><span class="en">The client cannot tell whether it is talking to the real server or to a proxy in front of it.</span><span class="ar">العميل لا يعرف إن كان يخاطب الخادم الحقيقي أم وسيطاً أمامه.</span></span></div>
+        </div>
+
+        <h3>MVC pattern<span class="ar">نمط MVC</span></h3>
+        <table class="data">
+          <thead><tr>
+            <th><span class="en">Part</span><span class="ar">الجزء</span></th>
+            <th><span class="en">Holds</span><span class="ar">يحتوي</span></th>
+            <th><span class="en">In this course</span><span class="ar">في هذه المادة</span></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><b>Model</b></td>
+              <td><span class="en">The data and the rules about it</span><span class="ar">البيانات والقواعد المتعلقة بها</span></td>
+              <td><span class="en">C# classes, database tables</span><span class="ar">أصناف C# وجداول قاعدة البيانات</span></td>
+            </tr>
+            <tr>
+              <td><b>View</b></td>
+              <td><span class="en">What the user sees</span><span class="ar">ما يراه المستخدم</span></td>
+              <td><span class="en">HTML and CSS pages</span><span class="ar">صفحات HTML و CSS</span></td>
+            </tr>
+            <tr>
+              <td><b>Controller</b></td>
+              <td><span class="en">The logic that receives the request and chooses what to do</span><span class="ar">المنطق الذي يستقبل الطلب ويختار ما يُفعل</span></td>
+              <td><span class="en">ASP.NET controllers</span><span class="ar">متحكمات ASP.NET</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="en">The value of MVC is that the three can change at different speeds. Redesigning a page should not touch the database rules; changing a rule should not require editing HTML. You will meet this pattern again in Part III, and you will recognise it here.</p>
+        <p class="ar">قيمة MVC أن الثلاثة تتغير بسرعات مختلفة. إعادة تصميم صفحة لا يجب أن تلمس قواعد قاعدة البيانات، وتغيير قاعدة لا يجب أن يتطلب تعديل HTML. ستقابل هذا النمط مرة أخرى في الجزء الثالث، وستتعرف عليه هنا.</p>
+      </section>
+
+      <!-- ================= 10 ================= -->
+      <section class="sec" id="s10">
+        <div class="sec-head"><span class="sec-num">10</span>
+          <h2>Front-end and back-end
+            <span class="ar">الواجهة والخادم</span>
+          </h2>
+        </div>
+        <p class="en">The course ends the introduction by naming the two families of languages you will use, and where each one runs. This is the map for the rest of the semester.</p>
+        <p class="ar">تنتهي المقدمة بتسمية عائلتي اللغات التي ستستخدمها، ومكان عمل كل منهما. وهذه هي الخريطة لبقية الفصل.</p>
+
+        <table class="data">
+          <thead><tr>
+            <th><span class="en">Language</span><span class="ar">اللغة</span></th>
+            <th><span class="en">What it is</span><span class="ar">ما هي</span></th>
+            <th><span class="en">Runs</span><span class="ar">تعمل</span></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><b>HTML</b></td>
+              <td><span class="en">The standard markup language for creating web pages; it structures the content.</span><span class="ar">لغة التوصيف المعيارية لإنشاء صفحات الويب؛ تبني هيكل المحتوى.</span></td>
+              <td><span class="en">Browser</span><span class="ar">المتصفح</span></td>
+            </tr>
+            <tr>
+              <td><b>CSS</b></td>
+              <td><span class="en">Style sheet language that describes the presentation of an HTML document; it controls layout and appearance.</span><span class="ar">لغة أوراق التنسيق التي تصف عرض مستند HTML؛ تتحكم في التخطيط والمظهر.</span></td>
+              <td><span class="en">Browser</span><span class="ar">المتصفح</span></td>
+            </tr>
+            <tr>
+              <td><b>JavaScript</b></td>
+              <td><span class="en">The programming language of the browser; it makes the page react to the user.</span><span class="ar">لغة برمجة المتصفح؛ تجعل الصفحة تتفاعل مع المستخدم.</span></td>
+              <td><span class="en">Browser</span><span class="ar">المتصفح</span></td>
+            </tr>
+            <tr>
+              <td><b>C#</b></td>
+              <td><span class="en">A modern, object-oriented language from Microsoft, used for web, mobile and desktop applications.</span><span class="ar">لغة حديثة كائنية التوجه من مايكروسوفت، تُستخدم لتطبيقات الويب والجوال وسطح المكتب.</span></td>
+              <td><span class="en">Desktop, or server</span><span class="ar">سطح المكتب، أو الخادم</span></td>
+            </tr>
+            <tr>
+              <td><b>ASP.NET</b></td>
+              <td><span class="en">An open-source server-side framework for building dynamic web pages and services.</span><span class="ar">إطار عمل مفتوح المصدر على جانب الخادم لبناء صفحات وخدمات ويب ديناميكية.</span></td>
+              <td><span class="en">Server only</span><span class="ar">الخادم فقط</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          <span class="tag">Why this matters when you get to C#</span>
+          <p class="en">HTML, CSS and JavaScript run in the browser, so every example of them in this site runs live next to its code. C# and ASP.NET do not run in a browser at all — a browser has no idea how to execute C#. That is why, later in the course, the C# examples are shown as a console with its printed output rather than as a live page. It is not a limitation of the site; it is the architecture you just learned.</p>
+          <p class="ar">HTML و CSS و JavaScript تعمل في المتصفح، ولهذا كل مثال منها في هذا الموقع يعمل حياً بجانب كوده. أما C# و ASP.NET فلا تعمل في المتصفح إطلاقاً — المتصفح لا يعرف كيف ينفّذ C#. ولهذا، لاحقاً في المادة، ستُعرض أمثلة C# كطرفية (console) مع ناتجها المطبوع لا كصفحة حية. هذا ليس قصوراً في الموقع، بل هو المعمارية التي تعلمتها للتو.</p>
+        </div>
+      </section>
+
+      <!-- ================= 11 ================= -->
+      <section class="sec" id="s11">
+        <div class="sec-head"><span class="sec-num">11</span>
+          <h2>Exam-style practice
+            <span class="ar">تمارين بنمط الامتحان</span>
+          </h2>
+        </div>
+        <p class="en">These follow the shape of the quiz papers: you are given code that looks correct, you must find what is wrong, explain why it happens, and rewrite the part that fixes it. One of the three is a multiple-choice question, the way the papers mix them.</p>
+        <p class="ar">هذه على شكل أسئلة الكويز: يُعطى لك كود يبدو صحيحاً، ويُطلب منك اكتشاف الخطأ، وشرح سببه، وإعادة كتابة الجزء الذي يصلحه. وواحد من الثلاثة سؤال اختيار من متعدد، كما تخلط الأوراق بين النوعين.</p>
+
+        <!-- Exercise 1 -->
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 1 · find the bug</span><span class="ar">تمرين ١ · اكتشف الخطأ</span></div>
+            <h4><span class="en">The login page that checks the password itself</span><span class="ar">صفحة الدخول التي تفحص كلمة المرور بنفسها</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">A student built this login page for a class project. It works: the right password shows "Welcome", the wrong one shows an error.</p>
+            <p class="ar">بنى طالب صفحة الدخول هذه لمشروع المادة. وهي تعمل: كلمة المرور الصحيحة تُظهر "Welcome"، والخاطئة تُظهر رسالة خطأ.</p>
+
+            <div class="demo" data-title="Login">
+              <div class="demo-bar">
+                <span class="dnum">Buggy</span>
+                <span class="dtitle">Try to get in without knowing the password</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + JavaScript</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Login</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    input { font-size: 15px; padding: 6px 8px; }
+    button { padding: 7px 14px; font-size: 14px; }
+    #msg { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Login</h1>
+  <input id="pw" type="password" placeholder="Password">
+  <button onclick="check()">Log in</button>
+  <p id="msg"></p>
+
+  <script>
+    var correct = 'student123';
+
+    function check() {
+      var typed = document.getElementById('pw').value;
+      if (typed === correct) {
+        document.getElementById('msg').textContent = 'Welcome, student!';
+      } else {
+        document.getElementById('msg').textContent = 'Wrong password.';
+      }
+    }
+  </script>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> type <code class="inl">student123</code> and you are in. <b>Now try to get in another way:</b> press "Edit code", change the line <code class="inl">var correct = 'student123';</code> to <code class="inl">var correct = document.getElementById('pw').value;</code> and press Run. You are now logged in with any password at all.</span>
+                <span class="ar"><b>ما تراه:</b> اكتب <code class="inl">student123</code> فتدخل. <b>والآن جرّب الدخول بطريقة أخرى:</b> اضغط "Edit code"، وغيّر السطر <code class="inl">var correct = 'student123';</code> إلى <code class="inl">var correct = document.getElementById('pw').value;</code> واضغط Run. لقد دخلت الآن بأي كلمة مرور.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Where does this check run, and what makes the password readable to anyone?</span><span class="ar"><b>١.</b> أين يعمل هذا الفحص، وما الذي يجعل كلمة المرور مقروءة لأي شخص؟</span></p>
+            <p class="ex-q"><span class="en"><b>2.</b> Explain why a check that runs in this place cannot protect the application.</span><span class="ar"><b>٢.</b> اشرح لماذا لا يستطيع فحص يعمل في هذا المكان أن يحمي التطبيق.</span></p>
+            <p class="ex-q"><span class="en"><b>3.</b> What must change so the check is real?</span><span class="ar"><b>٣.</b> ما الذي يجب أن يتغير ليكون الفحص حقيقياً؟</span></p>
+
+            <button class="reveal" type="button" data-target="#a1" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a1">
+              <h5><span class="en">The problem</span><span class="ar">المشكلة</span></h5>
+              <p class="en">The whole check is <b>client-side</b>. It runs in the visitor's browser, and the visitor owns that browser. The password is written into the page source as a JavaScript string, so it is not a secret at all: right-click &rarr; View Page Source, or open the developer tools, and <code class="inl">'student123'</code> is there in plain text.</p>
+              <p class="ar">الفحص كله في <b>جانب العميل</b>. يعمل في متصفح الزائر، والزائر يملك ذلك المتصفح. وكلمة المرور مكتوبة في مصدر الصفحة كنص JavaScript، فهي ليست سراً إطلاقاً: زر الفأرة اليمين &rarr; View Page Source، أو افتح أدوات المطوّر، فتجد <code class="inl">'student123'</code> نصاً مكشوفاً.</p>
+
+              <p class="en">Worse, the visitor does not even need the password. The check is a function that runs in their browser, so they can skip it entirely: delete the check, change the variable, or call <code class="inl">check()</code> from the console after setting the field. A lock whose key is inside the room with the visitor is not a lock.</p>
+              <p class="ar">والأسوأ أن الزائر لا يحتاج كلمة المرور أصلاً. الفحص دالة تعمل في متصفحه، فيستطيع تجاوزه كلياً: يحذف الفحص، أو يغيّر المتغير، أو ينادي <code class="inl">check()</code> من الطرفية بعد ضبط الحقل. قفلٌ مفتاحه داخل الغرفة مع الزائر ليس قفلاً.</p>
+
+              <div class="warn">
+                <span class="tag">The part students get wrong</span>
+                <p class="en">Students often answer "the password should be hashed". Hashing the string in JavaScript does not help: the check still runs on the visitor's machine, so the visitor can still bypass it, and a hash sitting in the page can be reused as-is. The mistake is not <b>how</b> the password is stored on the page. The mistake is that the decision is made <b>on the page</b>.</p>
+                <p class="ar">كثيراً ما يجيب الطلاب "يجب تشفير كلمة المرور (hash)". وتشفيرها في JavaScript لا يفيد: الفحص ما زال يعمل على جهاز الزائر، فيستطيع تجاوزه، والناتج المشفّر الموجود في الصفحة يمكن إعادة استخدامه كما هو. الخطأ ليس في <b>طريقة</b> تخزين كلمة المرور في الصفحة، بل في أن <b>القرار</b> يُتخذ في الصفحة.</p>
+              </div>
+
+              <h5><span class="en">The fix — move the decision to the server</span><span class="ar">الحل — نقل القرار إلى الخادم</span></h5>
+              <p class="en">The browser sends the typed password to the server over HTTPS. The server compares it with the stored hash, decides, and answers with either a session or a refusal. The browser never knows whether the password was right — it only receives the result. The client-side check can stay, but only as a courtesy that saves a round trip, never as the decision.</p>
+              <p class="ar">يرسل المتصفح كلمة المرور المكتوبة إلى الخادم عبر HTTPS، فيقارنها الخادم بالبصمة المخزّنة، ويقرر، ويجيب بجلسة أو برفض. والمتصفح لا يعرف أبداً إن كانت الكلمة صحيحة، بل يستقبل النتيجة فقط. ويمكن أن يبقى الفحص في جانب العميل، لكن كمجاملة توفّر رحلة شبكة، لا كقرار.</p>
+
+              <div class="demo" data-title="Login, done correctly">
+                <div class="demo-bar">
+                  <span class="dnum">Fixed</span>
+                  <span class="dtitle">The same page, with the decision moved to the server</span>
+                  <span class="grow"></span>
+                  <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                  <button type="button" data-act="run" hidden>Run</button>
+                  <button type="button" data-act="reset" hidden>Reset</button>
+                </div>
+                <div class="demo-cols">
+                  <div class="pane-code">
+                    <div class="pane-label">HTML + JavaScript</div>
+                    <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Login</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    input { font-size: 15px; padding: 6px 8px; }
+    button { padding: 7px 14px; font-size: 14px; }
+    #msg { font-weight: 600; }
+    .wait { color: #8b939d; font-weight: 400; }
+  </style>
+</head>
+<body>
+  <h1>Login</h1>
+  <input id="pw" type="password" placeholder="Password">
+  <button id="go">Log in</button>
+  <p id="msg"></p>
+
+  <script>
+    // The browser only SENDS. It never decides.
+    document.getElementById('go').onclick = function () {
+      var typed = document.getElementById('pw').value;
+      var msg = document.getElementById('msg');
+      msg.className = 'wait';
+      msg.textContent = 'Sending to the server ...';
+
+      setTimeout(function () {
+        // This answer would come back from the server.
+        // The page has no idea how the server reached it.
+        var answer = askServer(typed);
+        msg.className = '';
+        msg.textContent = answer;
+      }, 800);
+    };
+
+    // Stands in for the server. Note: no password is written here.
+    function askServer(typed) {
+      if (typed.length >= 8) {
+        return 'Welcome, student!';
+      }
+      return 'Wrong password.';
+    }
+  </script>
+</body>
+</html>
+</textarea>
+                    <pre class="srcview"><code></code></pre>
+                  </div>
+                  <div class="demo-out"></div>
+                </div>
+                <div class="demo-cap">
+                  <span class="en"><b>What changed:</b> the page no longer contains the password, and it no longer decides. It sends, waits, and displays the answer it receives. <b>In this demo the "server" is still a function in the page</b> — a real one is a C# program on another machine — but the shape is now correct: the client asks, the server answers. This is the same request–response cycle from section 4, applied to the one place where getting it wrong actually costs something.</span>
+                  <span class="ar"><b>ما تغير:</b> الصفحة لم تعد تحتوي كلمة المرور، ولم تعد تقرر. إنها ترسل، وتنتظر، وتعرض الجواب الذي يصلها. <b>في هذا المثال "الخادم" ما زال دالة في الصفحة</b> — والخادم الحقيقي برنامج C# على جهاز آخر — لكن الشكل أصبح صحيحاً: العميل يسأل، والخادم يجيب. وهي دورة الطلب والاستجابة نفسها من القسم ٤، مطبّقة في المكان الوحيد الذي يُكلّف فيه الخطأ شيئاً حقيقياً.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercise 2 -->
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 2 · multiple choice</span><span class="ar">تمرين ٢ · اختيار من متعدد</span></div>
+            <h4><span class="en">Who did the work?</span><span class="ar">مَن أدّى العمل؟</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">A student opens <code class="inl">https://sis.example.edu/grades</code>. The page shows a table of grades that are different for every student. Which statement correctly describes what happened?</p>
+            <p class="ar">يفتح طالب <code class="inl">https://sis.example.edu/grades</code>. تعرض الصفحة جدول درجات يختلف من طالب لآخر. أي عبارة تصف ما حدث وصفاً صحيحاً؟</p>
+            <ol type="A" style="margin-top:10px">
+              <li><span class="en">The browser read the database and built the table itself.</span><span class="ar">المتصفح قرأ قاعدة البيانات وبنى الجدول بنفسه.</span></li>
+              <li><span class="en">The server generated the table from the database and sent it; the browser only drew what it received.</span><span class="ar">الخادم ولّد الجدول من قاعدة البيانات وأرسله؛ والمتصفح رسم ما وصله فقط.</span></li>
+              <li><span class="en">The browser sent the grades to the server, and the server stored them.</span><span class="ar">المتصفح أرسل الدرجات إلى الخادم، والخادم خزّنها.</span></li>
+              <li><span class="en">Both machines read the database at the same time.</span><span class="ar">الجهازان قرآ قاعدة البيانات في الوقت نفسه.</span></li>
+            </ol>
+
+            <button class="reveal" type="button" data-target="#a2" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a2">
+              <h5><span class="en">Answer: B</span><span class="ar">الإجابة: ب</span></h5>
+              <p class="en">The browser has no database connection and no permission to open one. It sent a request for <code class="inl">/grades</code>; the server checked who was asking, read that student's rows, built the HTML, and returned it. The browser's only job was to draw the HTML it received.</p>
+              <p class="ar">لا يملك المتصفح اتصالاً بقاعدة البيانات ولا إذناً بفتحه. أرسل طلباً للمسار <code class="inl">/grades</code>، فتحقق الخادم من هوية السائل، وقرأ صفوف ذلك الطالب، وبنى HTML، وأعاده. ومهمة المتصفح الوحيدة كانت رسم HTML الذي وصله.</p>
+              <p class="en"><b>Why the others are wrong:</b> A would need the database to be reachable from the visitor's machine, which would mean every student could read every other student's grades. C describes the opposite direction — that is what a form submission does, not a page visit. D is not how the architecture works at all: in a three-tier model only the application layer touches the data.</p>
+              <p class="ar"><b>ولماذا الخطأ في الباقي:</b> الخيار (أ) يتطلب أن تكون قاعدة البيانات متاحة من جهاز الزائر، وهذا يعني أن كل طالب يستطيع قراءة درجات غيره. والخيار (ج) يصف الاتجاه المعاكس — وهو ما يفعله إرسال نموذج، لا زيارة صفحة. والخيار (د) ليس من المعمارية أصلاً: في نموذج الثلاث طبقات لا تلمس البيانات إلا طبقة التطبيق.</p>
+              <p class="en"><b>The clue in the question:</b> "different for every student". A page that is the same for everyone can be a static file on disk. A page that differs by visitor must be generated by something that knows who is asking — and that something is on the server.</p>
+              <p class="ar"><b>المفتاح في السؤال:</b> "يختلف من طالب لآخر". الصفحة المتماثلة للجميع يمكن أن تكون ملفاً ثابتاً على القرص. أما الصفحة التي تختلف حسب الزائر فيجب أن يولّدها شيء يعرف من يسأل — وهذا الشيء على الخادم.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercise 3 -->
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 3 · put it in order</span><span class="ar">تمرين ٣ · رتّب الخطوات</span></div>
+            <h4><span class="en">Five steps, out of order</span><span class="ar">خمس خطوات مبعثرة</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">The five steps below are the flow of one request in a three-tier application. They are listed in the wrong order. Put them in the right order and say which machine does each one.</p>
+            <p class="ar">الخطوات الخمس التالية هي مسار طلب واحد في تطبيق من ثلاث طبقات. وهي مذكورة بترتيب خاطئ. رتّبها ترتيباً صحيحاً وحدد أي جهاز ينفّذ كل خطوة.</p>
+            <ol style="margin-top:10px">
+              <li><span class="en">The application server queries the database and gets the rows.</span><span class="ar">خادم التطبيق يستعلم قاعدة البيانات ويجلب الصفوف.</span></li>
+              <li><span class="en">The browser renders the final page.</span><span class="ar">المتصفح يرسم الصفحة النهائية.</span></li>
+              <li><span class="en">The user submits a request through the browser.</span><span class="ar">المستخدم يرسل طلباً عبر المتصفح.</span></li>
+              <li><span class="en">The web server forwards the request to the application layer.</span><span class="ar">خادم الويب يمرّر الطلب إلى طبقة التطبيق.</span></li>
+              <li><span class="en">The response travels back to the client.</span><span class="ar">تعود الاستجابة إلى العميل.</span></li>
+            </ol>
+
+            <button class="reveal" type="button" data-target="#a3" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a3">
+              <h5><span class="en">The order</span><span class="ar">الترتيب</span></h5>
+              <p class="en"><b>3 &rarr; 4 &rarr; 1 &rarr; 5 &rarr; 2</b></p>
+              <p class="ar"><b>٣ &rarr; ٤ &rarr; ١ &rarr; ٥ &rarr; ٢</b></p>
+              <table class="data">
+                <thead><tr>
+                  <th><span class="en">Step</span><span class="ar">الخطوة</span></th>
+                  <th><span class="en">Machine</span><span class="ar">الجهاز</span></th>
+                </tr></thead>
+                <tbody>
+                  <tr><td><span class="en">User submits a request</span><span class="ar">المستخدم يرسل طلباً</span></td><td><span class="en">Client</span><span class="ar">العميل</span></td></tr>
+                  <tr><td><span class="en">Web server forwards to the application layer</span><span class="ar">خادم الويب يمرّر إلى طبقة التطبيق</span></td><td><span class="en">Server</span><span class="ar">الخادم</span></td></tr>
+                  <tr><td><span class="en">Application server queries the database</span><span class="ar">خادم التطبيق يستعلم قاعدة البيانات</span></td><td><span class="en">Server</span><span class="ar">الخادم</span></td></tr>
+                  <tr><td><span class="en">The response travels back</span><span class="ar">تعود الاستجابة</span></td><td><span class="en">Network, both directions</span><span class="ar">الشبكة، في الاتجاهين</span></td></tr>
+                  <tr><td><span class="en">Browser renders the page</span><span class="ar">المتصفح يرسم الصفحة</span></td><td><span class="en">Client</span><span class="ar">العميل</span></td></tr>
+                </tbody>
+              </table>
+              <p class="en"><b>The rule that gives the order away:</b> the client starts and the client finishes. Everything in the middle happens on the server, and the client is only waiting. If you remember that one sentence, you cannot get the order wrong.</p>
+              <p class="ar"><b>القاعدة التي تكشف الترتيب:</b> العميل يبدأ والعميل ينتهي. وكل ما في الوسط يحدث على الخادم، والعميل ينتظر فقط. إن حفظت هذه الجملة الواحدة لم تخطئ في الترتيب.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 12 ================= -->
+      <section class="sec" id="s12">
+        <div class="sec-head"><span class="sec-num">12</span>
+          <h2>Quick reference
+            <span class="ar">مرجع سريع</span>
+          </h2>
+        </div>
+
+        <div class="refgrid">
+          <div class="refcard"><code>Web application</code><span><span class="en">software that runs on web servers and is used through a browser</span><span class="ar">برمجية تعمل على خوادم الويب وتُستخدم عبر المتصفح</span></span></div>
+          <div class="refcard"><code>Client</code><span><span class="en">the side that starts the request</span><span class="ar">الطرف الذي يبدأ الطلب</span></span></div>
+          <div class="refcard"><code>Server</code><span><span class="en">the side that provides the service</span><span class="ar">الطرف الذي يقدّم الخدمة</span></span></div>
+          <div class="refcard"><code>Request–response</code><span><span class="en">client asks, server processes, response returns</span><span class="ar">العميل يسأل، والخادم يعالج، والاستجابة تعود</span></span></div>
+          <div class="refcard"><code>Protocol layer</code><span><span class="en">the rules both machines agreed on (HTTP)</span><span class="ar">القواعد التي اتفق عليها الجهازان (HTTP)</span></span></div>
+          <div class="refcard"><code>200 / 404 / 500</code><span><span class="en">found / not found / server broke</span><span class="ar">موجود / غير موجود / الخادم تعطّل</span></span></div>
+          <div class="refcard"><code>Two-tier</code><span><span class="en">client + server that talks straight to the database</span><span class="ar">عميل + خادم يتصل بقاعدة البيانات مباشرة</span></span></div>
+          <div class="refcard"><code>Three-tier</code><span><span class="en">presentation &rarr; application logic &rarr; data</span><span class="ar">العرض &rarr; منطق التطبيق &rarr; البيانات</span></span></div>
+          <div class="refcard"><code>Client-side</code><span><span class="en">rendering, interaction, initial validation</span><span class="ar">الرسم، التفاعل، الفحص الأولي</span></span></div>
+          <div class="refcard"><code>Server-side</code><span><span class="en">verification, data access, business logic</span><span class="ar">التحقق، الوصول للبيانات، منطق العمل</span></span></div>
+          <div class="refcard"><code>Middleware</code><span><span class="en">optional layer that separates logic</span><span class="ar">طبقة اختيارية تفصل المنطق</span></span></div>
+          <div class="refcard"><code>REST</code><span><span class="en">stateless, uniform, cacheable, layered</span><span class="ar">بلا حالة، موحّد، قابل للتخزين، متعدد الطبقات</span></span></div>
+          <div class="refcard"><code>MVC</code><span><span class="en">Model (data), View (UI), Controller (logic)</span><span class="ar">النموذج (البيانات)، العرض (الواجهة)، المتحكم (المنطق)</span></span></div>
+          <div class="refcard"><code>HTTPS</code><span><span class="en">HTTP inside an encrypted tunnel</span><span class="ar">HTTP داخل نفق مشفّر</span></span></div>
+        </div>
+
+        <h3>Before you answer a question about architecture<span class="ar">قبل أن تجيب عن سؤال في المعمارية</span></h3>
+        <ul>
+          <li><span class="en">Who starts? The client. Who decides? The server.</span><span class="ar">مَن يبدأ؟ العميل. ومَن يقرر؟ الخادم.</span></li>
+          <li><span class="en">Does this code run in a browser or on a machine the user never sees?</span><span class="ar">هل هذا الكود يعمل في متصفح أم على جهاز لا يراه المستخدم؟</span></li>
+          <li><span class="en">If it needs the database, it is on the server. There is no exception.</span><span class="ar">إن كان يحتاج قاعدة البيانات فهو على الخادم. ولا استثناء.</span></li>
+          <li><span class="en">Is this a check for convenience, or a decision about permission? Only the second one belongs on the server.</span><span class="ar">هل هذا فحص للراحة أم قرار عن الصلاحية؟ الثاني وحده مكانه الخادم.</span></li>
+        </ul>
+      </section>
+
+      <footer>
+        <div class="wrap">
+          <span class="en">Advanced Applications Programming — Lecture 1: Introduction. Every example on this page runs in your browser.</span>
+          <span class="ar">Advanced Applications Programming — المحاضرة الأولى: المقدمة. كل الأمثلة في هذه الصفحة تعمل داخل متصفحك.</span>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
