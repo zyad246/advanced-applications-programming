@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 4 · CSS — Advanced Applications Programming</title>
+<meta name="description" content="Lecture 4, CSS: inline, internal and external stylesheets, the box model, padding and margin, fonts, borders, tables, and the element, ID and class selectors, with live examples in English and Arabic.">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ---- page-local figures for the CSS lecture ---- */
+.decl{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:20px 0;padding:18px 14px 14px;border:1px solid var(--line);border-radius:8px;background:#fbfcfd;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px}
+.decl .part{text-align:center;min-width:74px}
+.decl .part b{display:block;font-weight:600}
+.decl .part span{display:block;font-family:"Segoe UI",system-ui,sans-serif;font-size:10.5px;color:var(--muted);margin-top:7px;text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.decl .part span.ar{display:block;text-transform:none;letter-spacing:0;font-weight:400;font-size:11px;margin-top:2px}
+body.lang-en .decl .part span.ar{display:none}
+body.lang-ar .decl .part span:not(.ar){display:none}
+
+.boxfig{border:1px solid var(--line);border-radius:8px;padding:24px 18px;margin:20px 0;background:#fbfcfd}
+.boxfig .frame{max-width:540px;margin:0 auto}
+.bm-margin{background:#f1f3f6;border:1px dashed #b9c2cc;border-radius:6px;padding:38px 26px 20px;position:relative}
+.bm-border{background:#0f4c81;border-radius:4px;padding:18px 14px 12px;position:relative}
+.bm-padding{background:#e3eef8;border-radius:3px;padding:30px 20px 14px;position:relative}
+.bm-content{background:#fff;border:1px solid #cfd8e2;border-radius:3px;padding:18px 10px;text-align:center;font-size:13px;color:#2a3038}
+.bm-tag{position:absolute;top:7px;left:12px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
+.bm-tag .ar{display:inline;text-transform:none;letter-spacing:0;font-weight:500;margin:0 0 0 7px;font-size:11px}
+body.lang-en .bm-tag .ar{display:none}
+.bm-margin>.bm-tag{color:#69727d}
+.bm-border>.bm-tag{color:#fff;opacity:.92}
+.bm-padding>.bm-tag{color:#0f4c81}
+.bm-content .bm-tag{position:static;display:block;margin-bottom:2px;color:#69727d}
+
+.files{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.filecard{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.filecard .fname{background:#fbfcfd;border-bottom:1px solid var(--line);padding:7px 12px;font-size:12px;color:#2a3038;font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace}
+.filecard pre{margin:0;padding:10px 12px;background:var(--code-bg);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.4px;line-height:1.6;overflow:auto;white-space:pre}
+.filecard .fc-note{border-top:1px solid var(--line-soft);padding:7px 12px;font-size:12px;color:var(--muted)}
+
+.flow{border:1px solid var(--line);border-radius:8px;padding:18px;margin:20px 0;background:#fbfcfd;display:flex;flex-direction:column;align-items:center;gap:0}
+.flow .fstep{border:1px solid #cfdceb;background:#fff;border-radius:6px;padding:8px 16px;font-size:13px;color:#2a3038;text-align:center;min-width:230px}
+.flow .fstep code{font-family:ui-monospace,Menlo,monospace;font-size:12.4px;color:#0f4c81}
+.flow .fstep.hl{background:#eef3f8;border-color:#b9cde0}
+.flow .farrow{color:#a9b2bc;font-size:13px;line-height:1;padding:5px 0}
+.flow .fsplit{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:16px 0}
+.swatch{border:1px solid var(--line);border-radius:6px;padding:7px;font-size:12px;text-align:center;color:#39414d}
+.swatch i{display:block;height:32px;border-radius:4px;margin-bottom:6px;border:1px solid rgba(0,0,0,.06)}
+
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.cmp2 .col{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff}
+.cmp2 .col h5{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.cmp2 .col.bad h5{color:#a8261d}
+.cmp2 .col.good h5{color:#1c6b47}
+.cmp2 .col p{margin:6px 0;font-size:13.5px}
+
+/* wide tables must not push the page sideways */
+table.data th, table.data td { overflow-wrap: anywhere; }
+
+@media (max-width:760px){
+  .files,.cmp2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body class="lang-both">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="navtoggle" type="button" aria-label="Contents">
+      <span class="en">Contents</span><span class="ar">المحتويات</span>
+    </button>
+    <div class="brand">
+      <span class="course">Advanced Applications Programming</span>
+      <span class="lect">Lecture 4 · CSS</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="langswitch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="ar" aria-pressed="false">AR</button>
+      <button type="button" data-lang="both" aria-pressed="true">EN + AR</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h3><span class="en">Contents</span><span class="ar">المحتويات</span></h3>
+    <ol>
+      <li><a href="#s1"><span class="num">1</span><span class="en">Why CSS</span><span class="ar">لماذا CSS</span></a></li>
+      <li><a href="#s2"><span class="num">2</span><span class="en">Inline CSS</span><span class="ar">CSS المضمّنة</span></a></li>
+      <li><a href="#s3"><span class="num">3</span><span class="en">Inheritance</span><span class="ar">الوراثة</span></a></li>
+      <li><a href="#s4"><span class="num">4</span><span class="en">Internal CSS</span><span class="ar">CSS الداخلية</span></a></li>
+      <li><a href="#s5"><span class="num">5</span><span class="en">External CSS</span><span class="ar">CSS الخارجية</span></a></li>
+      <li><a href="#s6"><span class="num">6</span><span class="en">div and size</span><span class="ar">div والأبعاد</span></a></li>
+      <li><a href="#s7"><span class="num">7</span><span class="en">The box model</span><span class="ar">صندوق العنصر</span></a></li>
+      <li><a href="#s8"><span class="num">8</span><span class="en">Fonts and text</span><span class="ar">الخطوط والنص</span></a></li>
+      <li><a href="#s9"><span class="num">9</span><span class="en">Borders</span><span class="ar">الحدود</span></a></li>
+      <li><a href="#s10"><span class="num">10</span><span class="en">Styling tables</span><span class="ar">تنسيق الجداول</span></a></li>
+      <li><a href="#s11"><span class="num">11</span><span class="en">Selectors: element, ID, class</span><span class="ar">المحددات: عنصر، ID، class</span></a></li>
+      <li><a href="#s12"><span class="num">12</span><span class="en">Exam-style practice</span><span class="ar">تمارين امتحان</span></a></li>
+      <li><a href="#s13"><span class="num">13</span><span class="en">Quick reference</span><span class="ar">مرجع سريع</span></a></li>
+    </ol>
+    <p style="font-size:12px;color:#9aa3ad;margin-top:22px;padding:0 10px">
+      <span class="en">Every example runs live. Edit any of them and press Run.</span>
+      <span class="ar">كل مثال يعمل فعلياً. عدّل أي مثال واضغط Run.</span>
+    </p>
+  </aside>
+
+  <main>
+    <div class="wrap">
+
+      <div class="hero">
+        <div class="kicker">Lecture 4</div>
+        <h1>CSS: how the page looks</h1>
+        <p class="sub">
+          <span class="en">HTML gives a page its structure. CSS decides how that structure looks: colour, spacing, type, borders, tables. This lecture follows one idea to the end: write a style once, apply it to many elements, and keep HTML and CSS apart.</span>
+          <span class="ar">HTML تعطي الصفحة هيكلها، وCSS تقرر شكل هذا الهيكل: اللون، المسافات، الخط، الحدود، الجداول. هذه المحاضرة تسير خلف فكرة واحدة حتى النهاية: اكتب التنسيق مرة واحدة، وطبّقه على عناصر كثيرة، وافصل HTML عن CSS.</span>
+        </p>
+        <div class="meta">
+          <span class="chip">131 slides → 13 sections</span>
+          <span class="chip">38 live examples</span>
+          <span class="chip">EN + AR</span>
+          <a class="chip" href="index.html" style="text-decoration:none">Course home</a>
+        </div>
+      </div>
+
+      <!-- ================= 1 ================= -->
+      <section class="sec" id="s1">
+        <div class="sec-head"><span class="sec-num">1</span>
+          <h2>Why CSS
+            <span class="ar">لماذا CSS</span>
+          </h2>
+        </div>
+
+        <p class="en">By the end of Lecture 2 you could build a page with headings, lists, images, tables, forms and links. It worked, and it looked plain: the browser's own default style, nothing of yours. That is the gap this lecture closes.</p>
+        <p class="ar">في نهاية المحاضرة الثانية كنت قادراً على بناء صفحة فيها عناوين وقوائم وصور وجداول ونماذج وروابط. كانت تعمل، لكنها تظهر بشكل باهت: تنسيق المتصفح الافتراضي فقط، ولا شيء من عندك. هذه المحاضرة تسدّ هذه الفجوة.</p>
+
+        <p class="en"><b>CSS</b> stands for <b>Cascading Style Sheets</b>. It is a stylesheet language: it tells the browser how HTML content should be displayed. It does not add content and it does not add behaviour. It only describes appearance.</p>
+        <p class="ar"><b>CSS</b> اختصار <b>Cascading Style Sheets</b>. هي لغة أوراق تنسيق: تخبر المتصفح كيف يُعرض محتوى HTML. لا تضيف محتوى ولا سلوكاً، بل تصف المظهر فقط.</p>
+
+        <h3>The word that carries the meaning: cascading<span class="ar">الكلمة التي تحمل المعنى: cascading</span></h3>
+        <p class="en"><b>Cascading</b> means this: when more than one CSS rule applies to the same element, the browser does not guess. It follows fixed priority rules and picks a winner. That is why the order of your rules, and the kind of selector you use, matter. Section 11 comes back to this with a live comparison.</p>
+        <p class="ar"><b>Cascading</b> معناها: عندما تنطبق أكثر من قاعدة CSS على العنصر نفسه، المتصفح لا يخمّن، بل يتبع قواعد أولوية ثابتة ويختار الفائز. لهذا يهم ترتيب القواعد ونوع المحدد الذي تستخدمه. القسم 11 يعود إلى هذه النقطة بمقارنة عملية.</p>
+
+        <div class="demo" data-title="No CSS">
+          <div class="demo-bar">
+            <span class="dnum">Example 1</span>
+            <span class="dtitle">A page with no CSS at all</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<h1>Ocean Facts</h1>
+<p>The ocean covers about 71% of the Earth's surface.</p>
+<ul>
+  <li>Pacific Ocean</li>
+  <li>Atlantic Ocean</li>
+</ul>
+<a href="#">Read more</a>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> a big bold heading, a paragraph, a bulleted list, a blue underlined link, all in Times New Roman on white. <b>Why:</b> you wrote no styles, but the browser still has a default stylesheet of its own, and it applies it by tag name. Everything you see here was chosen by the browser, not by you.</span>
+            <span class="ar"><b>ما تراه:</b> عنوان كبير عريض، فقرة، قائمة منقّطة، ورابط أزرق تحته خط، كلها بخط Times New Roman على أبيض. <b>السبب:</b> أنت لم تكتب أي تنسيق، لكن المتصفح يملك ورقة تنسيق افتراضية ويطبقها بحسب اسم الوسم. كل ما تراه هنا اختاره المتصفح لا أنت.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="With CSS">
+          <div class="demo-bar">
+            <span class="dnum">Example 2</span>
+            <span class="dtitle">The same HTML, plus CSS</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>With CSS</title>
+  <style>
+    body   { font-family: Georgia, serif; color: #1f2933; }
+    h1     { color: #0f4c81; border-bottom: 2px solid #0f4c81;
+             padding-bottom: 6px; }
+    p      { line-height: 1.7; }
+    li     { margin: 4px 0; }
+    a      { color: #0f4c81; }
+  </style>
+</head>
+<body>
+  <h1>Ocean Facts</h1>
+  <p>The ocean covers about 71% of the Earth's surface.</p>
+  <ul>
+    <li>Pacific Ocean</li>
+    <li>Atlantic Ocean</li>
+  </ul>
+  <a href="#">Read more</a>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the identical HTML, now with a serif body font, a navy heading with a rule under it, and looser line spacing. <b>Why:</b> not one HTML tag changed. Only CSS was added. That separation is the whole lecture: the same content can be dressed many ways without touching the content.</span>
+            <span class="ar"><b>ما تراه:</b> نفس HTML بالحرف، لكن بخط serif للنص، وعنوان كحلي تحته خط، وتباعد أوسع بين السطور. <b>السبب:</b> لم يتغيّر أي وسم HTML. أُضيف CSS فقط. هذا الفصل هو فكرة المحاضرة كلها: المحتوى نفسه يمكن تنسيقه بأشكال كثيرة دون لمس المحتوى.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2 ================= -->
+      <section class="sec" id="s2">
+        <div class="sec-head"><span class="sec-num">2</span>
+          <h2>Inline CSS: the style attribute
+            <span class="ar">CSS المضمّنة: الخاصية style</span>
+          </h2>
+        </div>
+
+        <p class="en">The simplest way to apply CSS is the <code class="inl">style</code> attribute on the element itself. The style then belongs to that one element and to nothing else.</p>
+        <p class="ar">أبسط طريقة لتطبيق CSS هي الخاصية <code class="inl">style</code> على العنصر نفسه. عندها يخص التنسيق هذا العنصر وحده ولا يمسّ غيره.</p>
+
+        <div class="demo" data-title="Inline CSS">
+          <div class="demo-bar">
+            <span class="dnum">Example 3</span>
+            <span class="dtitle">One element, styled in place</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<h1 style="color: blue;">
+  Welcome to My Webpage
+</h1>
+<p>The paragraph under the heading is untouched.</p>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> a blue heading and a black paragraph. <b>Why:</b> the attribute sits on the <code class="inl">h1</code> tag, so only the <code class="inl">h1</code> is affected. The paragraph never heard about it.</span>
+            <span class="ar"><b>ما تراه:</b> عنوان أزرق وفقرة سوداء. <b>السبب:</b> الخاصية موضوعة على وسم <code class="inl">h1</code> فقط، لذلك تأثر <code class="inl">h1</code> وحده. الفقرة لم يصلها شيء.</span>
+          </div>
+        </div>
+
+        <h3>What is inside the attribute<span class="ar">ما الذي بداخل الخاصية</span></h3>
+        <p class="en">The <code class="inl">style</code> attribute contains one or more <b>declarations</b>. A declaration is always <code class="inl">property: value;</code> — the property name, a colon, the value, and a semicolon. Four parts, four jobs:</p>
+        <p class="ar">الخاصية <code class="inl">style</code> تحتوي تصريحاً واحداً أو أكثر. التصريح دائماً بالشكل <code class="inl">property: value;</code> — اسم الخاصية، ثم نقطتان، ثم القيمة، ثم فاصلة منقوطة. أربعة أجزاء وأربع وظائف:</p>
+
+        <div class="decl">
+          <div class="part"><b style="color:#0f4c81">color</b><span>property</span><span class="ar">الخاصية</span></div>
+          <div class="part"><b>:</b><span>separator</span><span class="ar">فاصل</span></div>
+          <div class="part"><b style="color:#1c6b47">blue</b><span>value</span><span class="ar">القيمة</span></div>
+          <div class="part"><b>;</b><span>end of declaration</span><span class="ar">نهاية التصريح</span></div>
+        </div>
+
+        <div class="note">
+          <span class="tag">Rule</span>
+          <p class="en">The semicolon is not decoration. It is what tells the browser "this declaration has ended, read the next one". With several declarations the last semicolon is optional, but write it anyway: the day you add a fifth property, it saves you.</p>
+          <p class="ar">الفاصلة المنقوطة ليست زينة. هي التي تقول للمتصفح "انتهى هذا التصريح، اقرأ التالي". مع عدة تصريحات تكون الأخيرة اختيارية، لكن اكتبها دائماً: يوم تضيف خاصية خامسة ستنجيك.</p>
+        </div>
+
+        <div class="demo" data-title="Two declarations">
+          <div class="demo-bar">
+            <span class="dnum">Example 4</span>
+            <span class="dtitle">Two declarations in one attribute</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<h1 style="color: red; text-align: center;">
+  Welcome to My Website
+</h1>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> red and centred, both at once. <b>Why:</b> two declarations, separated by semicolons, on the same element. Each property acts independently: <code class="inl">color</code> cannot centre anything, and <code class="inl">text-align</code> cannot colour anything.</span>
+            <span class="ar"><b>ما تراه:</b> أحمر ووسط السطر في نفس الوقت. <b>السبب:</b> تصريحان يفصلهما فاصلة منقوطة على العنصر نفسه. كل خاصية تعمل وحدها: <code class="inl">color</code> لا تُوسّط شيئاً، و<code class="inl">text-align</code> لا تُلوّن شيئاً.</span>
+          </div>
+        </div>
+
+        <h3>Changing only the value changes only the look<span class="ar">تغيير القيمة وحدها يغيّر الشكل وحده</span></h3>
+        <p class="en">CSS is built from a small number of properties and a large number of values. Learn the property once, then vary the value. The next example keeps the same structure and changes nothing but values.</p>
+        <p class="ar">CSS مبنيّة من خصائص قليلة وقيم كثيرة. تعلّم الخاصية مرة، وغيّر القيمة بعدها. المثال التالي يحافظ على نفس البنية ولا يغيّر إلا القيم.</p>
+
+        <div class="demo" data-title="Same structure, new values">
+          <div class="demo-bar">
+            <span class="dnum">Example 5</span>
+            <span class="dtitle">Same three tags, three different looks</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<h1 style="color: blue;">Welcome</h1>
+<h1 style="color: springgreen; background-color: #123;">Welcome</h1>
+<h1 style="color: orange; text-align: right;">Welcome</h1>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> three headings, same tag, three appearances. <b>Why:</b> the tag did not change; only the values in each attribute did. This is the whole grammar of CSS: <b>property</b> is what you change, <b>value</b> is how much or which one.</span>
+            <span class="ar"><b>ما تراه:</b> ثلاثة عناوين بنفس الوسم وثلاثة أشكال. <b>السبب:</b> الوسم لم يتغيّر، تغيّرت القيم داخل كل خاصية فقط. هذه هي قواعد CSS كلها: <b>الخاصية</b> هي ما تغيّره، و<b>القيمة</b> هي كم أو أيّ.</span>
+          </div>
+        </div>
+
+        <h3>Built-in colour names<span class="ar">أسماء الألوان الجاهزة</span></h3>
+        <p class="en">CSS knows 140 named colours. They are enough for practice and for the exam; production sites usually use hex codes like <code class="inl">#0f4c81</code>.</p>
+        <p class="ar">CSS تعرف 140 لوناً بالاسم. تكفي للتمرين وللامتحان؛ المواقع الحقيقية تستخدم أكواداً مثل <code class="inl">#0f4c81</code>.</p>
+        <div class="swatches">
+          <div class="swatch"><i style="background:blue"></i>blue</div>
+          <div class="swatch"><i style="background:red"></i>red</div>
+          <div class="swatch"><i style="background:green"></i>green</div>
+          <div class="swatch"><i style="background:orange"></i>orange</div>
+          <div class="swatch"><i style="background:purple"></i>purple</div>
+          <div class="swatch"><i style="background:black"></i>black</div>
+          <div class="swatch"><i style="background:gray"></i>gray</div>
+          <div class="swatch"><i style="background:brown"></i>brown</div>
+          <div class="swatch"><i style="background:pink"></i>pink</div>
+          <div class="swatch"><i style="background:springgreen"></i>springgreen</div>
+        </div>
+
+        <h3>Best practice<span class="ar">أفضل الممارسات</span></h3>
+        <ul>
+          <li><span class="en">Keep HTML for structure and CSS for presentation.</span><span class="ar">اترك HTML للبنية وCSS للمظهر.</span></li>
+          <li><span class="en">End every declaration with a semicolon.</span><span class="ar">أنهِ كل تصريح بفاصلة منقوطة.</span></li>
+          <li><span class="en">Choose colours that carry meaning, and keep them consistent across the page.</span><span class="ar">اختر ألواناً لها معنى، وحافظ على ثباتها في الصفحة.</span></li>
+        </ul>
+
+        <div class="warn">
+          <span class="tag">Where this breaks</span>
+          <p class="en">Inline CSS is fine for one element. The moment two elements need the same look, you are copying the same attribute twice — and the next two sections show exactly what that costs.</p>
+          <p class="ar">CSS المضمّنة مناسبة لعنصر واحد. بمجرد أن يحتاج عنصران نفس الشكل تبدأ بنسخ نفس الخاصية مرتين — والقسمان التاليان يوضحان تكلفة ذلك بالضبط.</p>
+        </div>
+      </section>
+
+      <!-- ================= 3 ================= -->
+      <section class="sec" id="s3">
+        <div class="sec-head"><span class="sec-num">3</span>
+          <h2>Inheritance: style on the parent, effect on the children
+            <span class="ar">الوراثة: تنسيق على الأب، وأثره على الأبناء</span>
+          </h2>
+        </div>
+
+        <p class="en">CSS can be applied to a parent element, and the children take it on. Put <code class="inl">color</code> on <code class="inl">body</code> and every heading and paragraph inside the body turns that colour without being named.</p>
+        <p class="ar">يمكن تطبيق CSS على عنصر أب، فيأخذه الأبناء. ضع <code class="inl">color</code> على <code class="inl">body</code> فيتحول كل عنوان وكل فقرة بداخل body إلى ذلك اللون دون تسميتها.</p>
+
+        <div class="demo" data-title="Inheritance">
+          <div class="demo-bar">
+            <span class="dnum">Example 6</span>
+            <span class="dtitle">One style on &lt;body&gt;, two children changed</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<body style="color: blue; text-align: center;">
+  <h1>Welcome</h1>
+  <p>Hello World</p>
+</body>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the heading and the paragraph are both blue and both centred, although neither tag has a style attribute. <b>Why:</b> <code class="inl">color</code> and <code class="inl">text-align</code> are inherited properties. The child has no value of its own, so it looks up the tree and takes the parent's value. Nothing was copied into the child; the child simply inherits.</span>
+            <span class="ar"><b>ما تراه:</b> العنوان والفقرة كلاهما أزرق وكلاهما في الوسط، مع أن أي وسم منهما لا يحمل خاصية style. <b>السبب:</b> <code class="inl">color</code> و<code class="inl">text-align</code> من الخصائص الموروثة. الابن لا يملك قيمة خاصة به، فينظر إلى أعلى الشجرة ويأخذ قيمة الأب. لم يُنسخ شيء إلى الابن، الابن يرث فقط.</span>
+          </div>
+        </div>
+
+        <h3>What inherits and what does not<span class="ar">ما يُورَّث وما لا يُورَّث</span></h3>
+        <p class="en">Inheritance is not automatic for every property. It holds for properties that describe <b>text</b>. A box's own edges are never inherited, because a child does not live inside the parent's padding by accident.</p>
+        <p class="ar">الوراثة ليست تلقائية لكل خاصية. تنطبق على الخصائص التي تصف <b>النص</b>. أما حدود الصندوق نفسه فلا تُورَّث، لأن الابن لا يعيش داخل حشو أبيه بالمصادفة.</p>
+        <table class="data">
+          <thead>
+            <tr>
+              <th><span class="en">Inherited</span><span class="ar">تُورَّث</span></th>
+              <th><span class="en">Not inherited</span><span class="ar">لا تُورَّث</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="inl">color</code>, <code class="inl">font-family</code>, <code class="inl">font-size</code>, <code class="inl">font-weight</code>, <code class="inl">text-align</code>, <code class="inl">line-height</code></td>
+              <td><code class="inl">background-color</code>, <code class="inl">border</code>, <code class="inl">width</code>, <code class="inl">height</code>, <code class="inl">padding</code>, <code class="inl">margin</code></td>
+            </tr>
+            <tr>
+              <td><span class="en">How the letters look.</span><span class="ar">شكل الحروف.</span></td>
+              <td><span class="en">How the box looks.</span><span class="ar">شكل الصندوق.</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="en">So when you want <b>one</b> element to look different from its siblings, inheritance is the wrong tool. Give that element its own style instead:</p>
+        <p class="ar">لذلك عندما تريد أن يبدو <b>عنصر واحد</b> مختلفاً عن إخوته، فالوراثة أداة خاطئة. أعطِ هذا العنصر تنسيقاً خاصاً به:</p>
+
+        <div class="demo" data-title="One element only">
+          <div class="demo-bar">
+            <span class="dnum">Example 7</span>
+            <span class="dtitle">Only the heading is affected</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<h1 style="color: blue; text-align: center;">Welcome</h1>
+<p>Hello World</p>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> a blue centred heading, and a black left-aligned paragraph. <b>Why:</b> the style sits on the <code class="inl">h1</code>, not on a parent, so there is nothing for the paragraph to inherit. Compare this with Example 6: same two tags, the attribute moved from the parent to one child, and the result changed completely.</span>
+            <span class="ar"><b>ما تراه:</b> عنوان أزرق في الوسط، وفقرة سوداء على اليسار. <b>السبب:</b> التنسيق على <code class="inl">h1</code> وليس على أب، فلا يوجد شيء ترثه الفقرة. قارن مع المثال 6: نفس الوسمين، انتقلت الخاصية من الأب إلى ابن واحد، فتغيّرت النتيجة تماماً.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4 ================= -->
+      <section class="sec" id="s4">
+        <div class="sec-head"><span class="sec-num">4</span>
+          <h2>Internal CSS: one rule, many elements
+            <span class="ar">CSS الداخلية: قاعدة واحدة لعناصر كثيرة</span>
+          </h2>
+        </div>
+
+        <p class="en">Now the problem the lecture is really about. A page has two headings and they must look exactly the same. With inline CSS you write the same attribute twice:</p>
+        <p class="ar">الآن المشكلة التي تدور حولها المحاضرة. الصفحة فيها عنوانان ويجب أن يبدوا متطابقين. مع CSS المضمّنة تكتب نفس الخاصية مرتين:</p>
+
+        <div class="demo" data-title="Repeated inline CSS">
+          <div class="demo-bar">
+            <span class="dnum">Example 8</span>
+            <span class="dtitle">It works, and it is already a problem</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<h1 style="color: blue; text-align: center;">Heading One</h1>
+<h1 style="color: blue; text-align: center;">Heading Two</h1>
+<p>Hello World</p>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> two identical headings, exactly as asked. <b>Why this is still wrong:</b> the appearance is correct but the CSS is duplicated. Change blue to red tomorrow and you must find every copy. Miss one and the page contradicts itself. Try it: change one heading's colour and watch them disagree.</span>
+            <span class="ar"><b>ما تراه:</b> عنوانان متطابقان، كما طُلب تماماً. <b>ولماذا هذا خطأ رغم ذلك:</b> الشكل صحيح لكن CSS مكرّرة. غيّر الأزرق إلى أحمر غداً وعليك أن تجد كل نسخة. إن نسيت واحدة تناقضت الصفحة مع نفسها. جرّب: غيّر لون عنوان واحد وشاهد الخلاف.</span>
+          </div>
+        </div>
+
+        <h3>Why duplication costs you<span class="ar">لماذا يكلّفك التكرار</span></h3>
+        <ul>
+          <li><span class="en">More typing, and more places to make a typing mistake.</span><span class="ar">كتابة أكثر، وأماكن أكثر لخطأ كتابي.</span></li>
+          <li><span class="en">Harder to read: the HTML is buried under style attributes.</span><span class="ar">أصعب في القراءة: HTML مدفونة تحت خصائص التنسيق.</span></li>
+          <li><span class="en">Harder to maintain and to update: every change is a search-and-replace you have to get completely right.</span><span class="ar">أصعب في الصيانة والتحديث: كل تغيير بحث واستبدال يجب أن يكون كاملاً.</span></li>
+        </ul>
+
+        <p class="en">The fix is to stop writing CSS on elements and write it once, in a <code class="inl">&lt;style&gt;</code> element inside the <code class="inl">&lt;head&gt;</code>. That is <b>internal CSS</b>. A rule is now a <b>selector</b> plus a block of declarations, and the selector decides who receives it.</p>
+        <p class="ar">الحل أن تتوقف عن كتابة CSS على العناصر وتكتبها مرة واحدة داخل عنصر <code class="inl">&lt;style&gt;</code> في <code class="inl">&lt;head&gt;</code>. هذه هي <b>CSS الداخلية</b>. القاعدة الآن <b>محدد (selector)</b> ومعه كتلة تصريحات، والمحدد يقرر من يستقبلها.</p>
+
+        <div class="demo" data-title="Internal CSS">
+          <div class="demo-bar">
+            <span class="dnum">Example 9</span>
+            <span class="dtitle">One rule for every &lt;h1&gt; on the page</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Internal CSS</title>
+  <style>
+    h1 {
+      color: blue;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>Heading One</h1>
+  <h1>Heading Two</h1>
+  <p>Hello World</p>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> both headings blue and centred, the paragraph untouched. <b>Why:</b> the selector is <code class="inl">h1</code>, which means every <code class="inl">h1</code> element in the document. Two headings, one rule, zero duplication. Add a third heading to the body and it is styled the moment it exists — that is the point of writing the rule instead of the attribute.</span>
+            <span class="ar"><b>ما تراه:</b> العنوانان أزرقان وفي الوسط، والفقرة كما هي. <b>السبب:</b> المحدد هو <code class="inl">h1</code>، أي كل عنصر <code class="inl">h1</code> في المستند. عنوانان، قاعدة واحدة، ولا تكرار. أضف عنواناً ثالثاً في body وسيُنسّق بمجرد وجوده — هذا هو معنى كتابة القاعدة بدل الخاصية.</span>
+          </div>
+        </div>
+
+        <h3>Inline against internal<span class="ar">المضمّنة مقابل الداخلية</span></h3>
+        <table class="data">
+          <thead>
+            <tr>
+              <th><span class="en">Inline CSS</span><span class="ar">CSS المضمّنة</span></th>
+              <th><span class="en">Internal CSS</span><span class="ar">CSS الداخلية</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="en">Uses the <code class="inl">style</code> attribute</span><span class="ar">تستخدم خاصية <code class="inl">style</code></span></td>
+              <td><span class="en">Uses the <code class="inl">&lt;style&gt;</code> element</span><span class="ar">تستخدم عنصر <code class="inl">&lt;style&gt;</code></span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Styles one element</span><span class="ar">تنسّق عنصراً واحداً</span></td>
+              <td><span class="en">Styles many elements</span><span class="ar">تنسّق عناصر كثيرة</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Repeats code</span><span class="ar">تكرّر الكود</span></td>
+              <td><span class="en">Removes duplication</span><span class="ar">تلغي التكرار</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Difficult to maintain</span><span class="ar">صعبة الصيانة</span></td>
+              <td><span class="en">Easier to maintain</span><span class="ar">أسهل في الصيانة</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="en">Internal CSS brings less duplicated code, easier updates, cleaner HTML, better organisation and better readability. It also enforces the rule the whole industry runs on:</p>
+        <p class="ar">CSS الداخلية تعني كوداً أقل تكراراً، وتحديثاً أسهل، وHTML أنظف، وتنظيماً وقراءة أفضل. وتفرض أيضاً القاعدة التي يقوم عليها المجال كله:</p>
+
+        <table class="data">
+          <caption><span class="en">Separation of concerns</span><span class="ar">فصل المسؤوليات</span></caption>
+          <thead>
+            <tr>
+              <th><span class="en">Technology</span><span class="ar">التقنية</span></th>
+              <th><span class="en">Responsibility</span><span class="ar">المسؤولية</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>HTML</td><td><span class="en">Structure</span><span class="ar">البنية</span></td></tr>
+            <tr><td>CSS</td><td><span class="en">Presentation</span><span class="ar">المظهر</span></td></tr>
+            <tr><td>JavaScript</td><td><span class="en">Behaviour</span><span class="ar">السلوك</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          <span class="tag">Exam point</span>
+          <p class="en">If a question asks which method "styles many elements but only one page", the answer is internal CSS. "Only one page" is the limitation the next section removes.</p>
+          <p class="ar">إن سأل السؤال عن الطريقة التي "تنسّق عناصر كثيرة لكن صفحة واحدة فقط"، فالإجابة هي CSS الداخلية. "صفحة واحدة" هي القيد الذي يزيله القسم التالي.</p>
+        </div>
+      </section>
+
+      <!-- ================= 5 ================= -->
+      <section class="sec" id="s5">
+        <div class="sec-head"><span class="sec-num">5</span>
+          <h2>External CSS: one stylesheet, every page
+            <span class="ar">CSS الخارجية: ورقة تنسيق واحدة لكل الصفحات</span>
+          </h2>
+        </div>
+
+        <p class="en">A site is not one page. Home, About, Products, Contact, Gallery: five files with the same heading style. Internal CSS forces you to copy the <code class="inl">&lt;style&gt;</code> block into all five, and then a single colour change means five edits.</p>
+        <p class="ar">الموقع ليس صفحة واحدة. الرئيسية، من نحن، المنتجات، اتصل بنا، المعرض: خمسة ملفات بنفس تنسيق العنوان. CSS الداخلية تجبرك على نسخ كتلة <code class="inl">&lt;style&gt;</code> في الخمسة، ثم تغيير لون واحد يعني خمسة تعديلات.</p>
+
+        <p class="en">The solution is to move the CSS out of the HTML into its own file, <code class="inl">styles.css</code>, and let every page link to it.</p>
+        <p class="ar">الحل أن تنقل CSS خارج HTML إلى ملف خاص بها، <code class="inl">styles.css</code>، وتربط كل صفحة به.</p>
+
+        <div class="files">
+          <div class="filecard">
+            <div class="fname">index.html</div>
+            <pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Home&lt;/title&gt;
+  &lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Heading One&lt;/h1&gt;
+  &lt;h1&gt;Heading Two&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+            <div class="fc-note"><span class="en">No styles inside the page. One line asks for the stylesheet.</span><span class="ar">لا تنسيق داخل الصفحة. سطر واحد يطلب ورقة التنسيق.</span></div>
+          </div>
+          <div class="filecard">
+            <div class="fname">styles.css</div>
+            <pre>h1 {
+  color: blue;
+  text-align: center;
+}</pre>
+            <div class="fc-note"><span class="en">Only CSS in this file. No HTML at all.</span><span class="ar">CSS فقط في هذا الملف. لا HTML إطلاقاً.</span></div>
+          </div>
+        </div>
+
+        <h3>The link element<span class="ar">عنصر link</span></h3>
+        <p class="en">The connection is made inside <code class="inl">&lt;head&gt;</code> with one empty element, <code class="inl">&lt;link rel="stylesheet" href="styles.css"&gt;</code>. Each attribute has one job:</p>
+        <p class="ar">يُصنع الربط داخل <code class="inl">&lt;head&gt;</code> بعنصر فارغ واحد، <code class="inl">&lt;link rel="stylesheet" href="styles.css"&gt;</code>. لكل خاصية وظيفة واحدة:</p>
+
+        <table class="data">
+          <thead>
+            <tr>
+              <th><span class="en">Attribute</span><span class="ar">الخاصية</span></th>
+              <th><span class="en">Purpose</span><span class="ar">الوظيفة</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code class="inl">rel</code></td>
+              <td><span class="en">Specifies the relationship between this page and the file</span><span class="ar">تحدد العلاقة بين الصفحة والملف</span></td>
+            </tr>
+            <tr>
+              <td><code class="inl">stylesheet</code></td>
+              <td><span class="en">The value that says: the linked file is a CSS stylesheet</span><span class="ar">القيمة التي تقول: الملف المرتبط ورقة تنسيق CSS</span></td>
+            </tr>
+            <tr>
+              <td><code class="inl">href</code></td>
+              <td><span class="en">The location of the CSS file</span><span class="ar">مكان ملف CSS</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>How external CSS works<span class="ar">كيف تعمل CSS الخارجية</span></h3>
+        <div class="flow">
+          <div class="fstep hl">HTML page</div>
+          <div class="farrow">▼</div>
+          <div class="fstep"><code>&lt;link rel="stylesheet" href="styles.css"&gt;</code></div>
+          <div class="farrow">▼</div>
+          <div class="fstep">Browser loads <code>styles.css</code></div>
+          <div class="farrow">▼</div>
+          <div class="fstep">Applies the styles</div>
+          <div class="farrow">▼</div>
+          <div class="fstep">Displays the webpage</div>
+        </div>
+        <p class="en">Read that chain in exam order: the page asks, the browser fetches, the browser applies, then it paints. The CSS is not part of the HTML file at all; it is a second file the browser goes and gets.</p>
+        <p class="ar">اقرأ السلسلة بترتيب الامتحان: الصفحة تطلب، المتصفح يجلب، المتصفح يطبّق، ثم يرسم. CSS ليست جزءاً من ملف HTML أصلاً، بل ملف ثانٍ يذهب المتصفح لإحضاره.</p>
+
+        <div class="demo" data-title="External CSS">
+          <div class="demo-bar">
+            <span class="dnum">Example 10</span>
+            <span class="dtitle">A page linked to its stylesheet</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + linked CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>External CSS</title>
+  <!-- The real file is styles.css. Inside this single sandboxed
+       example the same rules travel in a data: URL, so that one
+       frame can hold both files. The CSS itself is identical. -->
+  <link rel="stylesheet" href="data:text/css,h1%7Bcolor%3Ablue%3Btext-align%3Acenter%7D">
+</head>
+<body>
+  <h1>Heading One</h1>
+  <h1>Heading Two</h1>
+  <p>Hello World</p>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> exactly the result of Example 9, but the page contains no <code class="inl">&lt;style&gt;</code> block. <b>Why:</b> the rules arrive through <code class="inl">link</code>. In a project the <code class="inl">href</code> is simply <code class="inl">styles.css</code>; here it is a <code class="inl">data:</code> URL so a single example can carry both files. The mechanism is the same: separate file, linked once, applied on load.</span>
+            <span class="ar"><b>ما تراه:</b> نتيجة المثال 9 تماماً، لكن الصفحة لا تحتوي كتلة <code class="inl">&lt;style&gt;</code>. <b>السبب:</b> القواعد تصل عبر <code class="inl">link</code>. في مشروع حقيقي يكون <code class="inl">href</code> هو <code class="inl">styles.css</code>؛ هنا هو <code class="inl">data:</code> URL كي يحمل المثال الواحد الملفين. الآلية نفسها: ملف منفصل، يُربط مرة، ويُطبّق عند التحميل.</span>
+          </div>
+        </div>
+
+        <h3>Advantages<span class="ar">المزايا</span></h3>
+        <ul>
+          <li><span class="en">One stylesheet serves many webpages.</span><span class="ar">ورقة تنسيق واحدة تخدم صفحات كثيرة.</span></li>
+          <li><span class="en">Less duplicated code, cleaner HTML, easier maintenance.</span><span class="ar">كود أقل تكراراً، HTML أنظف، صيانة أسهل.</span></li>
+          <li><span class="en">Change the stylesheet once, and every linked page updates automatically.</span><span class="ar">غيّر ورقة التنسيق مرة، وكل صفحة مرتبطة تتحدث تلقائياً.</span></li>
+          <li><span class="en">The browser caches the file, so later pages load faster.</span><span class="ar">المتصفح يخزّن الملف، فتُحمّل الصفحات التالية أسرع.</span></li>
+        </ul>
+
+        <h3>The three methods side by side<span class="ar">الطرق الثلاث جنباً إلى جنب</span></h3>
+        <table class="data">
+          <thead>
+            <tr>
+              <th></th>
+              <th><span class="en">Inline CSS</span><span class="ar">المضمّنة</span></th>
+              <th><span class="en">Internal CSS</span><span class="ar">الداخلية</span></th>
+              <th><span class="en">External CSS</span><span class="ar">الخارجية</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th><span class="en">Where it lives</span><span class="ar">مكانها</span></th>
+              <td><code class="inl">style</code> <span class="en">attribute</span><span class="ar">خاصية</span></td>
+              <td><code class="inl">&lt;style&gt;</code> <span class="en">in head</span><span class="ar">في head</span></td>
+              <td><span class="en">separate .css file</span><span class="ar">ملف .css منفصل</span></td>
+            </tr>
+            <tr>
+              <th><span class="en">Reach</span><span class="ar">المدى</span></th>
+              <td><span class="en">one element</span><span class="ar">عنصر واحد</span></td>
+              <td><span class="en">one page</span><span class="ar">صفحة واحدة</span></td>
+              <td><span class="en">many pages</span><span class="ar">صفحات كثيرة</span></td>
+            </tr>
+            <tr>
+              <th><span class="en">Repetition</span><span class="ar">التكرار</span></th>
+              <td><span class="en">most repetitive</span><span class="ar">الأكثر تكراراً</span></td>
+              <td><span class="en">better</span><span class="ar">أفضل</span></td>
+              <td><span class="en">none across pages</span><span class="ar">لا تكرار بين الصفحات</span></td>
+            </tr>
+            <tr>
+              <th><span class="en">Maintenance</span><span class="ar">الصيانة</span></th>
+              <td><span class="en">difficult</span><span class="ar">صعبة</span></td>
+              <td><span class="en">easier</span><span class="ar">أسهل</span></td>
+              <td><span class="en">easiest</span><span class="ar">الأسهل</span></td>
+            </tr>
+            <tr>
+              <th><span class="en">Best for</span><span class="ar">الأنسب لـ</span></th>
+              <td><span class="en">a single quick change</span><span class="ar">تغيير سريع لعنصر</span></td>
+              <td><span class="en">a single page</span><span class="ar">صفحة واحدة</span></td>
+              <td><span class="en">large websites</span><span class="ar">المواقع الكبيرة</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ================= 6 ================= -->
+      <section class="sec" id="s6">
+        <div class="sec-head"><span class="sec-num">6</span>
+          <h2>The div element and element size
+            <span class="ar">عنصر div وأبعاد العنصر</span>
+          </h2>
+        </div>
+
+        <p class="en">CSS can also control the size of an element. That needs something with an edge to size, which is where <code class="inl">&lt;div&gt;</code> comes in: a division, a section of a page, a container that groups related content. A <code class="inl">div</code> draws nothing on its own — it is a box you can name and style.</p>
+        <p class="ar">CSS تتحكم أيضاً في حجم العنصر. وهذا يحتاج عنصراً له حدود قابلة للقياس، وهنا يأتي <code class="inl">&lt;div&gt;</code>: قسم من الصفحة، حاوية تجمع محتوى مترابطاً. الـ <code class="inl">div</code> لا يرسم شيئاً وحده — إنه صندوق تسمّيه وتنسّقه.</p>
+
+        <ul>
+          <li><span class="en">Divide a page into sections: header, sidebar, navigation, main content, footer.</span><span class="ar">يقسم الصفحة إلى أقسام: رأس، شريط جانبي، قائمة تنقل، محتوى رئيسي، تذييل.</span></li>
+          <li><span class="en">Group related content so one rule styles the whole group.</span><span class="ar">يجمع محتوى مترابطاً فتُنسّق قاعدة واحدة المجموعة كلها.</span></li>
+          <li><span class="en">Build page layouts, because a box can be given a width and a height.</span><span class="ar">يبني تخطيط الصفحة، لأن الصندوق يمكن أن يأخذ عرضاً وارتفاعاً.</span></li>
+        </ul>
+
+        <div class="demo" data-title="Styling a div">
+          <div class="demo-bar">
+            <span class="dnum">Example 11</span>
+            <span class="dtitle">A 200 × 200 orange box</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>div</title>
+  <style>
+    div {
+      background-color: orange;
+      width: 200px;
+      height: 200px;
+    }
+  </style>
+</head>
+<body>
+  <div>Hello World</div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> an orange rectangle 200 pixels wide and 200 pixels tall, with the text in the top-left corner. <b>Why:</b> with no width, a <code class="inl">div</code> stretches the full width of the window and only as tall as its text. The two size properties turn it into a fixed box, and the text sits at the start of that box because nothing has centred it.</span>
+            <span class="ar"><b>ما تراه:</b> مستطيل برتقالي عرضه 200 بكسل وارتفاعه 200 بكسل، والنص في أعلى اليسار. <b>السبب:</b> بدون عرض يمتد الـ <code class="inl">div</code> بعرض النافذة كاملاً وبارتفاع نصه فقط. خاصيتا الحجم تحولانه إلى صندوق ثابت، والنص يجلس في بدايته لأن شيئاً لم يوسّطه.</span>
+          </div>
+        </div>
+
+        <table class="data">
+          <thead>
+            <tr>
+              <th><span class="en">Property</span><span class="ar">الخاصية</span></th>
+              <th><span class="en">Purpose</span><span class="ar">الوظيفة</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code class="inl">width</code></td><td><span class="en">Controls element width</span><span class="ar">تتحكم في عرض العنصر</span></td></tr>
+            <tr><td><code class="inl">height</code></td><td><span class="en">Controls element height</span><span class="ar">تتحكم في ارتفاع العنصر</span></td></tr>
+            <tr><td><code class="inl">background-color</code></td><td><span class="en">Changes the element's background</span><span class="ar">تغيّر خلفية العنصر</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="demo" data-title="Width comparison">
+          <div class="demo-bar">
+            <span class="dnum">Example 12</span>
+            <span class="dtitle">width: 100px against width: 500px</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Width</title>
+  <style>
+    div { background-color: orange; height: 60px; margin-bottom: 10px; }
+    .narrow { width: 100px; }
+    .wide   { width: 500px; }
+  </style>
+</head>
+<body>
+  <div class="narrow">100px</div>
+  <div class="wide">500px</div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the same div twice, one narrow and one wide. <b>Why:</b> the only difference between them is the number after <code class="inl">width</code>. This is the CSS lesson again: one property, two values, two results. Note the <code class="inl">.narrow</code> and <code class="inl">.wide</code> selectors — the dot is a class selector, which section 11 covers.</span>
+            <span class="ar"><b>ما تراه:</b> نفس الـ div مرتين، واحد ضيق وواحد عريض. <b>السبب:</b> الفرق الوحيد بينهما هو الرقم بعد <code class="inl">width</code>. هذا درس CSS نفسه: خاصية واحدة، قيمتان، نتيجتان. لاحظ المحددين <code class="inl">.narrow</code> و<code class="inl">.wide</code> — النقطة تعني محدد class، وهو موضوع القسم 11.</span>
+          </div>
+        </div>
+
+        <h3>Pixels (px)<span class="ar">البكسل (px)</span></h3>
+        <p class="en">A pixel is a unit of measurement on a screen. <code class="inl">px</code> is the unit you will use most in this course: larger numbers give larger elements, and the sizes are absolute rather than relative to the text.</p>
+        <p class="ar">البكسل وحدة قياس على الشاشة. <code class="inl">px</code> هي الوحدة الأكثر استخداماً في هذا المقرر: الأرقام الأكبر تعطي عناصر أكبر، والأبعاد مطلقة لا نسبية للنص.</p>
+
+        <div class="demo" data-title="Pixels">
+          <div class="demo-bar">
+            <span class="dnum">Example 13</span>
+            <span class="dtitle">Three widths, three sizes</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>px</title>
+  <style>
+    div {
+      background-color: #0f4c81;
+      color: white;
+      height: 40px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div style="width: 100px;">100px</div>
+  <div style="width: 200px;">200px</div>
+  <div style="width: 400px;">400px</div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> three bars where each is exactly double the one above. <b>Why:</b> the number is the measurement and <code class="inl">px</code> is the unit — the same way 100 and 400 mean nothing until you add a unit. Writing <code class="inl">width: 100</code> with no unit is invalid CSS and the declaration is dropped.</span>
+            <span class="ar"><b>ما تراه:</b> ثلاثة أشرطة كل واحد ضعف الذي فوقه بالضبط. <b>السبب:</b> الرقم هو القياس و<code class="inl">px</code> هي الوحدة — كما أن 100 و400 لا تعني شيئاً قبل إضافة وحدة. كتابة <code class="inl">width: 100</code> بلا وحدة CSS غير صحيحة ويُهمل التصريح.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 7 ================= -->
+      <section class="sec" id="s7">
+        <div class="sec-head"><span class="sec-num">7</span>
+          <h2>The CSS box model: padding and margin
+            <span class="ar">صندوق CSS: الحشو الداخلي والهامش الخارجي</span>
+          </h2>
+        </div>
+
+        <p class="en">A page can have the right colours and the right sizes and still look crowded, because the text touches its border and one element touches the next. Good design is not only colour; it is spacing, readability and a clean layout. CSS gives you two different kinds of space, and the exam always asks you to tell them apart.</p>
+        <p class="ar">قد تكون الألوان صحيحة والأحجام صحيحة ورغم ذلك تبدو الصفحة مزدحمة، لأن النص يلامس إطاره والعنصر يلامس الذي بعده. التصميم الجيد ليس لوناً فقط، بل مسافات وقراءة وتخطيط نظيف. CSS تعطيك نوعين مختلفين من المسافة، والامتحان دائماً يسألك عن الفرق.</p>
+
+        <h3>Every element is a box<span class="ar">كل عنصر صندوق</span></h3>
+        <p class="en">Every HTML element can be viewed as a box with four layers, from the inside out: <b>content</b>, <b>padding</b>, <b>border</b>, <b>margin</b>. Everything else exists to provide spacing around the content.</p>
+        <p class="ar">كل عنصر HTML يمكن النظر إليه كصندوق من أربع طبقات من الداخل إلى الخارج: <b>المحتوى</b>، <b>الحشو padding</b>، <b>الحد border</b>، <b>الهامش margin</b>. وكل ما عدا المحتوى موجود لتوفير مسافة حوله.</p>
+
+        <figure class="boxfig">
+          <div class="frame">
+            <div class="bm-margin">
+              <span class="bm-tag">margin<span class="ar">الهامش الخارجي</span></span>
+              <div class="bm-border">
+                <span class="bm-tag">border<span class="ar">الحد</span></span>
+                <div class="bm-padding">
+                  <span class="bm-tag">padding<span class="ar">الحشو الداخلي</span></span>
+                  <div class="bm-content">
+                    <span class="bm-tag">content<span class="ar">المحتوى</span></span>
+                    Hello World
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption style="margin-top:14px;font-size:13px;color:var(--muted);text-align:center">
+            <span class="en">The box model: margin outside the border, padding inside it, content in the middle.</span>
+            <span class="ar">صندوق العنصر: الهامش خارج الحد، والحشو داخله، والمحتوى في الوسط.</span>
+          </figcaption>
+        </figure>
+
+        <h3>Padding: the space inside<span class="ar">الحشو: المسافة الداخلية</span></h3>
+        <p class="en">Padding creates distance between the content and its own border. The box gets bigger; the text stays where it was relative to the box.</p>
+        <p class="ar">الحشو ينشئ مسافة بين المحتوى وحدّه. الصندوق يكبر، والنص يبقى في مكانه بالنسبة للصندوق.</p>
+
+        <div class="demo" data-title="Padding">
+          <div class="demo-bar">
+            <span class="dnum">Example 14</span>
+            <span class="dtitle">Without padding, then with padding: 20px</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Padding</title>
+  <style>
+    body { font-family: sans-serif; }
+    .box {
+      width: 200px;
+      border: 2px solid #0f4c81;
+      margin-bottom: 18px;
+    }
+    .padded { padding: 20px; }
+    h4 { margin: 0 0 6px; font-size: 13px; color: #5c6572; }
+  </style>
+</head>
+<body>
+  <h4>Without padding</h4>
+  <div class="box">Hello World</div>
+
+  <h4>With padding: 20px</h4>
+  <div class="box padded">Hello World</div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> in the first box the text touches the border. In the second there is 20px of air on all four sides. <b>Why:</b> <code class="inl">padding</code> is space added inside the border. Notice the second box is also <b>taller and wider overall</b>: the 200px is the content width, and padding is added on top of it. That is the detail most students miss.</span>
+            <span class="ar"><b>ما تراه:</b> في الصندوق الأول النص يلامس الحد. في الثاني هناك 20 بكسل فراغ في الجهات الأربع. <b>السبب:</b> <code class="inl">padding</code> مسافة تُضاف داخل الحد. لاحظ أن الصندوق الثاني <b>أطول وأعرض إجمالاً</b>: الـ 200px هي عرض المحتوى، والحشو يُضاف فوقها. هذه هي النقطة التي يغفلها معظم الطلبة.</span>
+          </div>
+        </div>
+
+        <h3>Margin: the space outside<span class="ar">الهامش: المسافة الخارجية</span></h3>
+        <p class="en">Margin separates the element from other elements and from the edge of the window. The box does not grow; the box moves.</p>
+        <p class="ar">الهامش يفصل العنصر عن العناصر الأخرى وعن حدود النافذة. الصندوق لا يكبر، بل يتحرك.</p>
+
+        <div class="demo" data-title="Margin">
+          <div class="demo-bar">
+            <span class="dnum">Example 15</span>
+            <span class="dtitle">Without margin, then with margin: 20px</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Margin</title>
+  <style>
+    body { font-family: sans-serif; }
+    .frame { border: 1px dashed #b9c2cc; width: 300px; }
+    .box { background-color: orange; width: 140px; height: 50px; }
+    .spaced { margin: 20px; }
+    h4 { margin: 14px 0 6px; font-size: 13px; color: #5c6572; }
+  </style>
+</head>
+<body>
+  <h4>Without margin</h4>
+  <div class="frame"><div class="box">Hello</div></div>
+
+  <h4>With margin: 20px</h4>
+  <div class="frame"><div class="box spaced">Hello</div></div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the orange box hugs the dashed frame, then moves 20px away from it on every side. <b>Why:</b> <code class="inl">margin</code> is space outside the border. The orange box did not change size at all — it moved. That is the one-sentence difference: padding pushes the content in, margin pushes everything else out.</span>
+            <span class="ar"><b>ما تراه:</b> الصندوق البرتقالي ملتصق بالإطار المتقطع، ثم يبتعد عنه 20 بكسل من كل جهة. <b>السبب:</b> <code class="inl">margin</code> مسافة خارج الحد. الصندوق البرتقالي لم يتغير حجمه إطلاقاً — بل تحرك. هذا هو الفرق في جملة واحدة: الحشو يدفع المحتوى للداخل، والهامش يدفع كل شيء آخر للخارج.</span>
+          </div>
+        </div>
+
+        <table class="data">
+          <thead>
+            <tr>
+              <th><span class="en">Padding</span><span class="ar">الحشو</span></th>
+              <th><span class="en">Margin</span><span class="ar">الهامش</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="en">Space inside the border</span><span class="ar">مسافة داخل الحد</span></td>
+              <td><span class="en">Space outside the border</span><span class="ar">مسافة خارج الحد</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Moves the content inward</span><span class="ar">تحرك المحتوى للداخل</span></td>
+              <td><span class="en">Moves the whole element</span><span class="ar">تحرك العنصر كله</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Increases the element's size</span><span class="ar">تزيد حجم العنصر</span></td>
+              <td><span class="en">Increases the space between elements</span><span class="ar">تزيد المسافة بين العناصر</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Background colour fills it</span><span class="ar">لون الخلفية يملؤه</span></td>
+              <td><span class="en">Always transparent</span><span class="ar">شفاف دائماً</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="demo" data-title="Padding and margin together">
+          <div class="demo-bar">
+            <span class="dnum">Example 16</span>
+            <span class="dtitle">Both at once, with the border visible</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Box model</title>
+  <style>
+    body { font-family: sans-serif; background: #fbfcfd; }
+    .a { padding: 20px; border: 2px solid #0f4c81; width: 220px; }
+    .b { margin: 20px;  border: 2px solid #a8261d; width: 220px; }
+    p { font-size: 13px; color: #5c6572; margin: 10px 0 4px; }
+  </style>
+</head>
+<body>
+  <p>padding: 20px — the text sits away from the blue border</p>
+  <div class="a">Hello World</div>
+
+  <p>margin: 20px — the red box sits away from its neighbours</p>
+  <div class="b">Hello World</div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the blue border has air <b>inside</b> it; the red border has air <b>outside</b> it and the text still touches the line. <b>Why:</b> one declaration each, in the same position, and the difference is which side of the border the space lands on. Read the two boxes together and the box model stops being abstract.</span>
+            <span class="ar"><b>ما تراه:</b> الحد الأزرق حوله فراغ <b>من الداخل</b>؛ والحد الأحمر حوله فراغ <b>من الخارج</b> والنص لا يزال يلامس الخط. <b>السبب:</b> تصريح واحد لكل منهما وفي نفس الموضع، والفرق هو أي جهة من الحد تذهب إليها المسافة. اقرأ الصندوقين معاً فيتوقف صندوق العنصر عن أن يكون مجرداً.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Complete box">
+          <div class="demo-bar">
+            <span class="dnum">Example 17</span>
+            <span class="dtitle">The full model: size, padding, border, margin</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Complete box</title>
+  <style>
+    body { font-family: sans-serif; background: #fbfcfd; }
+    div {
+      background-color: orange;
+      width: 200px;
+      height: 100px;
+      padding: 20px;
+      border: 2px solid #0f4c81;
+      margin: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div>Hello World</div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> an orange box with a navy border, air inside and air outside. <b>The arithmetic the exam likes:</b> the content is 200 wide, padding adds 20 + 20, the border adds 2 + 2, so the box the browser paints is <b>244px wide</b> and 144px tall. Margin is outside all of that and does not count as part of the element.</span>
+            <span class="ar"><b>ما تراه:</b> صندوق برتقالي بحد كحلي، وفراغ من الداخل وفراغ من الخارج. <b>الحساب الذي يحبه الامتحان:</b> المحتوى عرضه 200، والحشو يضيف 20 + 20، والحد يضيف 2 + 2، فيكون الصندوق الذي يرسمه المتصفح <b>عرضه 244 بكسل</b> وارتفاعه 144. والهامش خارج كل ذلك ولا يُحسب جزءاً من العنصر.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Product card">
+          <div class="demo-bar">
+            <span class="dnum">Example 18</span>
+            <span class="dtitle">Why it matters: a product card</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Product card</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f6f8; }
+    .card {
+      width: 240px;
+      background: white;
+      border: 1px solid #dde3e9;
+      padding: 16px;
+      margin: 24px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .card p  { margin: 0 0 14px; color: #5c6572; font-size: 14px; }
+    .card button { padding: 8px 14px; border: 0;
+                   background: #0f4c81; color: white; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h3>Wireless Headphones</h3>
+    <p>Over-ear, 30 hours of battery, noise cancelling.</p>
+    <button>Add to cart</button>
+  </div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> a card that looks like a real shop. <b>Why:</b> padding inside the card keeps the text off the border, margin outside keeps the card off the page edge and away from the next card, and the button has its own padding so it is not a tiny target. Every spacing decision here is one of the two properties from this section.</span>
+            <span class="ar"><b>ما تراه:</b> كرت يشبه متجراً حقيقياً. <b>السبب:</b> الحشو داخل الكرت يبعد النص عن الحد، والهامش خارجه يبعده عن حافة الصفحة وعن الكرت التالي، وللزر حشو خاص به كي لا يكون هدفاً صغيراً. كل قرار مسافة هنا هو إحدى الخاصيتين في هذا القسم.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 8 ================= -->
+      <section class="sec" id="s8">
+        <div class="sec-head"><span class="sec-num">8</span>
+          <h2>Fonts and text
+            <span class="ar">الخطوط والنص</span>
+          </h2>
+        </div>
+
+        <p class="en">Text is most of a web page. The font you choose changes readability, user experience, how professional the page looks, accessibility, and even branding — a university site and a game site should not look the same.</p>
+        <p class="ar">النص هو معظم صفحة الويب. الخط الذي تختاره يغيّر سهولة القراءة وتجربة المستخدم ومظهر الاحترافية وإمكانية الوصول، وحتى الهوية — موقع جامعة وموقع لعبة لا يجب أن يبدوا متشابهين.</p>
+
+        <table class="data">
+          <thead>
+            <tr>
+              <th><span class="en">Property</span><span class="ar">الخاصية</span></th>
+              <th><span class="en">What it controls</span><span class="ar">ما تتحكم فيه</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code class="inl">font-family</code></td><td><span class="en">Which font is used</span><span class="ar">أي خط يُستخدم</span></td></tr>
+            <tr><td><code class="inl">font-size</code></td><td><span class="en">How large the text is</span><span class="ar">حجم النص</span></td></tr>
+            <tr><td><code class="inl">font-weight</code></td><td><span class="en">How thick the text is</span><span class="ar">سماكة النص</span></td></tr>
+            <tr><td><code class="inl">color</code></td><td><span class="en">The colour of the text</span><span class="ar">لون النص</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="demo" data-title="font-family">
+          <div class="demo-bar">
+            <span class="dnum">Example 19</span>
+            <span class="dtitle">Three fonts, one sentence</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>font-family</title>
+  <style>
+    p { margin: 0 0 12px; font-size: 18px; }
+    .a { font-family: Arial, sans-serif; }
+    .b { font-family: "Times New Roman", serif; }
+    .c { font-family: "Courier New", monospace; }
+  </style>
+</head>
+<body>
+  <p class="a">Arial: the ocean covers most of the planet.</p>
+  <p class="b">Times New Roman: the ocean covers most of the planet.</p>
+  <p class="c">Courier New: the ocean covers most of the planet.</p>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the same sentence in three different typefaces: no serifs, serifs, and equal-width letters. <b>Why:</b> <code class="inl">font-family</code> names the typeface and the browser draws the letters from that font. Nothing else changed, so the only difference is the shape of the letters.</span>
+            <span class="ar"><b>ما تراه:</b> نفس الجملة بثلاثة خطوط مختلفة: بلا زوائد، وبزوائد، وحروف متساوية العرض. <b>السبب:</b> <code class="inl">font-family</code> تسمّي الخط فيرسم المتصفح الحروف منه. لم يتغيّر شيء آخر، فالفرق الوحيد هو شكل الحروف.</span>
+          </div>
+        </div>
+
+        <h3>Fallback fonts<span class="ar">الخطوط البديلة</span></h3>
+        <p class="en">Not every computer has every font installed. So you give a list: the browser tries the first, and if it is missing, moves to the next, left to right. The last item should always be a <b>generic family</b>, which every browser has.</p>
+        <p class="ar">ليس كل جهاز مثبتاً عليه كل خط. لذلك تعطي قائمة: يجرب المتصفح الأول، وإن لم يجده انتقل إلى التالي من اليسار إلى اليمين. وآخر عنصر يجب أن يكون <b>عائلة عامة</b> موجودة في كل متصفح.</p>
+
+        <div class="demo" data-title="Font fallback">
+          <div class="demo-bar">
+            <span class="dnum">Example 20</span>
+            <span class="dtitle">A font that does not exist falls back</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fallback</title>
+  <style>
+    .missing {
+      font-family: "NoSuchFont", Arial, Helvetica, sans-serif;
+    }
+    .second {
+      font-family: "NoSuchFont", "Courier New", monospace;
+    }
+    p { font-size: 18px; }
+  </style></head>
+<body>
+  <p class="missing">First choice missing, so Arial is used.</p>
+  <p class="second">First choice missing, so Courier New is used.</p>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the first paragraph is in Arial, the second in Courier New — the invented first font is skipped without an error. <b>Why:</b> the list is a priority order, not a set. A missing font is not a bug; the browser quietly takes the next one. That is why a page with no fallback can look broken on another computer.</span>
+            <span class="ar"><b>ما تراه:</b> الفقرة الأولى بخط Arial والثانية بخط Courier New — والخط الأول المختلق تم تجاوزه بلا خطأ. <b>السبب:</b> القائمة ترتيب أولوية وليست مجموعة. الخط المفقود ليس خطأً؛ يأخذ المتصفح التالي بهدوء. لهذا قد تبدو صفحة بلا خط بديل مكسورة على جهاز آخر.</span>
+          </div>
+        </div>
+
+        <table class="data">
+          <caption><span class="en">Generic font families</span><span class="ar">عائلات الخطوط العامة</span></caption>
+          <thead>
+            <tr>
+              <th><span class="en">Family</span><span class="ar">العائلة</span></th>
+              <th><span class="en">Example font</span><span class="ar">مثال</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>serif</td><td><span class="en">Times New Roman</span><span class="ar">Times New Roman</span></td></tr>
+            <tr><td>sans-serif</td><td><span class="en">Arial</span><span class="ar">Arial</span></td></tr>
+            <tr><td>monospace</td><td><span class="en">Courier New</span><span class="ar">Courier New</span></td></tr>
+            <tr><td>cursive</td><td><span class="en">Comic Sans MS</span><span class="ar">Comic Sans MS</span></td></tr>
+            <tr><td>fantasy</td><td><span class="en">Decorative fonts</span><span class="ar">خطوط زخرفية</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="demo" data-title="font-size">
+          <div class="demo-bar">
+            <span class="dnum">Example 21</span>
+            <span class="dtitle">font-size: 14px, 20px, 28px</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>font-size</title>
+  <style>
+    div { font-family: Arial, sans-serif; }
+    .small { font-size: 14px; }
+    .mid   { font-size: 20px; }
+    .big   { font-size: 28px; }
+  </style>
+</head>
+<body>
+  <div class="small">14px: small print</div>
+  <div class="mid">20px: body text</div>
+  <div class="big">28px: a heading</div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> three lines growing in size. <b>Why:</b> <code class="inl">font-size</code> takes a length with a unit, so <code class="inl">px</code> is the unit again. Bigger value, bigger text — and the line height grows with it, because a taller letter needs a taller line.</span>
+            <span class="ar"><b>ما تراه:</b> ثلاثة أسطر يكبر حجمها. <b>السبب:</b> <code class="inl">font-size</code> تأخذ طولاً بوحدة، فالوحدة هنا <code class="inl">px</code> أيضاً. قيمة أكبر فنص أكبر — وارتفاع السطر يكبر معها، لأن الحرف الأطول يحتاج سطراً أطول.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="font-weight">
+          <div class="demo-bar">
+            <span class="dnum">Example 22</span>
+            <span class="dtitle">Normal against bold</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>font-weight</title>
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 20px; }
+    .normal { font-weight: normal; }
+    .bold   { font-weight: bold; }
+    .num    { font-weight: 300; }
+  </style>
+</head>
+<body>
+  <p class="normal">Normal weight</p>
+  <p class="bold">Bold weight</p>
+  <p class="num">Weight 300: thinner</p>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the middle line is visibly thicker. <b>Why:</b> <code class="inl">font-weight</code> changes the stroke thickness of the same font. <code class="inl">bold</code> is a keyword; the numbers go from 100 to 900, and how many of them actually look different depends on the font installed.</span>
+            <span class="ar"><b>ما تراه:</b> السطر الأوسط أسمك بشكل واضح. <b>السبب:</b> <code class="inl">font-weight</code> تغيّر سماكة القلم في نفس الخط. <code class="inl">bold</code> كلمة مفتاحية؛ والأرقام من 100 إلى 900، وعدد ما يظهر منها مختلفاً يعتمد على الخط المثبت.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Combined fonts">
+          <div class="demo-bar">
+            <span class="dnum">Example 23</span>
+            <span class="dtitle">Three font properties on one element only</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Combined</title>
+  <style>
+    div {
+      font-family: Arial, sans-serif;
+      font-size: 28px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div>Hello World</div>
+  <p>Some more text</p>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the div is large, bold Arial; the paragraph stays default. <b>Why:</b> the selector is <code class="inl">div</code>, so the rule reaches every div and nothing else. Three declarations in one block are applied together; the browser does not pick one.</span>
+            <span class="ar"><b>ما تراه:</b> الـ div كبير وعريض بخط Arial، والفقرة كما هي افتراضية. <b>السبب:</b> المحدد هو <code class="inl">div</code>، فالقاعدة تصل كل div ولا شيء غيره. والتصريحات الثلاثة في كتلة واحدة تُطبق معاً؛ المتصفح لا يختار واحداً منها.</span>
+          </div>
+        </div>
+
+        <div class="note">
+          <span class="tag">Best practice</span>
+          <p class="en">Use readable fonts, always give a fallback, avoid too many different fonts on one page, use bold only for emphasis, and choose sizes that keep the page readable.</p>
+          <p class="ar">استخدم خطوطاً سهلة القراءة، واذكر دائماً خطاً بديلاً، وتجنّب كثرة الخطوط في الصفحة، واستخدم العريض للتأكيد فقط، واختر أحجاماً تحافظ على قابلية القراءة.</p>
+        </div>
+      </section>
+
+      <!-- ================= 9 ================= -->
+      <section class="sec" id="s9">
+        <div class="sec-head"><span class="sec-num">9</span>
+          <h2>Borders
+            <span class="ar">الحدود</span>
+          </h2>
+        </div>
+
+        <p class="en">A border is a line drawn around an element. Borders separate sections, highlight important content, organise a page and improve readability. One shorthand property sets all three parts at once.</p>
+        <p class="ar">الحد خط يُرسم حول العنصر. الحدود تفصل الأقسام وتبرز المحتوى المهم وتنظّم الصفحة وتحسّن القراءة. خاصية مختصرة واحدة تضبط الأجزاء الثلاثة معاً.</p>
+
+        <table class="data">
+          <caption><code class="inl">border: 3px solid black;</code></caption>
+          <thead>
+            <tr>
+              <th><span class="en">Value</span><span class="ar">القيمة</span></th>
+              <th><span class="en">Meaning</span><span class="ar">المعنى</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code class="inl">3px</code></td><td><span class="en">Border thickness</span><span class="ar">سماكة الحد</span></td></tr>
+            <tr><td><code class="inl">solid</code></td><td><span class="en">Border style</span><span class="ar">نمط الحد</span></td></tr>
+            <tr><td><code class="inl">black</code></td><td><span class="en">Border colour</span><span class="ar">لون الحد</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="demo" data-title="Border">
+          <div class="demo-bar">
+            <span class="dnum">Example 24</span>
+            <span class="dtitle">border: 3px solid black</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Border</title>
+  <style>
+    div {
+      border: 3px solid black;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div>Hello World</div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> a black frame around the text, 3 pixels thick. <b>Why:</b> three values in one declaration, in the order width, style, colour. Drop the style and nothing appears: a border with a width and a colour but no style is not drawn at all, which is the most common border mistake in exams.</span>
+            <span class="ar"><b>ما تراه:</b> إطار أسود حول النص بسماكة 3 بكسل. <b>السبب:</b> ثلاث قيم في تصريح واحد بترتيب السماكة ثم النمط ثم اللون. احذف النمط فلن يظهر شيء: الحد الذي له سماكة ولون بلا نمط لا يُرسم إطلاقاً، وهذا أشهر خطأ في الامتحانات.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Border styles">
+          <div class="demo-bar">
+            <span class="dnum">Example 25</span>
+            <span class="dtitle">solid, dashed, dotted, double</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Border styles</title>
+  <style>
+    body { font-family: sans-serif; }
+    div {
+      padding: 10px;
+      margin-bottom: 12px;
+      width: 220px;
+      font-size: 14px;
+    }
+    .a { border: 3px solid black; }
+    .b { border: 3px dashed blue; }
+    .c { border: 3px dotted #a8261d; }
+    .d { border: 6px double #0f4c81; }
+  </style>
+</head>
+<body>
+  <div class="a">solid</div>
+  <div class="b">dashed</div>
+  <div class="c">dotted</div>
+  <div class="d">double</div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> four identical boxes with four different line styles. <b>Why:</b> only the style keyword changed. <code class="inl">double</code> needs at least 3px to show two lines, which is why it is drawn at 6px here — a good detail to know if a question shows a double border that looks solid.</span>
+            <span class="ar"><b>ما تراه:</b> أربعة صناديق متطابقة بأربعة أنماط خطوط مختلفة. <b>السبب:</b> تغيّرت كلمة النمط فقط. <code class="inl">double</code> يحتاج 3 بكسل على الأقل ليظهر خطين، ولهذا رُسم هنا بسماكة 6 — تفصيل مفيد إن أظهر السؤال حداً مزدوجاً يبدو مصمتاً.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 10 ================= -->
+      <section class="sec" id="s10">
+        <div class="sec-head"><span class="sec-num">10</span>
+          <h2>Styling tables, and grouping selectors
+            <span class="ar">تنسيق الجداول وتجميع المحددات</span>
+          </h2>
+        </div>
+
+        <p class="en">A table from Lecture 2 works correctly and looks plain. Watch what CSS does to it, step by step, because this sequence is also the best example in the lecture of removing repetition.</p>
+        <p class="ar">جدول المحاضرة الثانية يعمل بشكل صحيح ويبدو باهتاً. شاهد ما تفعله CSS به خطوة بخطوة، لأن هذا التسلسل هو أيضاً أفضل مثال في المحاضرة على إزالة التكرار.</p>
+
+        <div class="demo" data-title="Plain table">
+          <div class="demo-bar">
+            <span class="dnum">Example 26</span>
+            <span class="dtitle">The table with no CSS</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<table>
+  <thead>
+    <tr>
+      <th>Ocean</th>
+      <th>Average Depth</th>
+      <th>Maximum Depth</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pacific Ocean</td>
+      <td>4280 m</td>
+      <td>10911 m</td>
+    </tr>
+    <tr>
+      <td>Atlantic Ocean</td>
+      <td>3646 m</td>
+      <td>8486 m</td>
+    </tr>
+  </tbody>
+</table>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> bold header cells, no borders, and the columns are cramped together. <b>Why:</b> the browser's default table styling gives <code class="inl">th</code> bold text and centring, and nothing else. There is no line to separate one row from the next, so the eye cannot follow a row across.</span>
+            <span class="ar"><b>ما تراه:</b> خلايا رأس عريضة، بلا حدود، والأعمدة متلاصقة. <b>السبب:</b> تنسيق الجدول الافتراضي في المتصفح يعطي <code class="inl">th</code> نصاً عريضاً وتوسيطاً ولا شيء آخر. لا يوجد خط يفصل صفاً عن التالي، فالعين لا تستطيع متابعة الصف.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Table border">
+          <div class="demo-bar">
+            <span class="dnum">Example 27</span>
+            <span class="dtitle">A border on the table only</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Table border</title>
+  <style>
+    table { border: 1px solid black; }
+  </style>
+</head>
+<body>
+  <table>
+    <thead>
+      <tr><th>Ocean</th><th>Average Depth</th><th>Maximum Depth</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Pacific Ocean</td><td>4280 m</td><td>10911 m</td></tr>
+      <tr><td>Atlantic Ocean</td><td>3646 m</td><td>8486 m</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> one rectangle around the whole table and still no lines between the cells. <b>Why:</b> the selector is <code class="inl">table</code>, so the border belongs to the table box. The cells are separate boxes inside it, and no rule has reached them.</span>
+            <span class="ar"><b>ما تراه:</b> مستطيل واحد حول الجدول كله ولا خطوط بين الخلايا. <b>السبب:</b> المحدد هو <code class="inl">table</code>، فالحد يخص صندوق الجدول. والخلايا صناديق منفصلة بداخله لم تصلها أي قاعدة.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Cell borders">
+          <div class="demo-bar">
+            <span class="dnum">Example 28</span>
+            <span class="dtitle">Borders on td and th, written twice</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cell borders</title>
+  <style>
+    table { border: 1px solid black; }
+    td { border: 1px solid black; }
+    th { border: 1px solid black; }
+  </style>
+</head>
+<body>
+  <table>
+    <thead>
+      <tr><th>Ocean</th><th>Average Depth</th><th>Maximum Depth</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Pacific Ocean</td><td>4280 m</td><td>10911 m</td></tr>
+      <tr><td>Atlantic Ocean</td><td>3646 m</td><td>8486 m</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> every cell now has a border, and the table is finally readable. <b>Why this is a problem:</b> the same declaration <code class="inl">border: 1px solid black;</code> is written three times. Changing black to blue means three edits, and the exam question writes exactly this before asking you to refactor it.</span>
+            <span class="ar"><b>ما تراه:</b> كل خلية لها حد الآن، والجدول صار مقروءاً. <b>ولماذا هذا مشكلة:</b> التصريح نفسه <code class="inl">border: 1px solid black;</code> مكتوب ثلاث مرات. تغيير الأسود إلى أزرق يعني ثلاثة تعديلات، وسؤال الامتحان يكتب هذا بالضبط ثم يطلب منك إعادة كتابته.</span>
+          </div>
+        </div>
+
+        <h3>Grouping selectors<span class="ar">تجميع المحددات</span></h3>
+        <p class="en">CSS lets one rule carry several selectors, separated by commas. Everything after the comma gets the same declarations. The syntax is <code class="inl">selector1, selector2 { ... }</code>.</p>
+        <p class="ar">CSS تسمح لقاعدة واحدة بحمل عدة محددات تفصلها فواصل. كل ما بعد الفاصلة يأخذ نفس التصريحات. الصيغة <code class="inl">selector1, selector2 { ... }</code>.</p>
+
+        <div class="demo" data-title="Grouped selectors">
+          <div class="demo-bar">
+            <span class="dnum">Example 29</span>
+            <span class="dtitle">One rule instead of three</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Grouped selectors</title>
+  <style>
+    table, td, th {
+      border: 1px solid black;
+    }
+  </style>
+</head>
+<body>
+  <table>
+    <thead>
+      <tr><th>Ocean</th><th>Average Depth</th><th>Maximum Depth</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Pacific Ocean</td><td>4280 m</td><td>10911 m</td></tr>
+      <tr><td>Atlantic Ocean</td><td>3646 m</td><td>8486 m</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the same borders as Example 28, from one rule, and now the table also shows <b>double lines</b> between cells. <b>Why the double lines:</b> each cell draws its own four borders and so does the table, and they sit next to each other. Two separate lines, not one. The next example fixes exactly that.</span>
+            <span class="ar"><b>ما تراه:</b> نفس حدود المثال 28 من قاعدة واحدة، والآن يظهر في الجدول <b>خطوط مزدوجة</b> بين الخلايا. <b>سبب الخطوط المزدوجة:</b> كل خلية ترسم حدودها الأربعة وكذلك الجدول، فتقع بجوار بعضها. خطان منفصلان لا خط واحد. المثال التالي يعالج هذا بالضبط.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="border-collapse">
+          <div class="demo-bar">
+            <span class="dnum">Example 30</span>
+            <span class="dtitle">border-collapse: before and after</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>border-collapse</title>
+  <style>
+    body { font-family: sans-serif; font-size: 13px; }
+    table { border: 1px solid black; margin-bottom: 22px; }
+    td, th { border: 1px solid black; }
+    .fixed { border-collapse: collapse; }
+  </style>
+</head>
+<body>
+  <p>separate (the default)</p>
+  <table>
+    <tr><th>Ocean</th><th>Average Depth</th></tr>
+    <tr><td>Pacific Ocean</td><td>4280 m</td></tr>
+    <tr><td>Atlantic Ocean</td><td>3646 m</td></tr>
+  </table>
+
+  <p>border-collapse: collapse</p>
+  <table class="fixed">
+    <tr><th>Ocean</th><th>Average Depth</th></tr>
+    <tr><td>Pacific Ocean</td><td>4280 m</td></tr>
+    <tr><td>Atlantic Ocean</td><td>3646 m</td></tr>
+  </table>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the first table has two lines between every pair of cells; the second has one. <b>Why:</b> <code class="inl">border-collapse: collapse</code> tells the browser to merge adjacent borders into a single line instead of drawing both. This is the property that makes a table look like a modern site rather than a 1998 page.</span>
+            <span class="ar"><b>ما تراه:</b> الجدول الأول فيه خطان بين كل خليتين، والثاني خط واحد. <b>السبب:</b> <code class="inl">border-collapse: collapse</code> تخبر المتصفح بدمج الحدود المتجاورة في خط واحد بدل رسمها جميعاً. هذه هي الخاصية التي تجعل الجدول يبدو كموقع حديث لا كصفحة قديمة.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Table padding">
+          <div class="demo-bar">
+            <span class="dnum">Example 31</span>
+            <span class="dtitle">Padding inside the cells</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cell padding</title>
+  <style>
+    table { border-collapse: collapse; }
+    table, td, th { border: 1px solid black; }
+    td, th { padding: 8px; }
+  </style>
+</head>
+<body>
+  <table>
+    <thead>
+      <tr><th>Ocean</th><th>Average Depth</th><th>Maximum Depth</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Pacific Ocean</td><td>4280 m</td><td>10911 m</td></tr>
+      <tr><td>Atlantic Ocean</td><td>3646 m</td><td>8486 m</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the text no longer touches the lines; each cell has air around its content. <b>Why:</b> <code class="inl">padding</code> from section 7, applied to cells. With collapsed borders the lines are already single, so the only thing left to fix was the crowding.</span>
+            <span class="ar"><b>ما تراه:</b> النص لم يعد يلامس الخطوط؛ في كل خلية فراغ حول محتواها. <b>السبب:</b> <code class="inl">padding</code> من القسم 7 مطبّقاً على الخلايا. مع الحدود المدمجة أصبحت الخطوط مفردة، فلم يبق إلا معالجة الازدحام.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Complete table CSS">
+          <div class="demo-bar">
+            <span class="dnum">Example 32</span>
+            <span class="dtitle">The complete stylesheet</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Complete table</title>
+  <style>
+    table {
+      border-collapse: collapse;
+    }
+    table, td, th {
+      border: 1px solid black;
+    }
+    td, th {
+      padding: 6px 10px;
+      text-align: left;
+    }
+    th {
+      background-color: #f1f4f7;
+    }
+  </style>
+</head>
+<body>
+  <table>
+    <thead>
+      <tr><th>Ocean</th><th>Average Depth</th><th>Maximum Depth</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Pacific Ocean</td><td>4280 m</td><td>10911 m</td></tr>
+      <tr><td>Atlantic Ocean</td><td>3646 m</td><td>8486 m</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> a clean table with single lines, padded cells and a tinted header. <b>Why:</b> four rules, each doing one job, and no declaration written twice. This is the shape a good answer takes: collapse the borders, group the border rule, group the padding, then style the header separately.</span>
+            <span class="ar"><b>ما تراه:</b> جدول نظيف بخطوط مفردة وخلايا مبطّنة ورأس ملوّن. <b>السبب:</b> أربع قواعد، كل واحدة تؤدي مهمة، ولا تصريح مكرّر. هذا شكل الإجابة الجيدة: ادمج الحدود، ثم جمّع قاعدة الحدود، ثم جمّع الحشو، ثم نسّق الرأس وحده.</span>
+          </div>
+        </div>
+
+        <div class="note">
+          <span class="tag">Exam point</span>
+          <p class="en">"The table shows double borders" has one answer: <code class="inl">border-collapse: collapse</code> on the table. "The text touches the cell edge" has one answer: <code class="inl">padding</code> on <code class="inl">td, th</code>.</p>
+          <p class="ar">"الجدول يظهر بحدود مزدوجة" لها إجابة واحدة: <code class="inl">border-collapse: collapse</code> على الجدول. "النص يلامس حافة الخلية" لها إجابة واحدة: <code class="inl">padding</code> على <code class="inl">td, th</code>.</p>
+        </div>
+      </section>
+
+      <!-- ================= 11 ================= -->
+      <section class="sec" id="s11">
+        <div class="sec-head"><span class="sec-num">11</span>
+          <h2>Selectors: element, ID, class
+            <span class="ar">المحددات: عنصر، ID، class</span>
+          </h2>
+        </div>
+
+        <p class="en">A selector identifies which HTML elements should be styled. Everything in this lecture so far used <code class="inl">h1</code> or <code class="inl">table</code>: the selector was a tag name. This section adds the two other selectors the course uses, and the rule that decides who wins when they disagree.</p>
+        <p class="ar">المحدد يحدد أي عناصر HTML تُنسّق. كل ما سبق في هذه المحاضرة استخدم <code class="inl">h1</code> أو <code class="inl">table</code>: المحدد كان اسم وسم. هذا القسم يضيف المحددين الآخرين المستخدمين في المقرر، والقاعدة التي تحدد الفائز عند التعارض.</p>
+
+        <table class="data">
+          <thead>
+            <tr>
+              <th><span class="en">Selector</span><span class="ar">المحدد</span></th>
+              <th><span class="en">Styles</span><span class="ar">ينسّق</span></th>
+              <th><span class="en">Written as</span><span class="ar">يُكتب</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code class="inl">h1</code></td><td><span class="en">all h1 headings</span><span class="ar">كل عناوين h1</span></td><td><span class="en">tag name</span><span class="ar">اسم الوسم</span></td></tr>
+            <tr><td><code class="inl">div</code></td><td><span class="en">all div elements</span><span class="ar">كل عناصر div</span></td><td><span class="en">tag name</span><span class="ar">اسم الوسم</span></td></tr>
+            <tr><td><code class="inl">table</code></td><td><span class="en">all tables</span><span class="ar">كل الجداول</span></td><td><span class="en">tag name</span><span class="ar">اسم الوسم</span></td></tr>
+            <tr><td><code class="inl">td, th</code></td><td><span class="en">both cell types</span><span class="ar">نوعي الخلايا</span></td><td><span class="en">grouped, comma</span><span class="ar">مجمّعة بفاصلة</span></td></tr>
+            <tr><td><code class="inl">#foo</code></td><td><span class="en">the one element with id="foo"</span><span class="ar">العنصر الوحيد صاحب id="foo"</span></td><td><span class="en">hash</span><span class="ar">إشارة #</span></td></tr>
+            <tr><td><code class="inl">.important</code></td><td><span class="en">every element with class="important"</span><span class="ar">كل عنصر يحمل class="important"</span></td><td><span class="en">dot</span><span class="ar">نقطة</span></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Element selector<span class="ar">محدد العنصر</span></h3>
+
+        <div class="demo" data-title="Element selector">
+          <div class="demo-bar">
+            <span class="dnum">Example 33</span>
+            <span class="dtitle">h1 reaches all three headings</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Element selector</title>
+  <style>
+    h1 { color: blue; }
+  </style>
+</head>
+<body>
+  <h1>Heading 1</h1>
+  <h1>Heading 2</h1>
+  <h1>Heading 3</h1>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> all three headings blue. <b>Why:</b> an element selector matches every element with that tag name, wherever it is on the page. It cannot pick one of them.</span>
+            <span class="ar"><b>ما تراه:</b> العناوين الثلاثة زرقاء. <b>السبب:</b> محدد العنصر يطابق كل عنصر بهذا الاسم في أي مكان في الصفحة. ولا يستطيع اختيار واحد منها.</span>
+          </div>
+        </div>
+
+        <p class="en">Now the new requirement: Heading 1 blue, Heading 2 and 3 default. The element selector cannot do it, and inline CSS would mix HTML and CSS together again. What is needed is a way to name one element.</p>
+        <p class="ar">المطلب الجديد: العنوان 1 أزرق، والعنوانان 2 و3 كما هما. محدد العنصر لا يستطيع، وCSS المضمّنة ستخلط HTML بـ CSS مرة أخرى. المطلوب طريقة لتسمية عنصر واحد.</p>
+
+        <h3>The ID selector<span class="ar">محدد ID</span></h3>
+        <p class="en">An ID is a unique name given to <b>one</b> element with the <code class="inl">id</code> attribute. CSS selects it with a hash: <code class="inl">#foo</code>.</p>
+        <p class="ar">الـ ID اسم فريد يُعطى <b>لعصر واحد</b> بخاصية <code class="inl">id</code>. وCSS تختاره بإشارة #: <code class="inl">#foo</code>.</p>
+
+        <div class="demo" data-title="ID selector">
+          <div class="demo-bar">
+            <span class="dnum">Example 34</span>
+            <span class="dtitle">#foo reaches one heading only</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ID selector</title>
+  <style>
+    #foo { color: blue; }
+  </style>
+</head>
+<body>
+  <h1 id="foo">Heading 1</h1>
+  <h1>Heading 2</h1>
+  <h1>Heading 3</h1>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> only the first heading is blue. <b>Why:</b> <code class="inl">#foo</code> matches the element whose <code class="inl">id</code> is <code class="inl">foo</code>, and an ID is unique, so exactly one element can match. The other two headings have no id and no rule for their tag, so they keep the default.</span>
+            <span class="ar"><b>ما تراه:</b> العنوان الأول وحده أزرق. <b>السبب:</b> <code class="inl">#foo</code> تطابق العنصر الذي <code class="inl">id</code> الخاص به <code class="inl">foo</code>، والـ ID فريد، فيطابق عنصراً واحداً فقط. والعنوانان الآخران بلا id وبلا قاعدة لوسمهما، فيبقيان على الافتراضي.</span>
+          </div>
+        </div>
+
+        <div class="warn">
+          <span class="tag">Rule</span>
+          <p class="en">An ID must be unique on the page. <code class="inl">&lt;h1 id="title"&gt;</code> and <code class="inl">&lt;h2 id="title"&gt;</code> in the same document is invalid HTML and can produce unexpected behaviour. If you find yourself needing the same ID twice, you need a class.</p>
+          <p class="ar">الـ ID يجب أن يكون فريداً في الصفحة. وجود <code class="inl">&lt;h1 id="title"&gt;</code> و<code class="inl">&lt;h2 id="title"&gt;</code> في نفس المستند HTML غير صحيح وقد يسبب سلوكاً غير متوقع. إن احتجت نفس الـ ID مرتين فأنت تحتاج class.</p>
+        </div>
+
+        <div class="demo" data-title="Two IDs">
+          <div class="demo-bar">
+            <span class="dnum">Example 35</span>
+            <span class="dtitle">Two IDs, two different colours</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Two IDs</title>
+  <style>
+    #foo { color: blue; }
+    #bar { color: red; }
+  </style>
+</head>
+<body>
+  <h1 id="foo">Heading 1</h1>
+  <h1 id="bar">Heading 2</h1>
+  <h1>Heading 3</h1>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> blue, red, default. <b>Why:</b> each ID has its own rule, and each rule reaches exactly one element. This works — but if the third heading also needed blue, you would be writing a third rule. That repetition is what classes exist to remove.</span>
+            <span class="ar"><b>ما تراه:</b> أزرق، أحمر، افتراضي. <b>السبب:</b> لكل ID قاعدته، وكل قاعدة تصل عنصراً واحداً. هذا يعمل — لكن لو احتاج العنوان الثالث الأزرق أيضاً لكنت تكتب قاعدة ثالثة. هذا التكرار هو ما وُجدت class لإزالته.</span>
+          </div>
+        </div>
+
+        <h3>The class selector<span class="ar">محدد class</span></h3>
+        <p class="en">A class is a name that can be shared by many elements. It does not have to be unique. Think of it as a team: every member of the team gets the team's styling. CSS selects it with a dot: <code class="inl">.important</code>.</p>
+        <p class="ar">الـ class اسم يمكن أن تشترك فيه عناصر كثيرة، ولا يجب أن يكون فريداً. تخيّله فريقاً: كل أعضاء الفريق يأخذون تنسيق الفريق. وCSS تختاره بنقطة: <code class="inl">.important</code>.</p>
+
+        <div class="demo" data-title="Class selector">
+          <div class="demo-bar">
+            <span class="dnum">Example 36</span>
+            <span class="dtitle">One class, two headings</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Class selector</title>
+  <style>
+    .important { color: blue; }
+  </style>
+</head>
+<body>
+  <h1 class="important">Heading 1</h1>
+  <h1 class="important">Heading 2</h1>
+  <h1>Heading 3</h1>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> headings 1 and 2 blue, heading 3 default — from <b>one</b> rule. <b>Why:</b> <code class="inl">.important</code> matches every element carrying that class name, however many there are. A class is the selector that expresses "these belong together".</span>
+            <span class="ar"><b>ما تراه:</b> العنوانان 1 و2 أزرقان والعنوان 3 افتراضي — من قاعدة <b>واحدة</b>. <b>السبب:</b> <code class="inl">.important</code> تطابق كل عنصر يحمل اسم هذا الـ class، أياً كان عدده. الـ class هي المحدد الذي يعبّر عن "هؤلاء ينتمون معاً".</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="ID vs class">
+          <div class="demo-bar">
+            <span class="dnum">Example 37</span>
+            <span class="dtitle">Same result, two ways</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ID vs class</title>
+  <style>
+    h2 { font-size: 15px; color: #5c6572; margin: 18px 0 4px; }
+    /* with IDs: one rule per element */
+    #a { color: blue; }
+    #b { color: blue; }
+    /* with one class: one rule for both */
+    .blue { color: blue; }
+  </style>
+</head>
+<body>
+  <h2>With two IDs</h2>
+  <h1 id="a">Heading 1</h1>
+  <h1 id="b">Heading 2</h1>
+
+  <h2>With one class</h2>
+  <h1 class="blue">Heading 1</h1>
+  <h1 class="blue">Heading 2</h1>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> two identical pairs of blue headings. <b>The difference is in the stylesheet:</b> the first pair needed two rules, the second needed one. The screen cannot tell them apart; maintenance can. That is the whole argument for classes.</span>
+            <span class="ar"><b>ما تراه:</b> زوجان متطابقان من العناوين الزرقاء. <b>الفرق في ورقة التنسيق:</b> الزوج الأول احتاج قاعدتين، والثاني قاعدة واحدة. الشاشة لا تفرّق بينهما؛ الصيانة تفرّق. هذا هو الحجة كلها لصالح class.</span>
+          </div>
+        </div>
+
+        <table class="data">
+          <thead>
+            <tr>
+              <th><span class="en">ID</span><span class="ar">ID</span></th>
+              <th><span class="en">Class</span><span class="ar">Class</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="en">Unique</span><span class="ar">فريد</span></td><td><span class="en">Shared by multiple elements</span><span class="ar">مشترك بين عناصر كثيرة</span></td></tr>
+            <tr><td><span class="en">Uses the <code class="inl">id</code> attribute</span><span class="ar">يستخدم خاصية <code class="inl">id</code></span></td><td><span class="en">Uses the <code class="inl">class</code> attribute</span><span class="ar">يستخدم خاصية <code class="inl">class</code></span></td></tr>
+            <tr><td><span class="en">CSS uses <code class="inl">#</code></span><span class="ar">CSS تستخدم <code class="inl">#</code></span></td><td><span class="en">CSS uses <code class="inl">.</code></span><span class="ar">CSS تستخدم <code class="inl">.</code></span></td></tr>
+            <tr><td><span class="en">For one specific element</span><span class="ar">لعنصر واحد محدد</span></td><td><span class="en">For groups of elements</span><span class="ar">لمجموعات من العناصر</span></td></tr>
+          </tbody>
+        </table>
+
+        <h3>Both on one element, and who wins<span class="ar">الاثنان على عنصر واحد، ومن يفوز</span></h3>
+        <p class="en">An element can carry an ID and a class at once. When more than one rule applies, this is the cascade: an ID rule beats a class rule, a class rule beats a tag rule, and an inline style beats all three. Order in the file only decides between rules of the same kind.</p>
+        <p class="ar">يمكن أن يحمل العنصر ID وclass معاً. وعندما تنطبق أكثر من قاعدة، هذه هي الـ cascade: قاعدة الـ ID تتغلب على قاعدة الـ class، وقاعدة الـ class تتغلب على قاعدة الوسم، والتنسيق المضمّن يتغلب على الثلاثة. وترتيب القواعد في الملف يحكم فقط بين قواعد من نفس النوع.</p>
+
+        <div class="demo" data-title="The cascade">
+          <div class="demo-bar">
+            <span class="dnum">Example 38</span>
+            <span class="dtitle">Four rules on one element</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cascade</title>
+  <style>
+    h1        { color: green;  }   /* tag      */
+    .note     { color: orange; }   /* class    */
+    #special  { color: purple; }   /* id       */
+    body { font-family: sans-serif; font-size: 14px; }
+    p { color: #5c6572; margin: 4px 0 14px; }
+  </style>
+</head>
+<body>
+  <p>tag rule only</p>
+  <h1>Green</h1>
+
+  <p>tag + class</p>
+  <h1 class="note">Orange</h1>
+
+  <p>tag + class + id</p>
+  <h1 id="special" class="note">Purple</h1>
+
+  <p>tag + class + id + inline style</p>
+  <h1 id="special2" class="note" style="color: #a8261d;">Dark red</h1>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> four headings, four winners: green, orange, purple, dark red. <b>Why:</b> each heading is hit by more rules than the one before, and the stronger rule wins: id over class over tag, inline over all. This is what the word <b>cascading</b> in the title means. If a question shows two rules that both apply, ask which selector is stronger before you read the colours.</span>
+            <span class="ar"><b>ما تراه:</b> أربعة عناوين وأربعة فائزين: أخضر، برتقالي، بنفسجي، أحمر غامق. <b>السبب:</b> كل عنوان تصيبه قواعد أكثر من سابقه، والأقوى يفوز: الـ id على الـ class على الوسم، والمضمّن على الجميع. هذا معنى كلمة <b>cascading</b> في العنوان. إن أظهر السؤال قاعدتين تنطبقان معاً، فاسأل أي محدد أقوى قبل أن تقرأ الألوان.</span>
+          </div>
+        </div>
+
+        <div class="cmp2">
+          <div class="col bad">
+            <h5><span class="en">Avoid</span><span class="ar">تجنّب</span></h5>
+            <p><code class="inl">id="foo"</code>, <code class="inl">id="abc"</code>, <code class="inl">id="test123"</code></p>
+            <p class="en">Names that say nothing. Six months later nobody knows what foo was.</p>
+            <p class="ar">أسماء لا تقول شيئاً. بعد ستة أشهر لن يعرف أحد ما كان foo.</p>
+          </div>
+          <div class="col good">
+            <h5><span class="en">Use</span><span class="ar">استخدم</span></h5>
+            <p><code class="inl">id="mainTitle"</code>, <code class="inl">id="studentName"</code>, <code class="inl">id="loginButton"</code></p>
+            <p class="en">Names that describe the role. The same rule applies to classes: <code class="inl">.important</code>, <code class="inl">.warning</code>, <code class="inl">.button</code>, <code class="inl">.student</code>.</p>
+            <p class="ar">أسماء تصف الدور. ونفس القاعدة للـ class: <code class="inl">.important</code>، <code class="inl">.warning</code>، <code class="inl">.button</code>، <code class="inl">.student</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 12 ================= -->
+      <section class="sec" id="s12">
+        <div class="sec-head"><span class="sec-num">12</span>
+          <h2>Exam-style practice
+            <span class="ar">تمارين على نمط الامتحان</span>
+          </h2>
+        </div>
+
+        <p class="en">Four questions in the style of the quiz papers: read the code, say what the browser does, find the fault, and rewrite the fix. Every one runs live, so you can check your answer against the page instead of trusting it.</p>
+        <p class="ar">أربعة أسئلة على نمط أوراق الكويز: اقرأ الكود، قل ماذا يفعل المتصفح، حدد الخطأ، وأعد كتابة التصحيح. كلها تعمل فعلياً، فتتحقق من إجابتك على الصفحة بدل أن تثق بها.</p>
+
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 1 · which rule wins</span><span class="ar">تمرين ١ · أي قاعدة تفوز</span></div>
+            <h4><span class="en">The heading that refuses to be blue</span><span class="ar">العنوان الذي يرفض أن يصبح أزرق</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">Consider the following page. The student expected the heading to be blue and wrote two rules to make sure of it.</p>
+            <p class="ar">انظر إلى الصفحة التالية. الطالب توقع أن يكون العنوان أزرق، وكتب قاعدتين ليضمن ذلك.</p>
+
+            <div class="demo" data-title="Which wins">
+              <div class="demo-bar">
+                <span class="dnum">Question</span>
+                <span class="dtitle">Two rules, one element</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + CSS</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Which rule wins</title>
+  <style>
+    h1 { color: green; }
+    #title { color: blue; }
+  </style>
+</head>
+<body>
+  <h1 id="title">Welcome</h1>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> the heading is blue, not green. <b>Why:</b> both rules match the same element, so the cascade decides. An ID selector is stronger than a tag selector, so <code class="inl">#title</code> wins even though <code class="inl">h1</code> is written first.</span>
+                <span class="ar"><b>ما تراه:</b> العنوان أزرق لا أخضر. <b>السبب:</b> القاعدتان تطابقان نفس العنصر، فتحكم الـ cascade. محدد الـ ID أقوى من محدد الوسم، فتفوز <code class="inl">#title</code> مع أن <code class="inl">h1</code> مكتوب أولاً.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Which statement correctly describes the result?</span><span class="ar"><b>١.</b> أي عبارة تصف النتيجة بشكل صحيح؟</span></p>
+            <ul class="en">
+              <li>A. The heading is green, because the first rule is applied first.</li>
+              <li>B. The heading is blue, because an ID selector has priority over a tag selector.</li>
+              <li>C. The heading is green, because <code class="inl">h1</code> is more specific than <code class="inl">#title</code>.</li>
+              <li>D. The heading is black, because two rules on one element cancel out.</li>
+            </ul>
+            <ul class="ar">
+              <li>أ. العنوان أخضر لأن القاعدة الأولى تُطبّق أولاً.</li>
+              <li>ب. العنوان أزرق لأن محدد الـ ID له أولوية على محدد الوسم.</li>
+              <li>ج. العنوان أخضر لأن <code class="inl">h1</code> أكثر تحديداً من <code class="inl">#title</code>.</li>
+              <li>د. العنوان أسود لأن قاعدتين على عنصر واحد تلغيان بعضهما.</li>
+            </ul>
+
+            <button class="reveal" type="button" data-target="#a1" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a1">
+              <h5><span class="en">Answer: B</span><span class="ar">الإجابة: ب</span></h5>
+              <p class="en">The order of the rules in the file does not decide between an ID and a tag. Strength does: inline style beats ID beats class beats tag. The green rule is not deleted; it is overruled. If the ID rule were removed, the heading would turn green again.</p>
+              <p class="ar">ترتيب القواعد في الملف لا يحكم بين ID ووسم، بل القوة: المضمّن أقوى من ID، وID أقوى من class، وclass أقوى من الوسم. القاعدة الخضراء لم تُحذف بل غُلب عليها. لو حذفت قاعدة الـ ID لعاد العنوان أخضر.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 2 · find the bug</span><span class="ar">تمرين ٢ · اكتشف الخطأ</span></div>
+            <h4><span class="en">The stylesheet that dies on the first line</span><span class="ar">ورقة التنسيق التي تموت في أول سطر</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">A student wrote this stylesheet. The heading is styled, but the paragraph is not red and the div is invisible.</p>
+            <p class="ar">كتب الطالب ورقة التنسيق هذه. العنوان منسّق، لكن الفقرة ليست حمراء والـ div غير مرئي.</p>
+
+            <div class="demo" data-title="Broken CSS">
+              <div class="demo-bar">
+                <span class="dnum">Buggy</span>
+                <span class="dtitle">Every rule after the fault is ignored</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + CSS</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Broken CSS</title>
+  <style>
+    h1 {
+      color: blue;
+      text-align: center;
+
+    p {
+      color: red;
+    }
+
+    div {
+      background-color: orange;
+      width: 100px;
+      height: 40px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Welcome</h1>
+  <p>Hello World</p>
+  <div></div>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> the heading is blue and centred, because its own rule came first and its declarations are valid. The paragraph is black, not red, and the div has no background and no size. <b>Why:</b> the <code class="inl">h1</code> block is never closed. The browser keeps reading and swallows every following rule as part of that open block, so <code class="inl">p</code> and <code class="inl">div</code> never exist as rules at all. One missing brace, two dead rules.</span>
+                <span class="ar"><b>ما تراه:</b> العنوان أزرق وفي الوسط لأن قاعدته جاءت أولاً وتصريحاتها صحيحة. والفقرة سوداء لا حمراء، والـ div بلا خلفية وبلا حجم. <b>السبب:</b> كتلة <code class="inl">h1</code> لم تُغلق. المتصفح يكمل القراءة ويبتلع كل قاعدة تالية كجزء من الكتلة المفتوحة، فلا توجد قاعدة <code class="inl">p</code> ولا <code class="inl">div</code> إطلاقاً. قوس واحد مفقود وقاعدتان ميتتان.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Identify the problem in the CSS and explain why it occurs.</span><span class="ar"><b>١.</b> حدد المشكلة في CSS واشرح لماذا تحدث.</span></p>
+            <p class="ex-q"><span class="en"><b>2.</b> Rewrite the CSS with the problem fixed.</span><span class="ar"><b>٢.</b> أعد كتابة CSS بعد إصلاح المشكلة.</span></p>
+
+            <button class="reveal" type="button" data-target="#a2" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a2">
+              <h5><span class="en">The problem</span><span class="ar">المشكلة</span></h5>
+              <p class="en">The <code class="inl">h1</code> rule opens with <code class="inl">{</code> and is missing its closing <code class="inl">}</code>. CSS does not throw an error to the page; it recovers by treating everything that follows as still inside the open block. The heading's own two declarations are fine and are applied. Then the browser reads <code class="inl">p { color: red; }</code> as a declaration inside the h1 block, cannot make sense of it, and skips forward to the next brace it can match — which takes the <code class="inl">div</code> rule with it.</p>
+              <p class="ar">قاعدة <code class="inl">h1</code> تفتح بـ <code class="inl">{</code> وينقصها الإغلاق <code class="inl">}</code>. CSS لا ترمي خطأً إلى الصفحة، بل تتعافى باعتبار كل ما يلي داخل الكتلة المفتوحة. تصريحا العنوان صحيحان ويُطبّقان. ثم يقرأ المتصفح <code class="inl">p { color: red; }</code> كتصريح داخل كتلة h1، فلا يفهمه، ويتجاوزه إلى أول قوس يمكن مطابقته — فيأخذ معه قاعدة <code class="inl">div</code>.</p>
+              <h5><span class="en">The fix</span><span class="ar">التصحيح</span></h5>
+              <p class="en">Close the block before the next selector:</p>
+              <p class="ar">أغلق الكتلة قبل المحدد التالي:</p>
+              <pre style="background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;font-size:12.8px">h1 {
+  color: blue;
+  text-align: center;
+}
+
+p {
+  color: red;
+}
+
+div {
+  background-color: orange;
+  width: 100px;
+  height: 40px;
+}</pre>
+              <p class="en">Habit that prevents this: after typing <code class="inl">{</code>, type <code class="inl">}</code> immediately and then fill the inside.</p>
+              <p class="ar">عادة تمنع هذا: بعد كتابة <code class="inl">{</code> اكتب <code class="inl">}</code> فوراً ثم املأ ما بينهما.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 3 · refactor</span><span class="ar">تمرين ٣ · إعادة الكتابة</span></div>
+            <h4><span class="en">Three rules that say the same thing</span><span class="ar">ثلاث قواعد تقول الشيء نفسه</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">This stylesheet works, and it repeats itself. Rewrite it so that no declaration appears twice, and so that changing the border colour would be a one-line edit.</p>
+            <p class="ar">ورقة التنسيق هذه تعمل، وتكرّر نفسها. أعد كتابتها بحيث لا يتكرر أي تصريح، ويكون تغيير لون الحد تعديلاً في سطر واحد.</p>
+
+            <div class="demo" data-title="Repeated rules">
+              <div class="demo-bar">
+                <span class="dnum">Before</span>
+                <span class="dtitle">The duplicated version</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + CSS</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Repeated rules</title>
+  <style>
+    table {
+      border: 1px solid black;
+      border-collapse: collapse;
+    }
+    td {
+      border: 1px solid black;
+      padding: 6px;
+    }
+    th {
+      border: 1px solid black;
+      padding: 6px;
+    }
+  </style>
+</head>
+<body>
+  <table>
+    <tr><th>Ocean</th><th>Average Depth</th></tr>
+    <tr><td>Pacific Ocean</td><td>4280 m</td></tr>
+    <tr><td>Atlantic Ocean</td><td>3646 m</td></tr>
+  </table>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> a correct table. <b>What the marker sees:</b> <code class="inl">border: 1px solid black;</code> three times and <code class="inl">padding: 6px;</code> twice. Refactoring this is worth two marks and takes one line.</span>
+                <span class="ar"><b>ما تراه:</b> جدول صحيح. <b>وما يراه المصحح:</b> <code class="inl">border: 1px solid black;</code> ثلاث مرات و<code class="inl">padding: 6px;</code> مرتين. إعادة كتابة هذا تستحق درجتين وتكلف سطراً واحداً.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Rewrite the CSS using grouped selectors.</span><span class="ar"><b>١.</b> أعد كتابة CSS باستخدام المحددات المجمّعة.</span></p>
+
+            <button class="reveal" type="button" data-target="#a3" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a3">
+              <h5><span class="en">The refactored stylesheet</span><span class="ar">ورقة التنسيق بعد إعادة الكتابة</span></h5>
+              <pre style="background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;font-size:12.8px">table {
+  border-collapse: collapse;
+}
+
+table, td, th {
+  border: 1px solid black;
+}
+
+td, th {
+  padding: 6px;
+}</pre>
+              <p class="en">Three rules instead of three plus two, each declaration written once. Changing black to blue is now one edit in one place. The table is identical on screen, which is the test of a good refactor: the output does not move.</p>
+              <p class="ar">ثلاث قواعد بدل ثلاث زائد اثنتين، وكل تصريح مكتوب مرة واحدة. تغيير الأسود إلى أزرق صار تعديلاً واحداً في مكان واحد. والجدول مطابق على الشاشة، وهذا اختبار إعادة الكتابة الجيدة: الناتج لا يتحرك.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 4 · the box model</span><span class="ar">تمرين ٤ · صندوق العنصر</span></div>
+            <h4><span class="en">How wide is the box really</span><span class="ar">ما عرض الصندوق فعلاً</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">Consider this rule. The developer says the box is 300 pixels wide.</p>
+            <p class="ar">انظر إلى هذه القاعدة. يقول المطوّر إن عرض الصندوق 300 بكسل.</p>
+            <pre style="background:var(--code-bg);border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;font-size:12.8px">div {
+  width: 300px;
+  padding: 10px;
+  border: 2px solid black;
+  margin: 20px;
+}</pre>
+
+            <div class="demo" data-title="Box width">
+              <div class="demo-bar">
+                <span class="dnum">Check</span>
+                <span class="dtitle">Run it and measure the orange box</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + CSS</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Box width</title>
+  <style>
+    body { font-family: sans-serif; background: #fbfcfd; }
+    div {
+      width: 300px;
+      padding: 10px;
+      border: 2px solid black;
+      margin: 20px;
+      background-color: orange;
+    }
+  </style>
+</head>
+<body>
+  <div>How wide am I?</div>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> a box clearly wider than 300px. <b>Why:</b> <code class="inl">width</code> sets the <b>content</b> width only. Padding and border are added outside it, on both sides.</span>
+                <span class="ar"><b>ما تراه:</b> صندوق أعرض من 300 بكسل بوضوح. <b>السبب:</b> <code class="inl">width</code> تحدد عرض <b>المحتوى</b> فقط. والحشو والحد يُضافان خارجها من الجهتين.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> What is the total width of the element?</span><span class="ar"><b>١.</b> ما العرض الكلي للعنصر؟</span></p>
+            <ul class="en">
+              <li>A. 300px</li>
+              <li>B. 320px</li>
+              <li>C. 324px</li>
+              <li>D. 344px</li>
+            </ul>
+            <ul class="ar">
+              <li>أ. 300px</li>
+              <li>ب. 320px</li>
+              <li>ج. 324px</li>
+              <li>د. 344px</li>
+            </ul>
+
+            <button class="reveal" type="button" data-target="#a4" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a4">
+              <h5><span class="en">Answer: C, 324px</span><span class="ar">الإجابة: ج، 324px</span></h5>
+              <p class="en">300 (content) + 10 + 10 (padding, both sides) + 2 + 2 (border, both sides) = 324. Margin is outside the element, so it does not count in the width; it adds 20px of space on each side, which is 364px of space occupied on the page but not part of the element. Option B forgets the border, option D counts the margin.</p>
+              <p class="ar">300 (المحتوى) + 10 + 10 (الحشو من الجهتين) + 2 + 2 (الحد من الجهتين) = 324. الهامش خارج العنصر فلا يُحسب في العرض؛ يضيف 20 بكسل مسافة في كل جهة، أي 364 بكسل مساحة مشغولة في الصفحة لكن ليست جزءاً من العنصر. الخيار ب ينسى الحد، والخيار د يحسب الهامش.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 13 ================= -->
+      <section class="sec" id="s13">
+        <div class="sec-head"><span class="sec-num">13</span>
+          <h2>Quick reference
+            <span class="ar">مرجع سريع</span>
+          </h2>
+        </div>
+
+        <div class="refgrid">
+          <div class="refcard"><code>style="..."</code><span><span class="en">inline CSS on one element</span><span class="ar">CSS مضمّنة على عنصر واحد</span></span></div>
+          <div class="refcard"><code>&lt;style&gt;</code><span><span class="en">internal CSS, inside head</span><span class="ar">CSS داخلية في head</span></span></div>
+          <div class="refcard"><code>&lt;link rel="stylesheet" href="styles.css"&gt;</code><span><span class="en">external CSS file</span><span class="ar">ملف CSS خارجي</span></span></div>
+          <div class="refcard"><code>property: value;</code><span><span class="en">one declaration</span><span class="ar">تصريح واحد</span></span></div>
+          <div class="refcard"><code>h1 { }</code><span><span class="en">element selector: every h1</span><span class="ar">محدد عنصر: كل h1</span></span></div>
+          <div class="refcard"><code>#id { }</code><span><span class="en">ID selector: one element</span><span class="ar">محدد ID: عنصر واحد</span></span></div>
+          <div class="refcard"><code>.class { }</code><span><span class="en">class selector: many elements</span><span class="ar">محدد class: عناصر كثيرة</span></span></div>
+          <div class="refcard"><code>td, th { }</code><span><span class="en">grouped selectors</span><span class="ar">محددات مجمّعة</span></span></div>
+          <div class="refcard"><code>color</code><span><span class="en">text colour</span><span class="ar">لون النص</span></span></div>
+          <div class="refcard"><code>background-color</code><span><span class="en">box background</span><span class="ar">خلفية الصندوق</span></span></div>
+          <div class="refcard"><code>text-align</code><span><span class="en">left, center, right, justify</span><span class="ar">يسار، وسط، يمين، ضبط</span></span></div>
+          <div class="refcard"><code>font-family</code><span><span class="en">font, with fallbacks</span><span class="ar">الخط، مع بدائل</span></span></div>
+          <div class="refcard"><code>font-size</code><span><span class="en">text size, in px</span><span class="ar">حجم النص بالبكسل</span></span></div>
+          <div class="refcard"><code>font-weight</code><span><span class="en">normal, bold, 100–900</span><span class="ar">عادي، عريض، 100–900</span></span></div>
+          <div class="refcard"><code>width</code> <code>height</code><span><span class="en">content size, in px</span><span class="ar">حجم المحتوى بالبكسل</span></span></div>
+          <div class="refcard"><code>padding</code><span><span class="en">space inside the border</span><span class="ar">مسافة داخل الحد</span></span></div>
+          <div class="refcard"><code>margin</code><span><span class="en">space outside the border</span><span class="ar">مسافة خارج الحد</span></span></div>
+          <div class="refcard"><code>border: 1px solid black</code><span><span class="en">width, style, colour</span><span class="ar">سماكة، نمط، لون</span></span></div>
+          <div class="refcard"><code>border-collapse: collapse</code><span><span class="en">single table borders</span><span class="ar">حدود جدول مفردة</span></span></div>
+          <div class="refcard"><code>px</code><span><span class="en">pixels: the unit for size</span><span class="ar">البكسل: وحدة الحجم</span></span></div>
+        </div>
+
+        <h3>Before you submit any page<span class="ar">قبل تسليم أي صفحة</span></h3>
+        <ul>
+          <li><span class="en">Is the CSS in a <code class="inl">&lt;style&gt;</code> block or a linked file, rather than repeated in <code class="inl">style</code> attributes?</span><span class="ar">هل CSS داخل كتلة <code class="inl">&lt;style&gt;</code> أو ملف مرتبط، لا مكرّرة في خصائص <code class="inl">style</code>؟</span></li>
+          <li><span class="en">Does every declaration end with a semicolon, and does every block close with <code class="inl">}</code>?</span><span class="ar">هل ينتهي كل تصريح بفاصلة منقوطة، وهل تُغلق كل كتلة بـ <code class="inl">}</code>؟</span></li>
+          <li><span class="en">Is any ID used twice? If so, one of them should be a class.</span><span class="ar">هل تكرر أي ID؟ إن كان كذلك فواحد منهما يجب أن يكون class.</span></li>
+          <li><span class="en">Do repeated declarations appear in more than one rule? Group the selectors.</span><span class="ar">هل تكررت تصريحات في أكثر من قاعدة؟ جمّع المحددات.</span></li>
+          <li><span class="en">Does every <code class="inl">font-family</code> end with a generic family such as <code class="inl">sans-serif</code>?</span><span class="ar">هل تنتهي كل <code class="inl">font-family</code> بعائلة عامة مثل <code class="inl">sans-serif</code>؟</span></li>
+          <li><span class="en">Does every <code class="inl">border</code> have all three parts: width, style, colour?</span><span class="ar">هل لكل <code class="inl">border</code> الأجزاء الثلاثة: سماكة ونمط ولون؟</span></li>
+          <li><span class="en">If a table shows double lines, is <code class="inl">border-collapse: collapse</code> set?</span><span class="ar">إن ظهر في الجدول خطوط مزدوجة، هل <code class="inl">border-collapse: collapse</code> مضبوطة؟</span></li>
+          <li><span class="en">Are the classes and IDs named for their role, not <code class="inl">foo</code> and <code class="inl">test123</code>?</span><span class="ar">هل أسماء class وID تصف دورها، لا <code class="inl">foo</code> و<code class="inl">test123</code>؟</span></li>
+        </ul>
+      </section>
+
+      <footer>
+        <div class="wrap">
+          <span class="en">Advanced Applications Programming — Lecture 4: CSS. Every example on this page runs in your browser.</span>
+          <span class="ar">Advanced Applications Programming — المحاضرة الرابعة: CSS. كل الأمثلة في هذه الصفحة تعمل داخل متصفحك.</span>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+/* The shared app.js reveals the code editor; this page also reveals Run and Reset
+   while a demo is being edited, so an edited example can actually be re-run. */
+document.addEventListener("click", function (e) {
+  var b = e.target.closest ? e.target.closest('.demo-bar button[data-act="edit"]') : null;
+  if (!b) return;
+  var bar = b.parentNode;
+  var editing = b.closest(".demo").classList.contains("editing");
+  var run = bar.querySelector('button[data-act="run"]');
+  var reset = bar.querySelector('button[data-act="reset"]');
+  if (run) run.hidden = !editing;
+  if (reset) reset.hidden = !editing;
+});
+</script>
+</body>
+</html>
