@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 2 · HTML5 — Advanced Applications Programming</title>
+<meta name="description" content="Lecture 2, HTML5: document structure, elements, the DOM, headings, lists, images, links, tables, with live examples in English and Arabic.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="lang-both">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="navtoggle" type="button" aria-label="Contents">
+      <span class="en">Contents</span><span class="ar">المحتويات</span>
+    </button>
+    <div class="brand">
+      <span class="course">Advanced Applications Programming</span>
+      <span class="lect">Lecture 2 · HTML5</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="langswitch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="ar" aria-pressed="false">AR</button>
+      <button type="button" data-lang="both" aria-pressed="true">EN + AR</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h3><span class="en">Contents</span><span class="ar">المحتويات</span></h3>
+    <ol>
+      <li><a href="#s1"><span class="num">1</span><span class="en">HTML and CSS</span><span class="ar">HTML و CSS</span></a></li>
+      <li><a href="#s2"><span class="num">2</span><span class="en">Your first page</span><span class="ar">أول صفحة</span></a></li>
+      <li><a href="#s3"><span class="num">3</span><span class="en">Elements and attributes</span><span class="ar">العناصر والخصائص</span></a></li>
+      <li><a href="#s4"><span class="num">4</span><span class="en">The DOM</span><span class="ar">شجرة المستند</span></a></li>
+      <li><a href="#s5"><span class="num">5</span><span class="en">Headings</span><span class="ar">العناوين</span></a></li>
+      <li><a href="#s6"><span class="num">6</span><span class="en">Lists</span><span class="ar">القوائم</span></a></li>
+      <li><a href="#s7"><span class="num">7</span><span class="en">Images</span><span class="ar">الصور</span></a></li>
+      <li><a href="#s8"><span class="num">8</span><span class="en">Links</span><span class="ar">الروابط</span></a></li>
+      <li><a href="#s9"><span class="num">9</span><span class="en">Tables</span><span class="ar">الجداول</span></a></li>
+      <li><a href="#s10"><span class="num">10</span><span class="en">Exam-style practice</span><span class="ar">تمارين امتحان</span></a></li>
+      <li><a href="#s11"><span class="num">11</span><span class="en">Quick reference</span><span class="ar">مرجع سريع</span></a></li>
+    </ol>
+    <p style="font-size:12px;color:#9aa3ad;margin-top:22px;padding:0 10px">
+      <span class="en">Every example runs live. Edit any of them and press Run.</span>
+      <span class="ar">كل مثال يعمل فعلياً. عدّل أي مثال واضغط Run.</span>
+    </p>
+  </aside>
+
+  <main>
+    <div class="wrap">
+
+      <div class="hero">
+        <div class="kicker">Lecture 2</div>
+        <h1>HTML5: the structure of a web page</h1>
+        <p class="sub">
+          <span class="en">HTML is not a programming language. It is a markup language: it labels parts of a document so the browser knows what each part is. This lecture covers the skeleton of a page, the elements inside it, and the tree the browser builds from them.</span>
+          <span class="ar">HTML ليست لغة برمجة، بل لغة توصيف (markup): تضع علامات على أجزاء المستند ليعرف المتصفح ماهية كل جزء. هذه المحاضرة تغطي هيكل الصفحة، والعناصر داخلها، والشجرة التي يبنيها المتصفح منها.</span>
+        </p>
+        <div class="meta">
+          <span class="chip"><span class="en">25 live examples</span><span class="ar">٢٥ مثالاً حياً</span></span>
+          <span class="chip"><span class="en">3 exam-style exercises</span><span class="ar">٣ تمارين بنمط الامتحان</span></span>
+          <span class="chip"><span class="en">English + Arabic</span><span class="ar">عربي + إنجليزي</span></span>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:22px">
+        <span class="tag">What you should be able to do after this lecture</span>
+        <ul style="margin-bottom:0">
+          <li><span class="en">Write a complete HTML5 page from an empty file and open it in a browser.</span><span class="ar">تكتب صفحة HTML5 كاملة من ملف فارغ وتفتحها في المتصفح.</span></li>
+          <li><span class="en">Explain what each line of the skeleton does, and what happens when one is missing.</span><span class="ar">تشرح وظيفة كل سطر في الهيكل، وما يحدث عند غياب أي سطر.</span></li>
+          <li><span class="en">Read HTML and picture the DOM tree the browser builds from it.</span><span class="ar">تقرأ كود HTML وتتخيل شجرة DOM التي يبنيها المتصفح منه.</span></li>
+          <li><span class="en">Use headings, lists, images, links and tables correctly, and know why the browser renders them the way it does.</span><span class="ar">تستخدم العناوين والقوائم والصور والروابط والجداول بشكل صحيح، وتعرف لماذا يعرضها المتصفح بهذا الشكل.</span></li>
+          <li><span class="en">Find the bug in a small HTML/JavaScript page and explain why it happens.</span><span class="ar">تكتشف الخطأ في صفحة HTML/JavaScript صغيرة وتشرح سبب حدوثه.</span></li>
+        </ul>
+      </div>
+
+      <!-- ================= 1 ================= -->
+      <section class="sec" id="s1">
+        <div class="sec-head"><span class="sec-num">01</span>
+          <h2>HTML and CSS: who does what
+            <span class="ar">من يعمل ماذا: HTML و CSS</span>
+          </h2>
+        </div>
+        <p class="en">Every page you have ever opened is built from three languages: <b>HTML</b> for structure, <b>CSS</b> for appearance, and <b>JavaScript</b> for behaviour. This lecture is only about the first one.</p>
+        <p class="ar">كل صفحة فتحتها في حياتك مبنية من ثلاث لغات: <b>HTML</b> للهيكل، و<b>CSS</b> للمظهر، و<b>JavaScript</b> للسلوك. هذه المحاضرة عن الأولى فقط.</p>
+
+        <table class="data">
+          <thead><tr>
+            <th>HTML</th>
+            <th>CSS</th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="en">Creates structure — the parts of the page.</span><span class="ar">يُنشئ الهيكل — أجزاء الصفحة.</span></td>
+              <td><span class="en">Controls appearance — colour, font, size, spacing.</span><span class="ar">يتحكم في المظهر — اللون، الخط، الحجم، المسافات.</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Defines content: text, images, buttons, tables.</span><span class="ar">يحدد المحتوى: نص، صور، أزرار، جداول.</span></td>
+              <td><span class="en">Defines style: how that content looks.</span><span class="ar">يحدد التنسيق: كيف يبدو هذا المحتوى.</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Like the walls and rooms of a house.</span><span class="ar">مثل جدران البيت وغرفه.</span></td>
+              <td><span class="en">Like the paint, the furniture and the lighting.</span><span class="ar">مثل الدهان والأثاث والإضاءة.</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="demo" data-title="HTML only">
+          <div class="demo-bar">
+            <span class="dnum">Example 1</span>
+            <span class="dtitle">The same three elements, with no CSS at all</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<h1>Welcome</h1>
+<p>Hello Students!</p>
+<button>Click Me</button>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> big bold heading, a paragraph with space above and below, and a grey button. <b>Why:</b> you never wrote any of those styles. The browser ships a default stylesheet and applies it to every tag by name — <code class="inl">h1</code> is large and bold, <code class="inl">p</code> has margins, <code class="inl">button</code> is grey with a border. That is why an HTML-only page still looks readable.</span>
+            <span class="ar"><b>ما تراه:</b> عنوان كبير عريض، وفقرة حولها مسافة، وزر رمادي. <b>السبب:</b> أنت لم تكتب أي تنسيق. المتصفح يملك ورقة تنسيق افتراضية يطبقها على كل وسم باسمه — <code class="inl">h1</code> كبير وعريض، و<code class="inl">p</code> له هوامش، و<code class="inl">button</code> رمادي بحدود. لهذا تبقى صفحة HTML وحدها مقروءة.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Styled">
+          <div class="demo-bar">
+            <span class="dnum">Example 2</span>
+            <span class="dtitle">Same HTML, plus a &lt;style&gt; block</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + CSS</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Styled</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    h1   { color: #0f4c81; }
+    button {
+      background-color: #1c6b47;
+      color: white;
+      border: 0;
+      padding: 8px 16px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Welcome</h1>
+  <p>Hello Students!</p>
+  <button>Click Me</button>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What changed:</b> the heading turned blue and the button turned green. <b>What did not change:</b> the elements, their order and their text — exactly the same three lines in the body. CSS changes how an element looks, never what it is. Try deleting the <code class="inl">button</code> rule and press Run: the button returns to grey.</span>
+            <span class="ar"><b>ما تغير:</b> صار لون العنوان أزرق والزر أخضر. <b>ما لم يتغير:</b> العناصر وترتيبها ونصها — نفس الأسطر الثلاثة في الـ body بالضبط. CSS تغيّر شكل العنصر، ولا تغيّر ماهيته. جرّب حذف قاعدة <code class="inl">button</code> واضغط Run: يرجع الزر رمادياً.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2 ================= -->
+      <section class="sec" id="s2">
+        <div class="sec-head"><span class="sec-num">02</span>
+          <h2>Your first page
+            <span class="ar">صفحتك الأولى</span>
+          </h2>
+        </div>
+        <p class="en">An HTML page is a text file. You save it with a <code class="inl">.html</code> extension, double-click it, and the browser reads it and draws it. Everything below is the smallest complete page that works.</p>
+        <p class="ar">صفحة HTML هي ملف نصي. تحفظه بامتداد <code class="inl">.html</code>، وتفتحه، فيقرأه المتصفح ويرسمه. ما يلي هو أصغر صفحة كاملة تعمل.</p>
+
+        <div class="demo" data-title="Hello!">
+          <div class="demo-bar">
+            <span class="dnum">Example 3</span>
+            <span class="dtitle">hello.html — the whole file</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">hello.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Hello!</title>
+  </head>
+  <body>
+    Hello, world!
+  </body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the text "Hello, world!" in the page, and the word "Hello!" in the browser tab above it. <b>Why:</b> <code class="inl">&lt;title&gt;</code> lives in the <code class="inl">head</code>, which the browser puts in the tab and in bookmarks. Everything in the <code class="inl">body</code> is what gets drawn in the page. Two different places, one file.</span>
+            <span class="ar"><b>ما تراه:</b> النص "Hello, world!" داخل الصفحة، وكلمة "Hello!" في تبويب المتصفح أعلاها. <b>السبب:</b> <code class="inl">&lt;title&gt;</code> موجودة داخل <code class="inl">head</code>، والمتصفح يضعها في التبويب وفي المفضلة. كل ما في <code class="inl">body</code> هو ما يُرسم في الصفحة. مكانان مختلفان، وملف واحد.</span>
+          </div>
+        </div>
+
+        <h3>Line by line<span class="ar">سطراً بسطر</span></h3>
+        <table class="data">
+          <thead><tr>
+            <th style="width:38%"><span class="en">Line</span><span class="ar">السطر</span></th>
+            <th><span class="en">What it does</span><span class="ar">وظيفته</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><code class="inl">&lt;!DOCTYPE html&gt;</code></td>
+              <td><span class="en">Tells the browser "this is HTML5". Without it the browser switches to "quirks mode" and renders some old pages the old way.</span><span class="ar">يقول للمتصفح "هذه صفحة HTML5". بدونه يدخل المتصفح في "quirks mode" ويعرض بعض الصفحات بالطريقة القديمة.</span></td></tr>
+            <tr><td><code class="inl">&lt;html lang="en"&gt;</code></td>
+              <td><span class="en">The root element: everything else lives inside it. <code class="inl">lang</code> tells screen readers and search engines the page language.</span><span class="ar">العنصر الجذر: كل شيء آخر بداخله. الخاصية <code class="inl">lang</code> تخبر قارئات الشاشة ومحركات البحث بلغة الصفحة.</span></td></tr>
+            <tr><td><code class="inl">&lt;head&gt;</code></td>
+              <td><span class="en">Information <i>about</i> the page: title, character set, CSS files. Not drawn in the page.</span><span class="ar">معلومات <i>عن</i> الصفحة: العنوان، ترميز الحروف، ملفات CSS. لا تُرسم داخل الصفحة.</span></td></tr>
+            <tr><td><code class="inl">&lt;title&gt;Hello!&lt;/title&gt;</code></td>
+              <td><span class="en">The tab title, the bookmark name, the blue line in Google results.</span><span class="ar">عنوان التبويب، واسم المفضلة، والسطر الأزرق في نتائج جوجل.</span></td></tr>
+            <tr><td><code class="inl">&lt;body&gt;</code></td>
+              <td><span class="en">Everything the visitor sees.</span><span class="ar">كل ما يراه الزائر.</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="demo" data-title="index.html">
+          <div class="demo-bar">
+            <span class="dnum">Example 4</span>
+            <span class="dtitle">The same page with the &lt;title&gt; deleted</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">no-title.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+  </head>
+  <body>
+    Hello, world!
+  </body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the page still shows the text, but the tab falls back to the file name. <b>Why:</b> the page does not break — a missing title is not an error. It is just a page with no name, which looks unfinished in a tab, in bookmarks and in search results.</span>
+            <span class="ar"><b>ما تراه:</b> الصفحة تعرض النص كما هو، لكن التبويب يرجع إلى اسم الملف. <b>السبب:</b> الصفحة لا تتعطل — غياب العنوان ليس خطأً، لكنه صفحة بلا اسم، وهذا يبدو ناقصاً في التبويب والمفضلة ونتائج البحث.</span>
+          </div>
+        </div>
+
+        <div class="note">
+          <span class="tag">How the browser reads a page</span>
+          <p class="en">It downloads the file, <b>parses</b> the text into a tree of objects (the DOM, next but one section), applies CSS to that tree, then paints it. HTML itself never "runs" — there is no loop, no variable, no calculation. That is the difference between a markup language and a programming language.</p>
+          <p class="ar">المتصفح ينزّل الملف، ثم <b>يحلّل</b> النص إلى شجرة من الكائنات (الـ DOM، بعد قسمين)، ثم يطبق CSS على هذه الشجرة، ثم يرسمها. HTML نفسها لا "تُنفَّذ" — لا حلقات ولا متغيرات ولا حسابات. هذا هو الفرق بين لغة توصيف ولغة برمجة.</p>
+        </div>
+      </section>
+
+      <!-- ================= 3 ================= -->
+      <section class="sec" id="s3">
+        <div class="sec-head"><span class="sec-num">03</span>
+          <h2>Elements, tags, attributes and nesting
+            <span class="ar">العناصر والوسوم والخصائص والتداخل</span>
+          </h2>
+        </div>
+        <p class="en">One HTML element has three parts: an opening tag, content, and a closing tag. Anything written inside the opening tag is an <b>attribute</b>: extra information about that element.</p>
+        <p class="ar">العنصر الواحد في HTML له ثلاثة أجزاء: وسم فتح، ومحتوى، ووسم إغلاق. وأي شيء يُكتب داخل وسم الفتح هو <b>خاصية</b> (attribute): معلومة إضافية عن العنصر.</p>
+
+        <div class="anatomy" aria-label="Anatomy of an HTML element">
+          <span class="open">&lt;h1 class="title"&gt;<span class="lab"><span class="en">opening tag</span><span class="ar">وسم الفتح</span></span></span>
+          <span class="cont">Welcome<span class="lab"><span class="en">content</span><span class="ar">المحتوى</span></span></span>
+          <span class="close">&lt;/h1&gt;<span class="lab"><span class="en">closing tag</span><span class="ar">وسم الإغلاق</span></span></span>
+        </div>
+        <p class="en" style="font-size:14px;color:var(--muted)">The attribute <code class="inl">class="title"</code> sits inside the opening tag. The name is <code class="inl">class</code>, the value is <code class="inl">title</code>, and the syntax is always <code class="inl">name="value"</code>.</p>
+        <p class="ar" style="font-size:14px;color:var(--muted)">الخاصية <code class="inl">class="title"</code> داخل وسم الفتح. الاسم <code class="inl">class</code>، والقيمة <code class="inl">title</code>، والصيغة دائماً <code class="inl">name="value"</code>.</p>
+
+        <div class="demo" data-title="Boxes inside boxes">
+          <div class="demo-bar">
+            <span class="dnum">Example 5</span>
+            <span class="dtitle">Nesting: an element inside an element</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Nesting</title>
+</head>
+<body style="font-family: sans-serif; padding: 12px">
+
+  <div style="border: 2px solid #0f4c81; padding: 12px">
+    The outer div
+    <div style="border: 2px solid #1c6b47; padding: 12px; margin-top: 10px">
+      The inner div
+      <p style="border: 2px solid #a8261d; padding: 8px; margin: 10px 0 0">
+        A paragraph inside both divs
+      </p>
+    </div>
+  </div>
+
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> three coloured borders, one inside the other. <b>Why:</b> an element that opens inside another element must also close before that one closes. The order is last opened, first closed — <code class="inl">p</code> closes before the inner <code class="inl">div</code>, which closes before the outer <code class="inl">div</code>. If the order is wrong the browser has to guess what you meant, and it guesses differently from what you wrote.</span>
+            <span class="ar"><b>ما تراه:</b> ثلاثة إطارات ملوّنة، كل واحد داخل الآخر. <b>السبب:</b> العنصر الذي يُفتح داخل عنصر آخر يجب أن يُغلق قبله. الترتيب: آخر ما فُتح أول ما يُغلق — <code class="inl">p</code> تُغلق قبل الـ <code class="inl">div</code> الداخلي، والذي يُغلق قبل الخارجي. لو كان الترتيب خطأ، يضطر المتصفح للتخمين، ويخمّن غير ما كتبت.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Attributes">
+          <div class="demo-bar">
+            <span class="dnum">Example 6</span>
+            <span class="dtitle">id, class and style on real elements</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Attributes</title>
+  <style>
+    .note { color: #1c6b47; }
+    #main { border-left: 4px solid #0f4c81; padding-left: 10px; }
+  </style>
+</head>
+<body style="font-family: sans-serif">
+
+  <h1 id="main">One element has an id</h1>
+
+  <p class="note">This paragraph has class="note".</p>
+  <p class="note">So does this one — a class can be reused.</p>
+  <p>This paragraph has no class, so no rule matches it.</p>
+
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> only the first heading gets the blue bar; both paragraphs with <code class="inl">class="note"</code> turn green, the third stays black. <b>Why:</b> <code class="inl">id</code> is one unique name for one element, so <code class="inl">#main</code> matches once. <code class="inl">class</code> is a label many elements can share, so <code class="inl">.note</code> matches every element carrying it.</span>
+            <span class="ar"><b>ما تراه:</b> العنوان الأول فقط يأخذ الشريط الأزرق، والفقرة ذات <code class="inl">class="note"</code> تصبح خضراء — كلتاهما — والثالثة تبقى سوداء. <b>السبب:</b> <code class="inl">id</code> اسم فريد لعنصر واحد، لذلك <code class="inl">#main</code> يطابق مرة واحدة. أما <code class="inl">class</code> فتسمية يمكن أن تشترك فيها عناصر كثيرة، لذلك <code class="inl">.note</code> يطابق كل عنصر يحملها.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Whitespace">
+          <div class="demo-bar">
+            <span class="dnum">Example 7</span>
+            <span class="dtitle">Indentation is for humans, not for the browser</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html><html lang="en"><head><title>Whitespace</title></head>
+<body style="font-family: sans-serif">
+<h2>Two paragraphs, two styles of writing</h2>
+<p>This markup is
+      pushed around
+   with spaces        and new lines.</p>
+    <p>This one is written neatly.</p>
+</body></html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> both paragraphs look the same — one space between words, normal line length. <b>Why:</b> the browser collapses every run of spaces, tabs and new lines into a single space. Indentation changes nothing on screen; it changes how easy your file is to read and debug. Only <code class="inl">&lt;pre&gt;</code> keeps whitespace exactly as typed.</span>
+            <span class="ar"><b>ما تراه:</b> الفقرتان متطابقتان — مسافة واحدة بين الكلمات، وسطر عادي. <b>السبب:</b> المتصفح يحوّل كل مجموعة مسافات أو أسطر جديدة إلى مسافة واحدة. الإزاحة لا تغيّر شيئاً على الشاشة، لكنها تغيّر سهولة قراءة الملف وتصحيحه. فقط <code class="inl">&lt;pre&gt;</code> يحتفظ بالمسافات كما هي.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4 ================= -->
+      <section class="sec" id="s4">
+        <div class="sec-head"><span class="sec-num">04</span>
+          <h2>The DOM: the page the browser actually works with
+            <span class="ar">الـ DOM: الصفحة التي يتعامل معها المتصفح فعلاً</span>
+          </h2>
+        </div>
+        <p class="en">The DOM (Document Object Model) is a tree of objects. The browser turns your text file into this tree once, then everything else — CSS, JavaScript, what you see — works on the tree, not on the file.</p>
+        <p class="ar">الـ DOM (نموذج كائنات المستند) شجرة من الكائنات. المتصفح يحوّل ملفك النصي إلى هذه الشجرة مرة واحدة، وبعدها كل شيء — CSS وJavaScript وما تراه — يعمل على الشجرة لا على الملف.</p>
+
+        <h3>The tree of the hello page<span class="ar">شجرة صفحة hello</span></h3>
+        <p class="en">This is the exact code from Example 3, and underneath it the tree the browser builds from it.</p>
+        <p class="ar">هذا هو كود المثال الثالث بالضبط، وتحته الشجرة التي يبنيها المتصفح منه.</p>
+        <textarea id="hello-src" hidden>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Hello!</title>
+  </head>
+  <body>
+    Hello, world!
+  </body>
+</html>
+</textarea>
+        <div class="domfig" data-src="#hello-src"></div>
+        <p class="en" style="font-size:14px;color:var(--muted)">Read the tree top-down: <code class="inl">html</code> is the root, <code class="inl">head</code> and <code class="inl">body</code> are its children, <code class="inl">title</code> is a child of <code class="inl">head</code>, and the text "Hello, world!" is a child of <code class="inl">body</code>. The text is a node too — not every node is a tag.</p>
+        <p class="ar" style="font-size:14px;color:var(--muted)">اقرأ الشجرة من أعلى: <code class="inl">html</code> هي الجذر، و<code class="inl">head</code> و<code class="inl">body</code> أبناؤها، و<code class="inl">title</code> ابن لـ <code class="inl">head</code>، والنص "Hello, world!" ابن لـ <code class="inl">body</code>. النص نفسه عقدة أيضاً — ليست كل عقدة وسماً.</p>
+
+        <div class="demo" data-title="DOM in action">
+          <div class="demo-bar">
+            <span class="dnum">Example 8</span>
+            <span class="dtitle">JavaScript changes the tree, not the file</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML + one line of JavaScript</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>DOM in action</title>
+</head>
+<body style="font-family: sans-serif">
+  <h1 id="title">Hello</h1>
+  <p>The text above came from the HTML file.</p>
+
+  <script>
+    document.getElementById('title').textContent = 'Welcome!';
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> "Welcome!" — but the file says "Hello". <b>Why:</b> the browser built the tree from the file, then the script found the <code class="inl">h1</code> in the tree and replaced its text. The file on disk never changed. This is the bridge to the next lectures: HTML builds the tree, JavaScript edits it, CSS styles it.</span>
+            <span class="ar"><b>ما تراه:</b> "Welcome!" — بينما الملف مكتوب فيه "Hello". <b>السبب:</b> المتصفح بنى الشجرة من الملف، ثم وجد السكربت عنصر <code class="inl">h1</code> داخل الشجرة واستبدل نصه. الملف على القرص لم يتغير. هذا هو الجسر للمحاضرات القادمة: HTML تبني الشجرة، وJavaScript تعدّلها، وCSS تنسّقها.</span>
+          </div>
+        </div>
+
+        <div class="note">
+          <span class="tag">Why the DOM matters for the exam</span>
+          <p class="en">Most "find the bug" questions are really DOM questions: does the element exist at the moment the script looks for it? A script in the <code class="inl">head</code> runs before the body exists, so the tree is still incomplete and the element is not there yet. You will see exactly this in Exercise 1.</p>
+          <p class="ar">معظم أسئلة "اكتشف الخطأ" هي في الحقيقة أسئلة DOM: هل العنصر موجود في اللحظة التي يبحث عنه السكربت؟ السكربت في <code class="inl">head</code> يعمل قبل وجود الـ body، فتكون الشجرة غير مكتملة والعنصر غير موجود بعد. سترى هذا بالضبط في التمرين الأول.</p>
+        </div>
+      </section>
+
+      <!-- ================= 5 ================= -->
+      <section class="sec" id="s5">
+        <div class="sec-head"><span class="sec-num">05</span>
+          <h2>Headings: size is not the point, meaning is
+            <span class="ar">العناوين: المعنى أهم من الحجم</span>
+          </h2>
+        </div>
+        <p class="en">HTML gives you six heading levels, <code class="inl">h1</code> to <code class="inl">h6</code>. The browser makes them progressively smaller, but the size is a side effect. The real job of a heading is to say <i>what kind of thing this text is</i>: the page title, a section, a subsection.</p>
+        <p class="ar">HTML توفر ستة مستويات للعناوين من <code class="inl">h1</code> إلى <code class="inl">h6</code>. المتصفح يجعلها تتناقص حجماً، لكن الحجم نتيجة جانبية. الوظيفة الحقيقية للعنوان أن يقول <i>ما نوع هذا النص</i>: عنوان الصفحة، قسم، قسم فرعي.</p>
+
+        <div class="demo" data-title="Headings">
+          <div class="demo-bar">
+            <span class="dnum">Example 9</span>
+            <span class="dtitle">All six levels at once</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Headings</title>
+</head>
+<body style="font-family: sans-serif">
+
+  <h1>Largest heading (h1)</h1>
+  <h2>Second largest (h2)</h2>
+  <h3>Third largest (h3)</h3>
+  <h4>Fourth largest (h4)</h4>
+  <h5>Fifth largest (h5)</h5>
+  <h6>Smallest heading (h6)</h6>
+
+  <p>Normal paragraph text, for comparison.</p>
+
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> six lines, each smaller and lighter than the one above, and a normal paragraph that is smaller than all of them. <b>Why:</b> the default stylesheet gives every heading a size and a margin. You wrote no sizes at all — the numbers 1 to 6 in the tag names are what set the default size.</span>
+            <span class="ar"><b>ما تراه:</b> ستة أسطر، كل واحد أصغر وأخف من الذي قبله، وفقرة عادية أصغر منها جميعاً. <b>السبب:</b> ورقة التنسيق الافتراضية تعطي كل عنوان حجماً وهامشاً. أنت لم تكتب أي حجم — الأرقام من ١ إلى ٦ في اسم الوسم هي التي تحدد الحجم الافتراضي.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Look the same, mean different things">
+          <div class="demo-bar">
+            <span class="dnum">Example 10</span>
+            <span class="dtitle">A fake heading made with a styled paragraph</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Semantics</title>
+</head>
+<body style="font-family: sans-serif">
+
+  <h2>Section one: real heading</h2>
+  <p>Content of section one.</p>
+
+  <p style="font-size: 1.5em; font-weight: bold; margin: 0.83em 0">
+    Section two: a paragraph dressed as a heading
+  </p>
+  <p>Content of section two.</p>
+
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the two "headings" look identical. <b>What you do not see:</b> the second one is a paragraph. A screen reader does not announce it as a heading, and the browser's outline of the page does not contain it. To a human it is a heading; to every machine it is not. Use <code class="inl">h2</code> when you mean a section.</span>
+            <span class="ar"><b>ما تراه:</b> "العنوانان" متطابقان. <b>ما لا تراه:</b> الثاني فقرة. قارئ الشاشة لا يعلن عنه كعنوان، ومخطط الصفحة في المتصفح لا يحتويه. بالنسبة للإنسان هو عنوان، وبالنسبة لكل آلة ليس كذلك. استخدم <code class="inl">h2</code> عندما تقصد قسماً.</span>
+          </div>
+        </div>
+
+        <div class="tip">
+          <span class="tag">Rules that keep a page readable</span>
+          <ul style="margin-bottom:0">
+            <li><span class="en">One <code class="inl">h1</code> per page: the page title.</span><span class="ar"><code class="inl">h1</code> واحد لكل صفحة: عنوانها.</span></li>
+            <li><span class="en"><code class="inl">h2</code> for main sections, <code class="inl">h3</code> for subsections — do not skip a level.</span><span class="ar"><code class="inl">h2</code> للأقسام الرئيسية و<code class="inl">h3</code> للأقسام الفرعية — لا تتجاوز مستوى.</span></li>
+            <li><span class="en">Keep headings short and descriptive.</span><span class="ar">اجعل العناوين قصيرة وواضحة.</span></li>
+            <li><span class="en">Never pick a heading level because of its size. If you want a different size, that is CSS.</span><span class="ar">لا تختر مستوى العنوان بسبب حجمه. إن أردت حجماً مختلفاً، فهذا عمل CSS.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= 6 ================= -->
+      <section class="sec" id="s6">
+        <div class="sec-head"><span class="sec-num">06</span>
+          <h2>Lists: the browser does the numbering
+            <span class="ar">القوائم: المتصفح هو الذي يرقّم</span>
+          </h2>
+        </div>
+        <p class="en">Two list types: <code class="inl">ol</code> when order matters (steps, rankings), <code class="inl">ul</code> when it does not (shopping, topics). Both hold items in <code class="inl">li</code>. You never type the numbers or the bullets — the browser generates them.</p>
+        <p class="ar">نوعان: <code class="inl">ol</code> عندما يهم الترتيب (خطوات، ترتيب)، و<code class="inl">ul</code> عندما لا يهم (مشتريات، موضوعات). كلاهما يحتوي عناصر <code class="inl">li</code>. أنت لا تكتب الأرقام ولا النقاط — المتصفح يولّدها.</p>
+
+        <div class="demo" data-title="Lists">
+          <div class="demo-bar">
+            <span class="dnum">Example 11</span>
+            <span class="dtitle">Ordered and unordered lists</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Lists</title>
+</head>
+<body style="font-family: sans-serif">
+
+  <h2>Shopping list</h2>
+  <ul>
+    <li>Milk</li>
+    <li>Bread</li>
+    <li>Eggs</li>
+  </ul>
+
+  <h2>Cooking steps</h2>
+  <ol>
+    <li>Mix the ingredients</li>
+    <li>Bake for 30 minutes</li>
+    <li>Serve</li>
+  </ol>
+
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> bullets on the first list, numbers on the second, both indented. <b>Why:</b> the element type decides the marker — <code class="inl">ul</code> draws a bullet, <code class="inl">ol</code> counts. Delete an item and the numbers renumber themselves; add one in the middle and the rest shift. Try it: press Edit code, add a step, press Run.</span>
+            <span class="ar"><b>ما تراه:</b> نقاط في القائمة الأولى، وأرقام في الثانية، وكلتاهما مُزاحة. <b>السبب:</b> نوع العنصر يحدد العلامة — <code class="inl">ul</code> يرسم نقطة، و<code class="inl">ol</code> يعدّ. احذف عنصراً فتُعاد الترقيم تلقائياً، وأضف عنصراً في المنتصف فتتحرك البقية. جرّب: اضغط Edit code، أضف خطوة، ثم Run.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Nested list">
+          <div class="demo-bar">
+            <span class="dnum">Example 12</span>
+            <span class="dtitle">A list inside a list</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Nested list</title>
+</head>
+<body style="font-family: sans-serif">
+
+  <h2>Course topics</h2>
+  <ol>
+    <li>HTML
+      <ul>
+        <li>Elements</li>
+        <li>Lists</li>
+        <li>Tables</li>
+      </ul>
+    </li>
+    <li>CSS</li>
+    <li>JavaScript</li>
+  </ol>
+
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the inner list sits under "HTML", indented, and the outer numbers continue 1, 2, 3 around it. <b>Why:</b> the inner <code class="inl">ul</code> is placed <i>inside</i> the <code class="inl">li</code>, before that <code class="inl">li</code> closes. Put it after the closing <code class="inl">&lt;/li&gt;</code> instead and it becomes a separate top-level list — a mistake that looks almost right on screen.</span>
+            <span class="ar"><b>ما تراه:</b> القائمة الداخلية تحت "HTML" ومُزاحة، وأرقام الخارجية تكمل ١، ٢، ٣ حولها. <b>السبب:</b> الـ <code class="inl">ul</code> الداخلي موضوع <i>داخل</i> الـ <code class="inl">li</code> قبل إغلاقها. لو وضعته بعد <code class="inl">&lt;/li&gt;</code> لصار قائمة مستقلة في المستوى الأعلى — خطأ يبدو شبه صحيح على الشاشة.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 7 ================= -->
+      <section class="sec" id="s7">
+        <div class="sec-head"><span class="sec-num">07</span>
+          <h2>Images and the alt text
+            <span class="ar">الصور والنص البديل</span>
+          </h2>
+        </div>
+        <p class="en"><code class="inl">&lt;img&gt;</code> is the first element you meet that has no closing tag: it has no content inside it, so there is nothing to close. It carries the picture through two attributes: <code class="inl">src</code> (where the file is) and <code class="inl">alt</code> (what the picture means in words).</p>
+        <p class="ar"><code class="inl">&lt;img&gt;</code> هو أول عنصر بلا وسم إغلاق: لا محتوى داخله، فلا شيء يُغلق. يحمل الصورة عبر خاصيتين: <code class="inl">src</code> (مكان الملف) و<code class="inl">alt</code> (معنى الصورة بالكلمات).</p>
+
+        <div class="demo" data-title="My favorite pet">
+          <div class="demo-bar">
+            <span class="dnum">Example 13</span>
+            <span class="dtitle">An image with src, alt and width</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>My favorite pet</title>
+</head>
+<body style="font-family: sans-serif">
+
+  <h1>My favorite pet</h1>
+
+  <img src="cat.svg" alt="A gray cat sitting and looking at you" width="240">
+
+  <p>The image above is a separate file, cat.svg, in the same folder.</p>
+
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the picture at 240 pixels wide. <b>Why:</b> <code class="inl">src</code> points at a file, the browser requests it and draws it. <code class="inl">width="240"</code> sets the width and the browser keeps the height in proportion automatically. <code class="inl">alt</code> draws nothing here — you only meet it when the image cannot load, which is the next example.</span>
+            <span class="ar"><b>ما تراه:</b> الصورة بعرض ٢٤٠ بكسل. <b>السبب:</b> <code class="inl">src</code> يشير إلى ملف، فيطلبه المتصفح ويرسمه. <code class="inl">width="240"</code> تحدد العرض ويحافظ المتصفح على الارتفاع بنفس النسبة تلقائياً. أما <code class="inl">alt</code> فلا يرسم شيئاً هنا — ستقابله فقط عندما تفشل الصورة، وهو المثال التالي.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Broken image">
+          <div class="demo-bar">
+            <span class="dnum">Example 14</span>
+            <span class="dtitle">The same tag with a file that does not exist</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Broken image</title>
+</head>
+<body style="font-family: sans-serif">
+
+  <h1>My favorite pet</h1>
+
+  <img src="cat.jpeg" alt="A gray cat sitting and looking at you" width="240">
+
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> a small broken-image icon and the words of the <code class="inl">alt</code> attribute. <b>Why:</b> <code class="inl">src</code> names a file that is not in the folder, so the request fails. The page does not crash — it shows <code class="inl">alt</code> instead. This is why alt is not optional: it is the picture's description for a slow connection, a broken path, and a blind visitor using a screen reader.</span>
+            <span class="ar"><b>ما تراه:</b> أيقونة صورة مكسورة، وكلمات خاصية <code class="inl">alt</code>. <b>السبب:</b> <code class="inl">src</code> يشير إلى ملف غير موجود في المجلد، فيفشل الطلب. الصفحة لا تتعطل — تعرض <code class="inl">alt</code> بدلاً منها. لهذا <code class="inl">alt</code> ليس اختيارياً: هو وصف الصورة عند بطء الاتصال، وعند خطأ في المسار، وعند زائر كفيف يستخدم قارئ شاشة.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Aspect ratio">
+          <div class="demo-bar">
+            <span class="dnum">Example 15</span>
+            <span class="dtitle">Width only versus width and height</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Aspect ratio</title>
+</head>
+<body style="font-family: sans-serif">
+
+  <p>width only — proportions kept:</p>
+  <img src="cat.svg" alt="Cat, width only" width="200">
+
+  <p>width and height — squashed:</p>
+  <img src="cat.svg" alt="Cat, stretched" width="200" height="60">
+
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the first cat is normal, the second is flattened. <b>Why:</b> with one dimension the browser scales the other to keep the original shape. Give both and you force the picture into a box of that exact shape, so it stretches. Set one dimension unless you really want distortion.</span>
+            <span class="ar"><b>ما تراه:</b> القط الأول طبيعي، والثاني مضغوط. <b>السبب:</b> ببُعد واحد يقوم المتصفح بتحجيم الآخر للحفاظ على الشكل الأصلي. أما إعطاء الاثنين فيفرض على الصورة صندوقاً بهذا الشكل بالضبط، فتُمدّ. حدد بُعداً واحداً إلا إذا أردت التشويه فعلاً.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 8 ================= -->
+      <section class="sec" id="s8">
+        <div class="sec-head"><span class="sec-num">08</span>
+          <h2>Links: the thing that makes it a web
+            <span class="ar">الروابط: ما يجعلها "ويب"</span>
+          </h2>
+        </div>
+        <p class="en">The <code class="inl">a</code> element (anchor) turns text into a door. <code class="inl">href</code> is the address on the other side: another website, another file in your project, or a place on the same page.</p>
+        <p class="ar">عنصر <code class="inl">a</code> (المرساة) يحوّل النص إلى باب. و<code class="inl">href</code> هو العنوان على الجانب الآخر: موقع آخر، أو ملف آخر في مشروعك، أو موضع في نفس الصفحة.</p>
+
+        <div class="demo" data-title="Links">
+          <div class="demo-bar">
+            <span class="dnum">Example 16</span>
+            <span class="dtitle">A link to another site, and a link inside this page</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Links</title>
+  <style>
+    a { color: #0f4c81; }
+    section { padding: 34px 0; border-bottom: 1px solid #e2e6ea; }
+  </style>
+</head>
+<body style="font-family: sans-serif">
+
+  <p>
+    <a href="https://www.wikipedia.org" title="Opens Wikipedia">Visit Wikipedia</a>
+    — this one leaves your site.
+  </p>
+  <p>
+    <a href="#section2">Jump to section 2</a>
+    — this one stays on the page.
+  </p>
+
+  <section id="section1"><h2>Section 1</h2><p>Some content.</p></section>
+  <section id="section2"><h2>Section 2</h2><p>You jumped here.</p></section>
+
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> blue underlined text. Click the second link and the page scrolls down — no reload. <b>Why:</b> <code class="inl">href="#section2"</code> means "find the element whose <code class="inl">id</code> is section2 and scroll to it". A full URL instead of <code class="inl">#id</code> loads a different document. Same element, two different destinations.</span>
+            <span class="ar"><b>ما تراه:</b> نصاً أزرق مسطّراً. اضغط الرابط الثاني فتنزلق الصفحة للأسفل دون إعادة تحميل. <b>السبب:</b> <code class="inl">href="#section2"</code> يعني "ابحث عن العنصر الذي <code class="inl">id</code> الخاص به section2 وانتقل إليه". أما رابط كامل بدل <code class="inl">#id</code> فيحمّل مستنداً آخر. نفس العنصر، وجهتان مختلفتان.</span>
+          </div>
+        </div>
+
+        <h3>Link text is read out loud<span class="ar">نص الرابط يُقرأ بصوت عالٍ</span></h3>
+        <p class="en">A screen reader user often jumps from link to link and hears only the link texts. "Click here" tells them nothing. The link text should describe the destination:</p>
+        <p class="ar">مستخدم قارئ الشاشة غالباً يتنقل من رابط لرابط ويسمع نصوص الروابط فقط. "اضغط هنا" لا تخبره بشيء. نص الرابط يجب أن يوصف الوجهة:</p>
+        <table class="data">
+          <thead><tr>
+            <th><span class="en">Weak</span><span class="ar">ضعيف</span></th>
+            <th><span class="en">Better</span><span class="ar">أفضل</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><code class="inl">Click here</code></td><td><code class="inl">View the course schedule</code></td></tr>
+            <tr><td><code class="inl">Read more</code></td><td><code class="inl">Read the HTML5 specification</code></td></tr>
+            <tr><td><code class="inl">Link</code></td><td><code class="inl">Download the assignment PDF</code></td></tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          <span class="tag">Attributes you will use on &lt;a&gt;</span>
+          <p class="en"><code class="inl">href</code> — where the link goes. <code class="inl">target="_blank"</code> — open in a new tab. <code class="inl">title</code> — a tooltip on hover, not a replacement for link text.</p>
+          <p class="ar"><code class="inl">href</code> — إلى أين يؤدي الرابط. <code class="inl">target="_blank"</code> — يفتح في تبويب جديد. <code class="inl">title</code> — تلميح عند مرور المؤشر، وليس بديلاً عن نص الرابط.</p>
+        </div>
+      </section>
+
+      <!-- ================= 9 ================= -->
+      <section class="sec" id="s9">
+        <div class="sec-head"><span class="sec-num">09</span>
+          <h2>Tables: rows, cells and what is a header
+            <span class="ar">الجداول: الصفوف والخلايا والفرق بين الرأس والخلية</span>
+          </h2>
+        </div>
+        <p class="en">A table is a grid of rows (<code class="inl">tr</code>) and cells. A cell is either a header cell (<code class="inl">th</code>) or a data cell (<code class="inl">td</code>). <code class="inl">thead</code> and <code class="inl">tbody</code> group the header row and the data rows. The visual difference is small; the difference for a screen reader is large.</p>
+        <p class="ar">الجدول شبكة من الصفوف (<code class="inl">tr</code>) والخلايا. الخلية إما رأس عمود (<code class="inl">th</code>) أو خلية بيانات (<code class="inl">td</code>). و<code class="inl">thead</code> و<code class="inl">tbody</code> يجمعان صف الرأس وصفوف البيانات. الفرق البصري صغير، والفرق بالنسبة لقارئ الشاشة كبير.</p>
+
+        <div class="demo" data-title="Oceans">
+          <div class="demo-bar">
+            <span class="dnum">Example 17</span>
+            <span class="dtitle">A complete table: thead, tbody, th, td</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Oceans</title>
+  <style>
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #c9d0d8; padding: 6px 10px; }
+  </style>
+</head>
+<body style="font-family: sans-serif">
+
+  <h2>The world's oceans</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Ocean</th>
+        <th>Average depth</th>
+        <th>Maximum depth</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Pacific Ocean</td>
+        <td>4280 m</td>
+        <td>10911 m</td>
+      </tr>
+      <tr>
+        <td>Atlantic Ocean</td>
+        <td>3646 m</td>
+        <td>8486 m</td>
+      </tr>
+      <tr>
+        <td>Indian Ocean</td>
+        <td>3741 m</td>
+        <td>7290 m</td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> a header row in bold and centred, then three data rows, all lined up. <b>Why:</b> every <code class="inl">tr</code> is one row, and the number of cells in a row decides the number of columns. <code class="inl">th</code> is bold and centred by default; <code class="inl">td</code> is plain and left-aligned. The borders here come from the small CSS block, not from HTML.</span>
+            <span class="ar"><b>ما تراه:</b> صف رأس عريض ومتوسط، ثم ثلاثة صفوف بيانات مصطفّة. <b>السبب:</b> كل <code class="inl">tr</code> صف واحد، وعدد الخلايا في الصف يحدد عدد الأعمدة. <code class="inl">th</code> عريض ومتوسط افتراضياً، و<code class="inl">td</code> عادي ومحاذى لليسار. الحدود هنا من كتلة CSS الصغيرة، لا من HTML.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Not a table header">
+          <div class="demo-bar">
+            <span class="dnum">Example 18</span>
+            <span class="dtitle">The same table with every cell typed as td</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">HTML</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Not a table header</title>
+  <style>
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #c9d0d8; padding: 6px 10px; }
+  </style>
+</head>
+<body style="font-family: sans-serif">
+
+  <table>
+    <tr>
+      <td>Ocean</td>
+      <td>Average depth</td>
+      <td>Maximum depth</td>
+    </tr>
+    <tr>
+      <td>Pacific Ocean</td>
+      <td>4280 m</td>
+      <td>10911 m</td>
+    </tr>
+    <tr>
+      <td>Atlantic Ocean</td>
+      <td>3646 m</td>
+      <td>8486 m</td>
+    </tr>
+  </table>
+
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the first row is no longer bold and no longer centred — it looks like ordinary data. <b>Why:</b> nothing in the markup says "this row describes the columns". The browser renders <code class="inl">td</code> the same way in every row. Same numbers, weaker meaning, and a screen reader can no longer announce "Average depth: 4280 m" while reading a cell.</span>
+            <span class="ar"><b>ما تراه:</b> الصف الأول لم يبقَ عريضاً ولا متوسطاً — صار كأنه بيانات عادية. <b>السبب:</b> لا شيء في الكود يقول "هذا الصف يوصف الأعمدة". المتصفح يعرض <code class="inl">td</code> بنفس الشكل في كل الصفوف. نفس الأرقام، معنى أضعف، وقارئ الشاشة لم يعد يستطيع قول "Average depth: 4280 m" أثناء قراءة الخلية.</span>
+          </div>
+        </div>
+
+        <div class="tip">
+          <span class="tag">Table checklist</span>
+          <ul style="margin-bottom:0">
+            <li><span class="en"><code class="inl">thead</code> for the heading row, <code class="inl">tbody</code> for the data.</span><span class="ar"><code class="inl">thead</code> لصف العناوين و<code class="inl">tbody</code> للبيانات.</span></li>
+            <li><span class="en"><code class="inl">th</code> for a heading cell, <code class="inl">td</code> for a data cell.</span><span class="ar"><code class="inl">th</code> لخلية العنوان و<code class="inl">td</code> لخلية البيانات.</span></li>
+            <li><span class="en">Every row should have the same number of cells.</span><span class="ar">كل صف يجب أن يحمل نفس عدد الخلايا.</span></li>
+            <li><span class="en">Tables are for tabular data only. For layout, use CSS.</span><span class="ar">الجداول للبيانات الجدولية فقط. أما التخطيط فعمل CSS.</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= 10 ================= -->
+      <section class="sec" id="s10">
+        <div class="sec-head"><span class="sec-num">10</span>
+          <h2>Exam-style practice
+            <span class="ar">تمارين بنمط الامتحان</span>
+          </h2>
+        </div>
+        <p class="en">These three follow the shape of the quiz papers: you are given working-looking code, you must find what is wrong, explain why it happens, and rewrite the part that fixes it. Read each one, try to answer before opening it, then check.</p>
+        <p class="ar">هذه الثلاثة على شكل أسئلة الكويز: يُعطى لك كود يبدو صحيحاً، ويُطلب منك اكتشاف الخطأ، وشرح سببه، وإعادة كتابة الجزء الذي يصلحه. اقرأ كل تمرين وحاول الإجابة قبل فتح الحل، ثم تحقق.</p>
+
+        <!-- Exercise 1 -->
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 1 · find the bug</span><span class="ar">تمرين ١ · اكتشف الخطأ</span></div>
+            <h4><span class="en">The button that does nothing</span><span class="ar">الزر الذي لا يفعل شيئاً</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">Consider the following page. The visitor clicks the button and nothing happens.</p>
+            <p class="ar">انظر إلى الصفحة التالية. يضغط الزائر الزر ولا يحدث شيء.</p>
+
+            <div class="demo" data-title="Button interaction">
+              <div class="demo-bar">
+                <span class="dnum">Buggy</span>
+                <span class="dtitle">Try clicking the button</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + JavaScript</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Button interaction</title>
+  <script>
+    function displayMessage() {
+      document.querySelector('#result').innerHTML = 'Button clicked!';
+    }
+    document.querySelector('#show').onclick = displayMessage;
+  </script>
+</head>
+<body style="font-family: sans-serif">
+  <h1 id="result">Welcome!</h1>
+  <button id="show">Show message</button>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> the heading stays "Welcome!" after every click, and a red <b>Console</b> line appears under the page: the browser reports an error. <b>Read that line</b> — it is the browser telling you exactly what the quiz question is about.</span>
+                <span class="ar"><b>ما تراه:</b> العنوان يبقى "Welcome!" بعد كل ضغطة، ويظهر سطر أحمر بعنوان <b>Console</b> أسفل الصفحة: المتصفح يبلّغ عن خطأ. <b>اقرأ هذا السطر</b> — إنه المتصفح يخبرك بالضبط عن موضوع سؤال الكويز.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Identify the problem in the code and explain why it occurs.</span><span class="ar"><b>١.</b> حدّد المشكلة في الكود واشرح لماذا تحدث.</span></p>
+            <p class="ex-q"><span class="en"><b>2.</b> Rewrite the JavaScript statement(s) needed to fix it.</span><span class="ar"><b>٢.</b> أعد كتابة عبارات JavaScript اللازمة لإصلاحها.</span></p>
+
+            <button class="reveal" type="button" data-target="#a1" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a1">
+              <h5><span class="en">The problem</span><span class="ar">المشكلة</span></h5>
+              <p class="en">The script sits in the <code class="inl">head</code>. The browser runs it <b>while it is still reading the page</b>, before it has reached the <code class="inl">body</code>. At that moment the DOM contains only <code class="inl">html</code> and <code class="inl">head</code>: the <code class="inl">h1</code> and the button do not exist yet.</p>
+              <p class="ar">السكربت موضوع في <code class="inl">head</code>. المتصفح ينفّذه <b>وهو ما زال يقرأ الصفحة</b>، قبل أن يصل إلى <code class="inl">body</code>. في تلك اللحظة يحتوي الـ DOM على <code class="inl">html</code> و<code class="inl">head</code> فقط: لا وجود للـ <code class="inl">h1</code> ولا للزر بعد.</p>
+
+              <p class="en">So <code class="inl">document.querySelector('#show')</code> finds nothing and returns <code class="inl">null</code>. The next part, <code class="inl">.onclick = displayMessage</code>, tries to set a property on <code class="inl">null</code>, and that is a TypeError: the line throws, the handler is never attached, and every later click is ignored.</p>
+              <p class="ar">لذلك <code class="inl">document.querySelector('#show')</code> لا يجد شيئاً ويعيد <code class="inl">null</code>. والجزء التالي <code class="inl">.onclick = displayMessage</code> يحاول ضبط خاصية على <code class="inl">null</code>، وهذا TypeError: فيتوقف السطر، ولا يُربط أي معالج، وتُهمل كل الضغطات بعدها.</p>
+
+              <div class="warn">
+                <span class="tag">The part students get wrong</span>
+                <p class="en">The function <code class="inl">displayMessage</code> is <b>not</b> the problem. Its body also uses <code class="inl">querySelector('#result')</code>, but that line only runs when the button is clicked — by then the page is fully built and the heading exists. One line runs too early; the other runs at the right time.</p>
+                <p class="ar">الدالة <code class="inl">displayMessage</code> <b>ليست</b> هي المشكلة. جسمها يستخدم أيضاً <code class="inl">querySelector('#result')</code>، لكن هذا السطر يعمل فقط عند الضغط على الزر — وحينها تكون الصفحة مكتملة والعنوان موجوداً. سطر يعمل مبكراً، وآخر يعمل في الوقت الصحيح.</p>
+              </div>
+
+              <h5><span class="en">Fix 1 — move the script to the end of the body (simplest)</span><span class="ar">الحل ١ — نقل السكربت إلى نهاية الـ body (الأبسط)</span></h5>
+              <p class="en">By the time the browser reaches a script at the end of the body, every element above it already exists in the DOM.</p>
+              <p class="ar">عندما يصل المتصفح إلى سكربت في نهاية الـ body، تكون كل العناصر أعلاه موجودة فعلاً في الـ DOM.</p>
+
+              <div class="demo" data-title="Fixed: script at the end">
+                <div class="demo-bar">
+                  <span class="dnum">Fix 1</span>
+                  <span class="dtitle">Same code, script moved below the elements</span>
+                  <span class="grow"></span>
+                  <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                  <button type="button" data-act="run" hidden>Run</button>
+                  <button type="button" data-act="reset" hidden>Reset</button>
+                </div>
+                <div class="demo-cols">
+                  <div class="pane-code">
+                    <div class="pane-label">HTML + JavaScript</div>
+                    <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Button interaction</title>
+</head>
+<body style="font-family: sans-serif">
+  <h1 id="result">Welcome!</h1>
+  <button id="show">Show message</button>
+
+  <script>
+    function displayMessage() {
+      document.querySelector('#result').innerHTML = 'Button clicked!';
+    }
+    document.querySelector('#show').onclick = displayMessage;
+  </script>
+</body>
+</html>
+</textarea>
+                    <pre class="srcview"><code></code></pre>
+                  </div>
+                  <div class="demo-out"></div>
+                </div>
+                <div class="demo-cap">
+                  <span class="en"><b>What you see:</b> the heading changes to "Button clicked!" on the first click, and no console error. <b>Why:</b> the only change is the position of the script. The button exists before the line that looks for it runs.</span>
+                  <span class="ar"><b>ما تراه:</b> يتغير العنوان إلى "Button clicked!" من أول ضغطة، دون خطأ في الـ Console. <b>السبب:</b> التغيير الوحيد هو موضع السكربت. الزر موجود قبل تنفيذ السطر الذي يبحث عنه.</span>
+                </div>
+              </div>
+
+              <h5><span class="en">Fix 2 — keep the script in the head, wait for DOMContentLoaded</span><span class="ar">الحل ٢ — أبقِ السكربت في الـ head وانتظر DOMContentLoaded</span></h5>
+              <p class="en">If the script must stay in the head, wrap the part that touches the page in a listener that fires when the document has been fully parsed.</p>
+              <p class="ar">إن كان السكربت يجب أن يبقى في الـ head، فضع الجزء الذي يلمس الصفحة داخل مستمع يعمل عند اكتمال تحليل المستند.</p>
+
+              <div class="demo" data-title="Fixed: DOMContentLoaded">
+                <div class="demo-bar">
+                  <span class="dnum">Fix 2</span>
+                  <span class="dtitle">Same code wrapped in DOMContentLoaded</span>
+                  <span class="grow"></span>
+                  <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                  <button type="button" data-act="run" hidden>Run</button>
+                  <button type="button" data-act="reset" hidden>Reset</button>
+                </div>
+                <div class="demo-cols">
+                  <div class="pane-code">
+                    <div class="pane-label">HTML + JavaScript</div>
+                    <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Button interaction</title>
+  <script>
+    function displayMessage() {
+      document.querySelector('#result').innerHTML = 'Button clicked!';
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelector('#show').onclick = displayMessage;
+    });
+  </script>
+</head>
+<body style="font-family: sans-serif">
+  <h1 id="result">Welcome!</h1>
+  <button id="show">Show message</button>
+</body>
+</html>
+</textarea>
+                    <pre class="srcview"><code></code></pre>
+                  </div>
+                  <div class="demo-out"></div>
+                </div>
+                <div class="demo-cap">
+                  <span class="en"><b>What you see:</b> the same working button. <b>Why:</b> the assignment now waits until the document has finished parsing, so <code class="inl">#show</code> is in the tree. The function definition can stay outside — defining a function does not touch the page.</span>
+                  <span class="ar"><b>ما تراه:</b> نفس الزر يعمل. <b>السبب:</b> الربط الآن ينتظر انتهاء تحليل المستند، فأصبح <code class="inl">#show</code> موجوداً في الشجرة. وتعريف الدالة يمكن أن يبقى خارجاً — تعريف دالة لا يلمس الصفحة.</span>
+                </div>
+              </div>
+
+              <div class="tip">
+                <span class="tag">Answer you can write in the exam</span>
+                <p class="en">"The script is in the head, so it executes before the body is parsed. <code class="inl">document.querySelector('#show')</code> returns null and <code class="inl">.onclick</code> on null throws a TypeError, so no click handler is attached. Fix: move the script to the end of the body, or attach the handler inside a <code class="inl">DOMContentLoaded</code> listener."</p>
+                <p class="ar">"السكربت في الـ head، فيُنفّذ قبل تحليل الـ body. يعيد <code class="inl">document.querySelector('#show')</code> القيمة null، وضبط <code class="inl">.onclick</code> على null يرفع TypeError، فلا يُربط أي معالج للنقر. الحل: نقل السكربت إلى نهاية الـ body، أو ربط المعالج داخل مستمع <code class="inl">DOMContentLoaded</code>."</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercise 2 -->
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 2 · refactor repeated code</span><span class="ar">تمرين ٢ · إعادة كتابة كود مكرر</span></div>
+            <h4><span class="en">Three buttons, three copies of the same handler</span><span class="ar">ثلاثة أزرار وثلاث نسخ من نفس المعالج</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">This page works, but the JavaScript repeats the same idea three times. Rewrite the complete JavaScript using a loop and <code class="inl">data-*</code> attributes, so adding a fourth button needs no new JavaScript.</p>
+            <p class="ar">هذه الصفحة تعمل، لكن JavaScript تكرر نفس الفكرة ثلاث مرات. أعد كتابة JavaScript كاملة باستخدام حلقة وخصائص <code class="inl">data-*</code>، بحيث لا تحتاج إضافة زر رابع إلى أي كود JavaScript جديد.</p>
+
+            <div class="demo" data-title="Font style changer">
+              <div class="demo-bar">
+                <span class="dnum">Original</span>
+                <span class="dtitle">Working, but repetitive</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + JavaScript</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Font style changer</title>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelector('#italic').onclick = function () {
+        document.querySelector('#message').style.fontStyle = 'italic';
+      };
+      document.querySelector('#normal').onclick = function () {
+        document.querySelector('#message').style.fontStyle = 'normal';
+      };
+      document.querySelector('#oblique').onclick = function () {
+        document.querySelector('#message').style.fontStyle = 'oblique';
+      };
+    });
+  </script>
+</head>
+<body style="font-family: sans-serif">
+  <h1 id="message">Welcome to JavaScript!</h1>
+  <button id="italic">Italic</button>
+  <button id="normal">Normal</button>
+  <button id="oblique">Oblique</button>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> the three buttons work. <b>What is wrong with it:</b> three near-identical blocks, three ids, three selectors. Add a fourth style and you copy the block again — and every copy is a new place to make a typo.</span>
+                <span class="ar"><b>ما تراه:</b> الأزرار الثلاثة تعمل. <b>ما العيب فيه:</b> ثلاث كتل شبه متطابقة، وثلاثة معرفات، وثلاثة محددات. أضف نمطاً رابعاً وستنسخ الكتلة مرة أخرى — وكل نسخة موضع جديد لخطأ مطبعي.</span>
+              </div>
+            </div>
+
+            <div class="note">
+              <span class="tag">What a data-* attribute is</span>
+              <p class="en">Any attribute whose name starts with <code class="inl">data-</code> is yours to invent. It stores a small piece of information on the element itself. In JavaScript it is read through <code class="inl">element.dataset</code>: <code class="inl">data-style="italic"</code> becomes <code class="inl">element.dataset.style</code>.</p>
+              <p class="ar">أي خاصية يبدأ اسمها بـ <code class="inl">data-</code> من صنعك أنت. تخزّن معلومة صغيرة على العنصر نفسه. وتُقرأ في JavaScript عبر <code class="inl">element.dataset</code>: <code class="inl">data-style="italic"</code> تصبح <code class="inl">element.dataset.style</code>.</p>
+            </div>
+
+            <button class="reveal" type="button" data-target="#a2" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a2">
+              <h5><span class="en">The idea</span><span class="ar">الفكرة</span></h5>
+              <ol>
+                <li><span class="en">Put the value each button should set into the button itself: <code class="inl">data-style="italic"</code>, and so on.</span><span class="ar">ضع القيمة التي يضبطها كل زر داخل الزر نفسه: <code class="inl">data-style="italic"</code> وهكذا.</span></li>
+                <li><span class="en">Select all three buttons in one go: <code class="inl">querySelectorAll('button[data-style]')</code>.</span><span class="ar">اختر الأزرار الثلاثة دفعة واحدة: <code class="inl">querySelectorAll('button[data-style]')</code>.</span></li>
+                <li><span class="en">Loop over them and attach the <b>same</b> function to each; inside the function read that button's own <code class="inl">dataset.style</code>.</span><span class="ar">امر عليهم في حلقة واربط <b>نفس</b> الدالة بكل واحد؛ وبداخل الدالة اقرأ <code class="inl">dataset.style</code> الخاص بذلك الزر.</span></li>
+              </ol>
+
+              <div class="demo" data-title="Font style changer, refactored">
+                <div class="demo-bar">
+                  <span class="dnum">Refactored</span>
+                  <span class="dtitle">One loop, one handler, data-* attributes</span>
+                  <span class="grow"></span>
+                  <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                  <button type="button" data-act="run" hidden>Run</button>
+                  <button type="button" data-act="reset" hidden>Reset</button>
+                </div>
+                <div class="demo-cols">
+                  <div class="pane-code">
+                    <div class="pane-label">HTML + JavaScript</div>
+                    <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Font style changer</title>
+</head>
+<body style="font-family: sans-serif">
+  <h1 id="message">Welcome to JavaScript!</h1>
+
+  <button data-style="italic">Italic</button>
+  <button data-style="normal">Normal</button>
+  <button data-style="oblique">Oblique</button>
+  <button data-style="italic">Italic (added later, no JS change)</button>
+
+  <script>
+    var message = document.querySelector('#message');
+    var buttons = document.querySelectorAll('button[data-style]');
+
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        message.style.fontStyle = button.dataset.style;
+      });
+    });
+  </script>
+</body>
+</html>
+</textarea>
+                    <pre class="srcview"><code></code></pre>
+                  </div>
+                  <div class="demo-out"></div>
+                </div>
+                <div class="demo-cap">
+                  <span class="en"><b>What you see:</b> the three original buttons behave exactly as before, and the fourth one works too — even though no JavaScript was written for it. <b>Why:</b> the loop asked every <code class="inl">button[data-style]</code> to attach the same function, and each button answers with its own value. The fourth button is picked up because it carries the same attribute.</span>
+                  <span class="ar"><b>ما تراه:</b> الأزرار الثلاثة تعمل كما كانت تماماً، والرابع يعمل أيضاً رغم أنه لم تُكتب له أي JavaScript. <b>السبب:</b> الحلقة طلبت من كل <code class="inl">button[data-style]</code> ربط نفس الدالة، وكل زر يجيب بقيمته. الزر الرابع دخل تلقائياً لأنه يحمل نفس الخاصية.</span>
+                </div>
+              </div>
+
+              <div class="tip">
+                <span class="tag">Why the fourth button matters</span>
+                <p class="en">The fourth button was added to the HTML after the JavaScript was written, and it works with no change to the script. That is the whole point of <code class="inl">data-*</code>: the behaviour is attached to the attribute, not to three hard-coded ids.</p>
+                <p class="ar">الزر الرابع أُضيف إلى HTML بعد كتابة JavaScript، ويعمل دون أي تعديل في السكربت. هذا هو جوهر <code class="inl">data-*</code>: السلوك مرتبط بالخاصية، لا بثلاثة معرّفات مكتوبة يدوياً.</p>
+              </div>
+
+              <div class="tip">
+                <span class="tag">Answer you can write in the exam</span>
+                <p class="en">"Replace the three ids with <code class="inl">data-style</code> attributes on the buttons, select them all with <code class="inl">querySelectorAll('button[data-style]')</code>, loop with <code class="inl">forEach</code>, and attach one listener that reads <code class="inl">button.dataset.style</code> and assigns it to <code class="inl">message.style.fontStyle</code>. New buttons then need no JavaScript at all."</p>
+                <p class="ar">"استبدل المعرّفات الثلاثة بخصائص <code class="inl">data-style</code> على الأزرار، واخترها كلها بـ <code class="inl">querySelectorAll('button[data-style]')</code>، ثم امر عليها بـ <code class="inl">forEach</code> واربط مستمعاً واحداً يقرأ <code class="inl">button.dataset.style</code> ويسندها إلى <code class="inl">message.style.fontStyle</code>. بعدها لا تحتاج الأزرار الجديدة أي JavaScript."</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercise 3 -->
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 3 · invalid nesting</span><span class="ar">تمرين ٣ · تداخل غير صحيح</span></div>
+            <h4><span class="en">Three blocks where one paragraph was written</span><span class="ar">ثلاث كتل بدل فقرة واحدة</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">The author wrote one paragraph. The browser shows three separate pieces. Explain why, and rewrite the markup so the sentence is one paragraph.</p>
+            <p class="ar">كتب المؤلف فقرة واحدة، فيعرض المتصفح ثلاث قطع منفصلة. اشرح السبب، وأعد كتابة الكود لتكون الجملة فقرة واحدة.</p>
+
+            <div class="demo" data-title="Broken nesting">
+              <div class="demo-bar">
+                <span class="dnum">Buggy</span>
+                <span class="dtitle">A paragraph inside a paragraph</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Broken nesting</title>
+  <style> p { border: 1px dashed #c9d0d8; padding: 4px; } </style>
+</head>
+<body style="font-family: sans-serif">
+
+  <p>This paragraph contains <p>another paragraph</p> inside it.</p>
+
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> three dashed boxes, not one. The words "inside it." have no box at all — they became loose text in the body. <b>Why:</b> a <code class="inl">p</code> cannot contain another <code class="inl">p</code>. When the parser meets the second <code class="inl">&lt;p&gt;</code>, it closes the open one first, then opens a new one. The browser does not report an error; it silently repairs your markup.</span>
+                <span class="ar"><b>ما تراه:</b> ثلاثة إطارات متقطعة، لا واحد. وكلمتا "inside it." بلا إطار — صارتا نصاً حراً في الـ body. <b>السبب:</b> عنصر <code class="inl">p</code> لا يمكن أن يحتوي <code class="inl">p</code> آخر. عندما يرى المحلل <code class="inl">&lt;p&gt;</code> الثاني يُغلق الأول ثم يفتح جديداً. المتصفح لا يبلّغ عن خطأ، بل يصلح كودك بصمت.</span>
+              </div>
+            </div>
+
+            <button class="reveal" type="button" data-target="#a3" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a3">
+              <h5><span class="en">The fix</span><span class="ar">الحل</span></h5>
+              <p class="en">Choose the element that actually matches the meaning. If the inner part is a phrase inside the sentence, use <code class="inl">span</code> or <code class="inl">strong</code>. If it is a separate thought, close the first paragraph and start a second.</p>
+              <p class="ar">اختر العنصر الذي يطابق المعنى فعلاً. إن كان الجزء الداخلي عبارة داخل الجملة فاستخدم <code class="inl">span</code> أو <code class="inl">strong</code>. وإن كان فكرة منفصلة، فأغلق الفقرة الأولى وابدأ ثانية.</p>
+
+              <div class="demo" data-title="Fixed nesting">
+                <div class="demo-bar">
+                  <span class="dnum">Fixed</span>
+                  <span class="dtitle">Two correct ways to write it</span>
+                  <span class="grow"></span>
+                  <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                  <button type="button" data-act="run" hidden>Run</button>
+                  <button type="button" data-act="reset" hidden>Reset</button>
+                </div>
+                <div class="demo-cols">
+                  <div class="pane-code">
+                    <div class="pane-label">HTML</div>
+                    <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Fixed nesting</title>
+  <style> p { border: 1px dashed #c9d0d8; padding: 4px; } </style>
+</head>
+<body style="font-family: sans-serif">
+
+  <!-- one paragraph, the inner part is a phrase -->
+  <p>This paragraph contains <strong>another phrase</strong> inside it.</p>
+
+  <!-- two separate thoughts, two paragraphs -->
+  <p>This is the first paragraph.</p>
+  <p>This is the second paragraph.</p>
+
+</body>
+</html>
+</textarea>
+                    <pre class="srcview"><code></code></pre>
+                  </div>
+                  <div class="demo-out"></div>
+                </div>
+                <div class="demo-cap">
+                  <span class="en"><b>What you see:</b> one box for the first sentence, then two boxes for the two paragraphs. <b>Why:</b> every element now closes before its parent closes, and no <code class="inl">p</code> contains another <code class="inl">p</code>. The same dashed border makes the structure visible instead of hiding it.</span>
+                  <span class="ar"><b>ما تراه:</b> إطار واحد للجملة الأولى، ثم إطاران للفقرتين. <b>السبب:</b> كل عنصر الآن يُغلق قبل إغلاق أبيه، ولا توجد <code class="inl">p</code> داخل <code class="inl">p</code>. نفس الإطار المتقطع يجعل البنية مرئية بدل أن يخفيها.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 11 ================= -->
+      <section class="sec" id="s11">
+        <div class="sec-head"><span class="sec-num">11</span>
+          <h2>Quick reference
+            <span class="ar">مرجع سريع</span>
+          </h2>
+        </div>
+
+        <div class="refgrid">
+          <div class="refcard"><code>&lt;!DOCTYPE html&gt;</code><span><span class="en">HTML5 declaration, first line</span><span class="ar">تعريف HTML5، أول سطر</span></span></div>
+          <div class="refcard"><code>&lt;html lang="en"&gt;</code><span><span class="en">root element, page language</span><span class="ar">العنصر الجذر، لغة الصفحة</span></span></div>
+          <div class="refcard"><code>&lt;head&gt;</code><span><span class="en">info about the page, not drawn</span><span class="ar">معلومات عن الصفحة، لا تُرسم</span></span></div>
+          <div class="refcard"><code>&lt;title&gt;</code><span><span class="en">tab, bookmark and search title</span><span class="ar">عنوان التبويب والمفضلة والبحث</span></span></div>
+          <div class="refcard"><code>&lt;body&gt;</code><span><span class="en">everything the visitor sees</span><span class="ar">كل ما يراه الزائر</span></span></div>
+          <div class="refcard"><code>&lt;h1&gt; … &lt;h6&gt;</code><span><span class="en">six heading levels</span><span class="ar">ستة مستويات للعناوين</span></span></div>
+          <div class="refcard"><code>&lt;p&gt;</code><span><span class="en">a paragraph of text</span><span class="ar">فقرة نصية</span></span></div>
+          <div class="refcard"><code>&lt;ul&gt; &lt;ol&gt; &lt;li&gt;</code><span><span class="en">unordered list, ordered list, item</span><span class="ar">قائمة غير مرتبة، مرتبة، عنصر</span></span></div>
+          <div class="refcard"><code>&lt;img src alt width&gt;</code><span><span class="en">image, no closing tag</span><span class="ar">صورة، بلا وسم إغلاق</span></span></div>
+          <div class="refcard"><code>&lt;a href&gt;</code><span><span class="en">link to a URL or a #id</span><span class="ar">رابط إلى عنوان أو #id</span></span></div>
+          <div class="refcard"><code>&lt;table&gt; &lt;tr&gt;</code><span><span class="en">table and row</span><span class="ar">الجدول والصف</span></span></div>
+          <div class="refcard"><code>&lt;th&gt; &lt;td&gt;</code><span><span class="en">header cell, data cell</span><span class="ar">خلية رأس، خلية بيانات</span></span></div>
+          <div class="refcard"><code>&lt;thead&gt; &lt;tbody&gt;</code><span><span class="en">header group, data group</span><span class="ar">مجموعة الرأس، مجموعة البيانات</span></span></div>
+          <div class="refcard"><code>id="name"</code><span><span class="en">unique, one element</span><span class="ar">فريد، لعنصر واحد</span></span></div>
+          <div class="refcard"><code>class="name"</code><span><span class="en">reusable label, many elements</span><span class="ar">تسمية قابلة للتكرار</span></span></div>
+          <div class="refcard"><code>data-*="value"</code><span><span class="en">your own data, read via dataset</span><span class="ar">بياناتك، تُقرأ عبر dataset</span></span></div>
+        </div>
+
+        <h3>Before you submit any page<span class="ar">قبل تسليم أي صفحة</span></h3>
+        <ul>
+          <li><span class="en">Does the file start with <code class="inl">&lt;!DOCTYPE html&gt;</code>?</span><span class="ar">هل يبدأ الملف بـ <code class="inl">&lt;!DOCTYPE html&gt;</code>؟</span></li>
+          <li><span class="en">Is there exactly one <code class="inl">h1</code>, and do the heading levels go down in order?</span><span class="ar">هل يوجد <code class="inl">h1</code> واحد فقط، وهل تنزل المستويات بالترتيب؟</span></li>
+          <li><span class="en">Does every <code class="inl">img</code> have a meaningful <code class="inl">alt</code>?</span><span class="ar">هل لكل <code class="inl">img</code> نص <code class="inl">alt</code> مفيد؟</span></li>
+          <li><span class="en">Does every <code class="inl">li</code> sit inside a <code class="inl">ul</code> or <code class="inl">ol</code>?</span><span class="ar">هل كل <code class="inl">li</code> داخل <code class="inl">ul</code> أو <code class="inl">ol</code>؟</span></li>
+          <li><span class="en">Are the table's rows equal in the number of cells?</span><span class="ar">هل صفوف الجدول متساوية في عدد الخلايا؟</span></li>
+          <li><span class="en">If there is JavaScript, is it after the elements it touches, or inside <code class="inl">DOMContentLoaded</code>?</span><span class="ar">إن وُجدت JavaScript، هل هي بعد العناصر التي تلمسها أو داخل <code class="inl">DOMContentLoaded</code>؟</span></li>
+        </ul>
+      </section>
+
+      <footer>
+        <div class="wrap">
+          <span class="en">Advanced Applications Programming — Lecture 2: HTML5. Every example on this page runs in your browser.</span>
+          <span class="ar">Advanced Applications Programming — المحاضرة الثانية: HTML5. كل الأمثلة في هذه الصفحة تعمل داخل متصفحك.</span>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
