@@ -174,7 +174,7 @@
           <span class="ar">لغة C#‎ لا يعملها المتصفح، فلا يمكن لهذه المحاضرة أن تعرض الناتج الحيّ في صندوق كما في محاضرات HTML. بدلاً من ذلك، كل برنامج في هذه الصفحة تُرجم وعمل فعلاً، واللوحة المجاورة تحمل ما طبعه البرنامج حقاً. وحيث رفض المترجم الكود، تحمل اللوحة رسالة المترجم نفسها، كلمة بكلمة.</span>
         </p>
         <div class="meta">
-          <span class="chip"><span class="en">57 examples, all really run</span><span class="ar">٥٧ مثالاً، كلها مشغّلة فعلاً</span></span>
+          <span class="chip"><span class="en">57 examples · every panel is real</span><span class="ar">٥٧ مثالاً · كل لوحة حقيقية</span></span>
           <span class="chip"><span class="en">7 exam-style exercises</span><span class="ar">٧ تمارين بنمط الامتحان</span></span>
           <span class="chip"><span class="en">English + Arabic</span><span class="ar">عربي + إنجليزي</span></span>
         </div>
@@ -1223,8 +1223,8 @@ True
     </div>
   </div>
   <div class="demo-cap">
-    <span class="en">The first two lines are the literals you wrote. The third is <code class="inl">default(bool)</code>, which is <code class="inl">False</code>: a bool that was never given a value starts as false. The fourth is a comparison, <code class="inl">85 &gt;= 60</code>, which produces the value <code class="inl">True</code>. A comparison is an expression; its result is a bool.</span>
-    <span class="ar">السطران الأولان هما القيمتان اللتان كتبتهما. والثالث هو <code class="inl">default(bool)</code> أي <code class="inl">False</code>: المنطقي الذي لم تُعطه قيمة يبدأ خطأ. والرابع مقارنة <code class="inl">85 &gt;= 60</code> تنتج القيمة <code class="inl">True</code>. المقارنة تعبير، وناتجها منطقي.</span>
+    <span class="en">The first two lines are the literals you wrote. The third is <code class="inl">default(bool)</code>, the default value of the type, which is <code class="inl">False</code>. The fourth is a comparison, <code class="inl">85 &gt;= 60</code>, which produces the value <code class="inl">True</code>. A comparison is an expression; its result is a bool.</span>
+    <span class="ar">السطران الأولان هما القيمتان اللتان كتبتهما. والثالث هو <code class="inl">default(bool)</code> أي القيمة الافتراضية للنوع، وهي <code class="inl">False</code>. والرابع مقارنة <code class="inl">85 &gt;= 60</code> تنتج القيمة <code class="inl">True</code>. المقارنة تعبير، وناتجها منطقي.</span>
   </div>
 </div>
 <h3>true is not "true"<span class="ar">true ليست "true"</span></h3>
@@ -1539,8 +1539,8 @@ False
     </div>
   </div>
   <div class="demo-cap">
-    <span class="en">The slide says a local <code class="inl">Person bob;</code> initially has the value null. The compiler disagrees, and its message is <code class="inl">CS0165: Use of unassigned local variable 'bob'</code>. <b>Why:</b> C#‎ has a definite-assignment rule for locals, so reading a local that no statement has assigned is an error, not a null. The slide is describing the field case, which Example 29 shows working. For a local, write <code class="inl">Person? bob = null;</code> as in Example 30.</span>
-    <span class="ar">تقول الشريحة إن المتغير المحلي <code class="inl">Person bob;</code> قيمته المبدئية null. المترجم لا يوافق، ورسالته <code class="inl">CS0165: Use of unassigned local variable 'bob'</code>. <b>السبب:</b> في C#‎ قاعدة "التعيين المؤكد" للمتغيرات المحلية، فقراءة متغير محلي لم تُسنده عبارة خطأ لا null. والشريحة تصف حالة الحقل، وهو ما يوضحه المثال 29. أما المحلي فاكتبه <code class="inl">Person? bob = null;</code> كما في المثال 30.</span>
+    <span class="en">The deck's slide on declaring a reference-type variable says that after <code class="inl">Person bob;</code> the variable initially has the value null. That is exactly true of a <b>field</b>, which Example 29 shows. Written as a <b>local variable</b>, the compiler stops with <code class="inl">CS0165: Use of unassigned local variable 'bob'</code>. <b>Why:</b> C#‎ has a definite-assignment rule, so a local that no statement has assigned cannot be read at all, and null is not its starting value. To get the null state for a local, write <code class="inl">Person? bob = null;</code> as in Example 30.</span>
+    <span class="ar">تقول شريحة تعريف متغير من نوع مرجع إنه بعد <code class="inl">Person bob;</code> تكون قيمة المتغير في البداية null. وهذا صحيح تماماً في حالة <b>الحقل</b> كما يوضح المثال 29. أما إذا كُتب <b>متغيراً محلياً</b> فيتوقف المترجم بالخطأ <code class="inl">CS0165: Use of unassigned local variable 'bob'</code>. <b>السبب:</b> في C#‎ قاعدة "التعيين المؤكد"، فالمتغير المحلي الذي لم تُسنده عبارة لا يمكن قراءته أصلاً، و null ليست قيمته المبدئية. وللحصول على حالة null لمتغير محلي اكتب <code class="inl">Person? bob = null;</code> كما في المثال 30.</span>
   </div>
 </div>
 
@@ -2945,8 +2945,8 @@ Employee.EmployeeCount = 2;</pre></div><p><span class="en">A. Both objects share
       <div class="pane-label">Program.cs</div>
       <pre class="cs"><code><span class="c-kw">using</span> <span class="c-cls">System</span>;
 
-<span class="c-cls">Employee</span> e1 = <span class="c-kw">new</span> <span class="c-cls">Employee</span>();
-<span class="c-cls">Employee</span> e2 = <span class="c-kw">new</span> <span class="c-cls">Employee</span>();
+<span class="c-cls">Employee</span> e1 = <span class="c-kw">new</span>();
+<span class="c-cls">Employee</span> e2 = <span class="c-kw">new</span>();
 
 e1.<span class="c-cls">Name</span> = <span class="c-str">&quot;Sara&quot;</span>;
 e2.<span class="c-cls">Name</span> = <span class="c-str">&quot;Mona&quot;</span>;
