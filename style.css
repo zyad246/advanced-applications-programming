@@ -96,6 +96,8 @@ main{padding:34px 40px 120px;min-width:0}
 .sec h2{font-size:24px;line-height:1.25;margin:0;letter-spacing:-.2px}
 .sec h2 .ar{display:block;font-size:15px;font-weight:500;color:var(--muted);margin-top:3px;letter-spacing:0;text-align:left}
 body.lang-ar .sec h2 .ar{text-align:right}
+h2 .ar{text-align:left}
+body.lang-ar h2 .ar{text-align:right}
 h3{font-size:17px;margin:26px 0 8px}
 h3 .ar{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:2px;text-align:left}
 body.lang-ar h3 .ar{text-align:right}
