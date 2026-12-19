@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 5 · CSS part 2 — Advanced Applications Programming</title>
+<meta name="description" content="Lecture 5, CSS part 2: specificity, child and descendant selectors, attribute selectors, pseudo-classes, the viewport and media queries, with live examples in English and Arabic.">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ---------- figures specific to this lecture ---------- */
+.specfig{border:1px solid var(--line);border-radius:8px;padding:16px 18px 18px;margin:20px 0;background:#fbfcfd}
+.specfig .cap{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px}
+.lvl{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;margin:7px 0}
+.lvl .pri{font-size:11px;font-weight:700;color:var(--muted);text-align:right;letter-spacing:.06em}
+.lvl .bar{border:1px solid var(--line);background:#fff;border-radius:5px;padding:8px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13.5px}
+.lvl .bar b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#0f4c81;font-weight:600}
+.lvl .bar em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.lvl.w1 .bar{width:100%}
+.lvl.w2 .bar{width:86%}
+.lvl.w3 .bar{width:72%}
+.lvl.w4 .bar{width:58%}
+.lvl.top .bar{background:#eef3f8;border-color:#cfdceb}
+.flow{border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:20px 0;background:#fbfcfd}
+.flow .step{border:1px solid var(--line);border-radius:6px;padding:9px 12px;background:#fff;font-size:13.5px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.flow .step.q{background:#eef3f8;border-color:#d8e4ef;font-weight:600}
+.flow .step .yes{font-size:11.5px;color:var(--ok);font-weight:700;white-space:nowrap}
+.flow .arrow{color:#9aa3ad;font-size:11.5px;margin:5px 0 5px 14px}
+.devices{display:flex;flex-wrap:wrap;gap:14px;overflow-x:auto;padding:14px;margin:16px 0;background:#fbfcfd;border:1px solid var(--line);border-radius:8px;align-items:flex-start}
+.dev{flex:none;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(15,25,35,.04)}
+.dev .dev-label{font-size:11px;color:var(--muted);padding:5px 10px;border-bottom:1px solid var(--line-soft);background:#f5f7f9;text-align:center;white-space:nowrap;font-weight:600}
+.dev iframe{display:block;border:0;background:#fff}
+pre.codebox{margin:16px 0;padding:14px 16px;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.6px;line-height:1.6}
+pre.codebox code{font:inherit;white-space:pre}
+.codeonly{display:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.pair .cell{border:1px solid var(--line);border-radius:7px;padding:10px 12px;background:#fff}
+.pair .cell .h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+/* keep Latin selector names in their own direction inside Arabic sentences */
+code.inl{unicode-bidi:isolate}
+@media (max-width:900px){.pair{grid-template-columns:1fr}.lvl{grid-template-columns:52px 1fr}.lvl.w2 .bar,.lvl.w3 .bar,.lvl.w4 .bar{width:100%}}
+</style>
+</head>
+<body class="lang-both">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="navtoggle" type="button" aria-label="Contents">
+      <span class="en">Contents</span><span class="ar">المحتويات</span>
+    </button>
+    <div class="brand">
+      <span class="course">Advanced Applications Programming</span>
+      <span class="lect">Lecture 5 · CSS part 2</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="langswitch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="ar" aria-pressed="false">AR</button>
+      <button type="button" data-lang="both" aria-pressed="true">EN + AR</button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <h3><span class="en">Contents</span><span class="ar">المحتويات</span></h3>
+    <ol>
+      <li><a href="#s1"><span class="num">1</span><span class="en">When two rules collide</span><span class="ar">لما تتصادم قاعدتان</span></a></li>
+      <li><a href="#s2"><span class="num">2</span><span class="en">Specificity</span><span class="ar">أولوية المحددات</span></a></li>
+      <li><a href="#s3"><span class="num">3</span><span class="en">Child and descendant</span><span class="ar">الابن والسليل</span></a></li>
+      <li><a href="#s4"><span class="num">4</span><span class="en">Attribute selectors</span><span class="ar">محددات الخصائص</span></a></li>
+      <li><a href="#s5"><span class="num">5</span><span class="en">Pseudo-classes</span><span class="ar">الحالات</span></a></li>
+      <li><a href="#s6"><span class="num">6</span><span class="en">The viewport</span><span class="ar">منفذ العرض</span></a></li>
+      <li><a href="#s7"><span class="num">7</span><span class="en">Media queries</span><span class="ar">استعلامات الوسائط</span></a></li>
+      <li><a href="#s8"><span class="num">8</span><span class="en">Exam-style practice</span><span class="ar">تمارين امتحان</span></a></li>
+      <li><a href="#s9"><span class="num">9</span><span class="en">Quick reference</span><span class="ar">مرجع سريع</span></a></li>
+    </ol>
+    <p style="font-size:12px;color:#9aa3ad;margin-top:22px;padding:0 10px">
+      <span class="en">Every example runs live. Edit any of them and press Run.</span>
+      <span class="ar">كل مثال يعمل فعلياً. عدّل أي مثال واضغط Run.</span>
+    </p>
+  </aside>
+
+  <main>
+    <div class="wrap">
+
+      <div class="hero">
+        <div class="kicker">Lecture 5</div>
+        <h1>Which rule wins, and how a page adapts</h1>
+        <p class="sub">
+          <span class="en">Last lecture you learned to select elements. This one answers the next question: when several rules select the same element, which one does the browser obey? Then it follows that question to its practical end — styling by structure, by attribute, by state, and finally by screen size.</span>
+          <span class="ar">في المحاضرة السابقة تعلمت اختيار العناصر. هذه المحاضرة تجيب السؤال التالي: عندما تختار عدة قواعد نفس العنصر، أيّها يطيع المتصفح؟ ثم تمضي بهذا السؤال إلى نهايته العملية — التنسيق حسب البنية، وحسب الخاصية، وحسب الحالة، وأخيراً حسب حجم الشاشة.</span>
+        </p>
+        <div class="meta">
+          <span class="chip"><span class="en">36 live examples</span><span class="ar">٣٦ مثالاً حياً</span></span>
+          <span class="chip"><span class="en">7 exam-style exercises</span><span class="ar">٧ تمارين بنمط الامتحان</span></span>
+          <span class="chip"><span class="en">English + Arabic</span><span class="ar">عربي + إنجليزي</span></span>
+        </div>
+      </div>
+
+      <div class="note" style="margin-top:22px">
+        <span class="tag">What you should be able to do after this lecture</span>
+        <ul style="margin-bottom:0">
+          <li><span class="en">Look at two conflicting rules and say which one wins, and why, before opening the browser.</span><span class="ar">تنظر إلى قاعدتين متعارضتين وتقول أيّهما يفوز ولماذا، قبل أن تفتح المتصفح.</span></li>
+          <li><span class="en">Use <code class="inl">parent &gt; child</code> and <code class="inl">ancestor descendant</code> correctly, and know exactly which elements each one matches.</span><span class="ar">تستخدم <code class="inl">parent &gt; child</code> و<code class="inl">ancestor descendant</code> بشكل صحيح، وتعرف بالضبط أي العناصر يطابق كل منهما.</span></li>
+          <li><span class="en">Style an element by one of its attributes, without inventing a new class for it.</span><span class="ar">تنسّق عنصراً حسب إحدى خصائصه، دون اختراع class جديد له.</span></li>
+          <li><span class="en">Make a button or a link respond to the mouse with <code class="inl">:hover</code>.</span><span class="ar">تجعل زراً أو رابطاً يتفاعل مع مؤشر الفأرة باستخدام <code class="inl">:hover</code>.</span></li>
+          <li><span class="en">Write a media query and explain what the page does on a phone versus a laptop.</span><span class="ar">تكتب استعلام وسائط وتشرح ما تفعله الصفحة على الهاتف مقابل الحاسب.</span></li>
+          <li><span class="en">Spot the wrong selector in a stylesheet and repair it — the question style of Quiz 2.</span><span class="ar">تكتشف المحدد الخاطئ في ملف CSS وتصلحه — نمط أسئلة كويز ٢.</span></li>
+        </ul>
+      </div>
+
+      <!-- ================= 1 ================= -->
+      <section class="sec" id="s1">
+        <div class="sec-head"><span class="sec-num">01</span>
+          <h2>When two rules collide
+            <span class="ar">لما تتصادم قاعدتان</span>
+          </h2>
+        </div>
+
+        <p class="en">So far each selector was used alone, so nothing could conflict. Real stylesheets are not like that. A page has a general rule for all headings, a class rule for the important ones, and an ID rule for one particular element — and one element can match all three at once. The browser still has to produce exactly one colour.</p>
+        <p class="ar">حتى الآن استخدمنا كل محدد وحده، فلم يكن هناك تعارض. لكن ملفات CSS الحقيقية ليست كذلك. الصفحة فيها قاعدة عامة لكل العناوين، وقاعدة class للعناوين المهمة، وقاعدة ID لعنصر واحد بعينه — وقد يطابق عنصر واحد القواعد الثلاث معاً. ومع ذلك على المتصفح أن ينتج لوناً واحداً فقط.</p>
+
+        <div class="demo" data-title="One rule">
+          <div class="demo-bar">
+            <span class="dnum">Example 1</span>
+            <span class="dtitle">One rule, one element — no conflict possible</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>One rule</title>
+  <style>
+    div {
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <div>Hello</div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> "Hello" in blue. <b>Why:</b> one rule matches the <code class="inl">div</code>, so there is nothing to decide. Every conflict question in this lecture is a question about what happens when this is no longer true.</span>
+            <span class="ar"><b>ما تراه:</b> كلمة "Hello" باللون الأزرق. <b>السبب:</b> قاعدة واحدة تطابق الـ <code class="inl">div</code>، فلا شيء ليُحسم. كل سؤال تعارض في هذه المحاضرة هو سؤال عمّا يحدث عندما يتوقف هذا الشرط.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Two rules">
+          <div class="demo-bar">
+            <span class="dnum">Example 2</span>
+            <span class="dtitle">A <code>div</code> rule and an <code>#foo</code> rule on the same element</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Two rules</title>
+  <style>
+    div {
+      color: blue;
+    }
+    #foo {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <div id="foo">Hello</div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> "Hello" in red, not blue. Both rules match the element, and the ID rule wins. <b>Why:</b> an ID names one specific element, so the browser treats it as a stronger claim than a rule that names a whole tag.</span>
+            <span class="ar"><b>ما تراه:</b> كلمة "Hello" بالأحمر، لا الأزرق. القاعدتان تطابقان العنصر، وقاعدة الـ ID تفوز. <b>السبب:</b> الـ ID يسمّي عنصراً واحداً بعينه، فيعتبره المتصفح ادعاءً أقوى من قاعدة تسمّي وسمًا كاملاً.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Order reversed">
+          <div class="demo-bar">
+            <span class="dnum">Example 3</span>
+            <span class="dtitle">The same two rules, written in the opposite order</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Order reversed</title>
+  <style>
+    #foo {
+      color: red;
+    }
+    div {
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <div id="foo">Hello</div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> still red. <b>Why:</b> "the last rule wins" is a rule of thumb that fails here, and that is the whole point of this lecture. Order only decides between rules of <b>equal</b> strength. When the strengths differ, the stronger selector wins wherever it is written.</span>
+            <span class="ar"><b>ما تراه:</b> يبقى أحمر. <b>السبب:</b> مقولة "القاعدة الأخيرة تفوز" تفشل هنا، وهذا هو جوهر المحاضرة. الترتيب يحسم فقط بين قواعد <b>متساوية</b> القوة. أما إذا اختلفت القوة، فالمحدد الأقوى يفوز أينما كُتب.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Equal strength">
+          <div class="demo-bar">
+            <span class="dnum">Example 4</span>
+            <span class="dtitle">Two rules of equal strength — now order is the decider</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Equal strength</title>
+  <style>
+    h1 {
+      color: green;
+    }
+    h1 {
+      color: purple;
+    }
+  </style>
+</head>
+<body>
+  <h1>Which one wins?</h1>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> purple — the second rule. <b>Why:</b> both selectors are <code class="inl">h1</code>, so they have identical strength and the browser reads the file top to bottom, letting the later declaration overwrite the earlier one. Change the order and the colour changes. This is the one case where order matters.</span>
+            <span class="ar"><b>ما تراه:</b> البنفسجي — القاعدة الثانية. <b>السبب:</b> المحددان كلاهما <code class="inl">h1</code>، فقوتهما متطابقة، فيقرأ المتصفح الملف من أعلى إلى أسفل ويترك التصريح الأخير يكتب فوق الأول. غيّر الترتيب يتغير اللون. هذه هي الحالة الوحيدة التي يؤثر فيها الترتيب.</span>
+          </div>
+        </div>
+
+        <div class="tip">
+          <span class="tag">The one sentence to remember</span>
+          <p class="en">Order decides only when strength is equal. Strength beats order, always.</p>
+          <p class="ar">الترتيب يحسم فقط عندما تتساوى القوة. القوة تتغلب على الترتيب دائماً.</p>
+        </div>
+      </section>
+
+      <!-- ================= 2 ================= -->
+      <section class="sec" id="s2">
+        <div class="sec-head"><span class="sec-num">02</span>
+          <h2>Specificity: how the browser measures strength
+            <span class="ar">أولوية المحددات: كيف يقيس المتصفح القوة</span>
+          </h2>
+        </div>
+
+        <p class="en"><b>Specificity</b> is the set of rules the browser uses to decide which style takes priority when several rules match the same element. The more specific the selector, the higher its priority. The deck calls the resulting order the <b>CSS order of precedence</b>.</p>
+        <p class="ar"><b>الأولوية (Specificity)</b> هي مجموعة القواعد التي يستخدمها المتصفح ليقرر أي تنسيق له الأولوية عندما تطابق عدة قواعد نفس العنصر. وكلما كان المحدد أكثر تخصيصاً، ارتفعت أولويته. وتسمّي المحاضرة هذا الترتيب <b>ترتيب الأسبقية في CSS</b>.</p>
+
+        <div class="specfig">
+          <div class="cap"><span class="en">Specificity hierarchy — highest to lowest</span><span class="ar">سلّم الأولوية — من الأعلى إلى الأدنى</span></div>
+          <div class="lvl w1 top"><div class="pri">1</div>
+            <div class="bar"><span><b>style="…"</b> <em>inline style</em></span><span><span class="en">written on the element itself</span><span class="ar">مكتوب على العنصر نفسه</span></span></div></div>
+          <div class="lvl w2"><div class="pri">2</div>
+            <div class="bar"><span><b>#id</b> <em>ID selector</em></span><span><span class="en">names one unique element</span><span class="ar">يسمّي عنصراً واحداً فريداً</span></span></div></div>
+          <div class="lvl w3"><div class="pri">3</div>
+            <div class="bar"><span><b>.class</b> <em>class selector</em></span><span><span class="en">may apply to many elements</span><span class="ar">قد ينطبق على عناصر كثيرة</span></span></div></div>
+          <div class="lvl w4"><div class="pri">4</div>
+            <div class="bar"><span><b>h1</b> <em>element selector</em></span><span><span class="en">affects every matching tag</span><span class="ar">يؤثر في كل وسم مطابق</span></span></div></div>
+        </div>
+
+        <div class="demo" data-title="All three at once">
+          <div class="demo-bar">
+            <span class="dnum">Example 5</span>
+            <span class="dtitle">One heading that matches an element, a class and an ID rule</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>All three at once</title>
+  <style>
+    h1 {
+      color: red;
+    }
+    .important {
+      color: blue;
+    }
+    #title {
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <h1 id="title" class="important">Hello</h1>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> green. All three rules match, and the ID rule is the strongest, so it wins even though it is neither first nor last. <b>Why:</b> the browser does not average them or blend them — it picks one winner for each property. Delete the <code class="inl">#title</code> rule and the heading turns blue; delete the class rule too and it turns red. That is the ladder in action.</span>
+            <span class="ar"><b>ما تراه:</b> الأخضر. القواعد الثلاث تطابق العنصر، وقاعدة الـ ID هي الأقوى، فتفوز رغم أنها ليست الأولى ولا الأخيرة. <b>السبب:</b> المتصفح لا يخلط بينها ولا يحسب متوسطاً — بل يختار فائزاً واحداً لكل خاصية. احذف قاعدة <code class="inl">#title</code> يصبح العنوان أزرق؛ واحذف قاعدة الـ class أيضاً يصبح أحمر. هذا هو السلّم أثناء العمل.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Inline style">
+          <div class="demo-bar">
+            <span class="dnum">Example 6</span>
+            <span class="dtitle">The inline style outranks the ID selector</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Inline style</title>
+  <style>
+    #title {
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <h1 id="title" style="color: green;">Hello</h1>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> green, from the <code class="inl">style</code> attribute, even though a blue ID rule exists. <b>Why:</b> the inline style sits on the element itself; there is no way to be more specific than "this element, this property, right here". That is why the deck says to reserve inline styles for special cases: they are hard to override later, and they hide styling inside the HTML where nobody looks for it.</span>
+            <span class="ar"><b>ما تراه:</b> الأخضر، من خاصية <code class="inl">style</code>، رغم وجود قاعدة ID زرقاء. <b>السبب:</b> التنسيق المضمّن موجود على العنصر نفسه؛ فلا يوجد ما هو أكثر تخصيصاً من "هذا العنصر، هذه الخاصية، هنا". ولهذا تنصح المحاضرة بقصر التنسيق المضمّن على الحالات الخاصة: من الصعب تجاوزه لاحقاً، وهو يخفي التنسيق داخل HTML حيث لا يبحث أحد عنه.</span>
+          </div>
+        </div>
+
+        <h3>The score behind the ladder<span class="ar">الرقم الذي يقف خلف السلّم</span></h3>
+        <p class="en">The ladder is a shortcut. What the browser actually does is count the parts of each selector and compare the counts, from left to right:</p>
+        <p class="ar">السلّم اختصار. ما يفعله المتصفح فعلاً هو عدّ أجزاء كل محدد ومقارنة الأعداد من اليسار إلى اليمين:</p>
+
+        <table class="data">
+          <thead><tr>
+            <th style="width:34%"><span class="en">Selector</span><span class="ar">المحدد</span></th>
+            <th><span class="en">IDs</span><span class="ar">IDs</span></th>
+            <th><span class="en">Classes, attributes, pseudo-classes</span><span class="ar">classes وخصائص وحالات</span></th>
+            <th><span class="en">Elements</span><span class="ar">عناصر</span></th>
+            <th><span class="en">Read as</span><span class="ar">يُقرأ</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><code class="inl">h1</code></td><td>0</td><td>0</td><td>1</td><td><code class="inl">0,0,1</code></td></tr>
+            <tr><td><code class="inl">.important</code></td><td>0</td><td>1</td><td>0</td><td><code class="inl">0,1,0</code></td></tr>
+            <tr><td><code class="inl">#title</code></td><td>1</td><td>0</td><td>0</td><td><code class="inl">1,0,0</code></td></tr>
+            <tr><td><code class="inl">h1.important</code></td><td>0</td><td>1</td><td>1</td><td><code class="inl">0,1,1</code></td></tr>
+            <tr><td><code class="inl">body div h1</code></td><td>0</td><td>0</td><td>3</td><td><code class="inl">0,0,3</code></td></tr>
+            <tr><td><code class="inl">a[href="…"]</code></td><td>0</td><td>1</td><td>1</td><td><code class="inl">0,1,1</code></td></tr>
+            <tr><td><code class="inl">button:hover</code></td><td>0</td><td>1</td><td>1</td><td><code class="inl">0,1,1</code></td></tr>
+          </tbody>
+          <caption><span class="en">An attribute selector and a pseudo-class both count like a class. Inline style is not in the table because it is not a selector: it always wins.</span><span class="ar">محدد الخاصية والحالة يُحسب كل منهما مثل class. التنسيق المضمّن ليس في الجدول لأنه ليس محدداً: هو يفوز دائماً.</span></caption>
+        </table>
+
+        <div class="demo" data-title="Longer is not stronger">
+          <div class="demo-bar">
+            <span class="dnum">Example 7</span>
+            <span class="dtitle">A long selector against a short class rule</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Longer is not stronger</title>
+  <style>
+    body div h1 {
+      color: blue;        /* 0,0,3 */
+    }
+    .note {
+      color: red;         /* 0,1,0 */
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <h1 class="note">Which colour wins?</h1>
+  </div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> red, from the one-word class rule. <b>Why:</b> length is not strength. <code class="inl">body div h1</code> counts three <i>elements</i>; <code class="inl">.note</code> counts one <i>class</i>, and one class outranks any number of elements. This is the mistake behind most "my CSS is not working" questions.</span>
+            <span class="ar"><b>ما تراه:</b> الأحمر، من قاعدة الـ class القصيرة. <b>السبب:</b> الطول ليس قوة. <code class="inl">body div h1</code> يعدّ ثلاثة <i>عناصر</i>، و<code class="inl">.note</code> يعدّ <i>class</i> واحداً، وclass واحد يتفوق على أي عدد من العناصر. هذا هو الخطأ الذي يقف خلف معظم أسئلة "الـ CSS لا يعمل عندي".</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Class plus element">
+          <div class="demo-bar">
+            <span class="dnum">Example 8</span>
+            <span class="dtitle">A class rule against an ID rule</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Class plus element</title>
+  <style>
+    h1.important {
+      color: blue;        /* 0,1,1 */
+    }
+    #title {
+      color: green;       /* 1,0,0 */
+    }
+  </style>
+</head>
+<body>
+  <h1 id="title" class="important">Hello</h1>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> green. <b>Why:</b> the class rule also names an element, so it scores <code class="inl">0,1,1</code> — more than <code class="inl">.important</code> alone, but still nothing in the IDs column. The browser compares the leftmost column first: one ID beats any number of classes and elements.</span>
+            <span class="ar"><b>ما تراه:</b> الأخضر. <b>السبب:</b> قاعدة الـ class تذكر أيضاً عنصراً، فتحصل على <code class="inl">0,1,1</code> — أكثر من <code class="inl">.important</code> وحدها، لكن لا شيء في عمود الـ IDs. المتصفح يقارن العمود الأيسر أولاً: ID واحد يتغلب على أي عدد من الـ classes والعناصر.</span>
+          </div>
+        </div>
+
+        <div class="flow">
+          <div class="cap" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px"><span class="en">The decision flow, as the deck draws it</span><span class="ar">مسار القرار كما ترسمه المحاضرة</span></div>
+          <div class="step q"><span><span class="en">Does an inline style exist on the element?</span><span class="ar">هل يوجد تنسيق مضمّن على العنصر؟</span></span><span class="yes"><span class="en">Yes → apply it</span><span class="ar">نعم ← طبّقه</span></span></div>
+          <div class="arrow">↓ <span class="en">no</span><span class="ar">لا</span></div>
+          <div class="step q"><span><span class="en">Does an ID selector match it?</span><span class="ar">هل يطابقه محدد ID؟</span></span><span class="yes"><span class="en">Yes → apply the ID style</span><span class="ar">نعم ← طبّق تنسيق الـ ID</span></span></div>
+          <div class="arrow">↓ <span class="en">no</span><span class="ar">لا</span></div>
+          <div class="step q"><span><span class="en">Does a class selector match it?</span><span class="ar">هل يطابقه محدد class؟</span></span><span class="yes"><span class="en">Yes → apply the class style</span><span class="ar">نعم ← طبّق تنسيق الـ class</span></span></div>
+          <div class="arrow">↓ <span class="en">no</span><span class="ar">لا</span></div>
+          <div class="step"><span><span class="en">Apply the element selector style — the lowest level.</span><span class="ar">طبّق تنسيق محدد العنصر — المستوى الأدنى.</span></span></div>
+          <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">
+            <span class="en">The flow is the same idea as the counts above: the browser always ends up with the most specific matching rule.</span>
+            <span class="ar">هذا المسار هو الفكرة نفسها التي تعبّر عنها الأعداد أعلاه: المتصفح ينتهي دائماً إلى القاعدة الأكثر تخصيصاً التي تطابق العنصر.</span>
+          </p>
+        </div>
+
+        <div class="warn">
+          <span class="tag">Two things that are not specificity</span>
+          <p class="en"><b>Inheritance</b> is not specificity. A child that has no rule of its own takes the colour of its parent — but the moment any rule targets the child directly, that rule wins, even a weak one, because the parent's value was only inherited, never applied to the child.</p>
+          <p class="ar"><b>الوراثة</b> ليست أولوية. العنصر الابن الذي لا قاعدة خاصة به يأخذ لون أبيه — لكن بمجرد أن تستهدف أي قاعدة الابن مباشرة، تفوز تلك القاعدة ولو كانت ضعيفة، لأن قيمة الأب كانت موروثة فقط ولم تُطبَّق على الابن.</p>
+          <p class="en"><b>Number of rules</b> is not specificity either. Ten class rules do not beat one ID rule, and one ID rule does not beat one inline style.</p>
+          <p class="ar"><b>عدد القواعد</b> ليس أولوية أيضاً. عشر قواعد class لا تتغلب على قاعدة ID واحدة، وقاعدة ID واحدة لا تتغلب على تنسيق مضمّن واحد.</p>
+        </div>
+
+        <h3>Best practice<span class="ar">أفضل الممارسات</span></h3>
+        <ul>
+          <li><span class="en">Avoid unnecessary conflicts: if two rules fight over the same property, delete one.</span><span class="ar">تجنّب التعارض غير الضروري: إذا تنازعت قاعدتان على نفس الخاصية، احذف إحداهما.</span></li>
+          <li><span class="en">Use IDs only for unique elements, and prefer classes for styling.</span><span class="ar">استخدم الـ ID للعناصر الفريدة فقط، وفضّل الـ classes في التنسيق.</span></li>
+          <li><span class="en">Reserve inline styles for special cases — they are the hardest thing to override later.</span><span class="ar">احفظ التنسيق المضمّن لحالات خاصة — فهو أصعب شيء يمكن تجاوزه لاحقاً.</span></li>
+          <li><span class="en">Keep the stylesheet organised, one section per part of the page.</span><span class="ar">أبقِ ملف الـ CSS منظماً، قسماً لكل جزء من الصفحة.</span></li>
+        </ul>
+        <div class="note">
+          <span class="tag">Why this matters in practice</span>
+          <p class="en">Specificity is the tool you use to debug a stylesheet: "why is this not changing?" almost always means a stronger rule is winning somewhere else. Once you can count, you can predict the browser's answer without testing.</p>
+          <p class="ar">الأولوية هي أداتك في تتبّع أخطاء الـ CSS: سؤال "لماذا لا يتغير هذا؟" يعني في الغالب أن قاعدة أقوى تفوز في مكان آخر. عندما تعرف العدّ، تستطيع توقّع جواب المتصفح دون تجربة.</p>
+        </div>
+      </section>
+
+      <!-- ================= 3 ================= -->
+      <section class="sec" id="s3">
+        <div class="sec-head"><span class="sec-num">03</span>
+          <h2>Child and descendant selectors
+            <span class="ar">المحدد الابن والمحدد السليل</span>
+          </h2>
+        </div>
+
+        <p class="en">So far every selector named an element directly: this tag, this class, this ID. But the same tag can appear at several depths — a list inside a list, a paragraph inside a card. Sometimes you want to style the outer ones only, or the inner ones only, and no class can express that, because the element is the same element.</p>
+        <p class="ar">حتى الآن كل محدد كان يسمّي عنصراً مباشرة: هذا الوسم، هذا الـ class، هذا الـ ID. لكن الوسم نفسه قد يظهر في أعماق مختلفة — قائمة داخل قائمة، فقرة داخل بطاقة. أحياناً تريد تنسيق الخارجية فقط، أو الداخلية فقط، ولا يستطيع أي class التعبير عن ذلك، لأن العنصر هو العنصر نفسه.</p>
+
+        <div class="demo" data-title="Nested list">
+          <div class="demo-bar">
+            <span class="dnum">Example 9</span>
+            <span class="dtitle">The deck's nested list, with no styles at all</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Nested list</title>
+</head>
+<body>
+  <ol>
+    <li>List Item 1</li>
+    <li>
+      List Item 2
+      <ul>
+        <li>Sublist Item 1</li>
+        <li>Sublist Item 2</li>
+      </ul>
+    </li>
+    <li>List Item 3</li>
+  </ol>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> an ordered list of three items, with an unordered list tucked inside the second item and indented. <b>Why:</b> the inner <code class="inl">ul</code> is written <i>inside</i> the second <code class="inl">li</code>, so it is part of that item's content — that is all "nested" means.</span>
+            <span class="ar"><b>ما تراه:</b> قائمة مرقّمة من ثلاثة عناصر، وداخلها في العنصر الثاني قائمة نقطية مزاحة للداخل. <b>السبب:</b> الـ <code class="inl">ul</code> الداخلية مكتوبة <i>داخل</i> العنصر <code class="inl">li</code> الثاني، فهي جزء من محتواه — وهذا كل ما تعنيه كلمة "متداخل".</span>
+          </div>
+        </div>
+
+        <div class="domfig" data-src="#t1">
+          <div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#5c6572;font-weight:700;margin-bottom:8px"><span class="en">The same list as a tree — this is what the selectors walk</span><span class="ar">القائمة نفسها كشجرة — هذا ما تسير عليه المحددات</span></div>
+        </div>
+        <textarea class="src codeonly" id="t1" spellcheck="false">
+<ol>
+  <li>List Item 1</li>
+  <li>List Item 2
+    <ul>
+      <li>Sublist Item 1</li>
+      <li>Sublist Item 2</li>
+    </ul>
+  </li>
+  <li>List Item 3</li>
+</ol>
+</textarea>
+
+        <p class="en">Read the tree and the question becomes a geography question. The three <code class="inl">li</code> of the main list are children of the <code class="inl">ol</code>. The two sublist items are children of the <code class="inl">ul</code>, and grandchildren of the <code class="inl">ol</code>. A selector can name either relationship.</p>
+        <p class="ar">اقرأ الشجرة يصبح السؤال سؤال جغرافيا. العناصر الثلاثة <code class="inl">li</code> في القائمة الرئيسية أبناء للـ <code class="inl">ol</code>. وعنصرا القائمة الفرعية أبناء للـ <code class="inl">ul</code>، وأحفاد للـ <code class="inl">ol</code>. والمحدد يستطيع تسمية أي من العلاقتين.</p>
+
+        <div class="demo" data-title="Every item blue">
+          <div class="demo-bar">
+            <span class="dnum">Example 10</span>
+            <span class="dtitle">The attempt that fails: style every <code>li</code></span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Every item blue</title>
+  <style>
+    li {
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <ol>
+    <li>List Item 1</li>
+    <li>
+      List Item 2
+      <ul>
+        <li>Sublist Item 1</li>
+        <li>Sublist Item 2</li>
+      </ul>
+    </li>
+    <li>List Item 3</li>
+  </ol>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> all five items blue, main list included. <b>Why:</b> <code class="inl">li</code> matches <i>every</i> list item on the page, at any depth. The requirement was "sublist items only", so this selector is too broad — it answers a different question.</span>
+            <span class="ar"><b>ما تراه:</b> العناصر الخمسة كلها زرقاء، بما فيها القائمة الرئيسية. <b>السبب:</b> <code class="inl">li</code> يطابق <i>كل</i> عنصر قائمة في الصفحة، في أي عمق. المطلوب كان "عناصر القائمة الفرعية فقط"، فهذا المحدد واسع جداً — يجيب عن سؤال آخر.</span>
+          </div>
+        </div>
+
+        <h3>The child selector <code class="inl">&gt;</code><span class="ar">محدد الابن <code class="inl">&gt;</code></span></h3>
+        <p class="en">Syntax: <code class="inl">parent &gt; child { … }</code>. The <code class="inl">&gt;</code> means <b>direct child only</b> — one level down, not two.</p>
+        <p class="ar">الصيغة: <code class="inl">parent &gt; child { … }</code>. وتعني علامة <code class="inl">&gt;</code> <b>الابن المباشر فقط</b> — مستوى واحد للأسفل، لا اثنان.</p>
+
+        <div class="demo" data-title="Child selector">
+          <div class="demo-bar">
+            <span class="dnum">Example 11</span>
+            <span class="dtitle"><code>ul &gt; li</code> — only the sublist items</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Child selector</title>
+  <style>
+    ul > li {
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <ol>
+    <li>List Item 1</li>
+    <li>
+      List Item 2
+      <ul>
+        <li>Sublist Item 1</li>
+        <li>Sublist Item 2</li>
+      </ul>
+    </li>
+    <li>List Item 3</li>
+  </ol>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> only the two sublist items are blue; the three main items keep the default colour. <b>Why:</b> the sublist items are the only <code class="inl">li</code> whose direct parent is a <code class="inl">ul</code>. The main items' parent is an <code class="inl">ol</code>, so the selector never reaches them.</span>
+            <span class="ar"><b>ما تراه:</b> عنصرا القائمة الفرعية فقط زرقاوان، والعناصر الرئيسية الثلاثة تحتفظ باللون الافتراضي. <b>السبب:</b> عنصرا القائمة الفرعية هما الوحيدان اللذان أبوهما المباشر <code class="inl">ul</code>. أما العناصر الرئيسية فأبوها <code class="inl">ol</code>، فلا يصل إليها المحدد.</span>
+          </div>
+        </div>
+
+        <h3>The descendant selector <code class="inl">(space)</code><span class="ar">المحدد السليل (مسافة)</span></h3>
+        <p class="en">Syntax: <code class="inl">ancestor descendant { … }</code> — just a space, no symbol. It matches every element inside the ancestor: child, grandchild, great-grandchild.</p>
+        <p class="ar">الصيغة: <code class="inl">ancestor descendant { … }</code> — مسافة فقط، بلا رمز. ويطابق كل عنصر داخل السليل: الابن، والحفيد، وابن الحفيد.</p>
+
+        <div class="demo" data-title="Descendant selector">
+          <div class="demo-bar">
+            <span class="dnum">Example 12</span>
+            <span class="dtitle"><code>ol li</code> — every item anywhere inside the list</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Descendant selector</title>
+  <style>
+    ol li {
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <ol>
+    <li>List Item 1</li>
+    <li>
+      List Item 2
+      <ul>
+        <li>Sublist Item 1</li>
+        <li>Sublist Item 2</li>
+      </ul>
+    </li>
+    <li>List Item 3</li>
+  </ol>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> all five items blue. <b>Why:</b> the two sublist items are <i>inside</i> the <code class="inl">ol</code> — grandchildren count as descendants. Compare this with Example 11: same page, same HTML, one symbol different, and the result changes completely.</span>
+            <span class="ar"><b>ما تراه:</b> العناصر الخمسة كلها زرقاء. <b>السبب:</b> عنصرا القائمة الفرعية <i>داخل</i> الـ <code class="inl">ol</code> — والأحفاد يُعدّون من السلائل. قارن هذا بالمثال ١١: نفس الصفحة، ونفس HTML، ورمز واحد مختلف، والنتيجة تتغير تماماً.</span>
+          </div>
+        </div>
+
+        <h3>Where the two differ — and where they don't<span class="ar">أين يختلفان — وأين لا يختلفان</span></h3>
+        <p class="en">The next example is the one to study for the exam. Here the outer list is a <code class="inl">ul</code>, so both selectors can reach the inner items, and the difference shows up as <i>depth</i>: <code class="inl">ul &gt; li</code> stops at the first level, <code class="inl">ul li</code> keeps going.</p>
+        <p class="ar">المثال التالي هو الذي تدرسه للامتحان. هنا القائمة الخارجية <code class="inl">ul</code>، فيستطيع المحددان الوصول إلى العناصر الداخلية، ويظهر الفرق في <i>العمق</i>: <code class="inl">ul &gt; li</code> يتوقف عند المستوى الأول، و<code class="inl">ul li</code> يكمل.</p>
+
+        <div class="demo" data-title="Three levels">
+          <div class="demo-bar">
+            <span class="dnum">Example 13</span>
+            <span class="dtitle">The same three-level list, styled both ways</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Three levels</title>
+  <style>
+    body { font-family: sans-serif; }
+    .panel { display: inline-block; vertical-align: top; margin-right: 28px; }
+    .panel h4 { font-size: 13px; margin: 0 0 6px; color: #5c6572; }
+
+    /* left panel: child selector */
+    #left ul > li { color: #0f4c81; }
+
+    /* right panel: descendant selector */
+    #right ul li { color: #a8261d; }
+  </style>
+</head>
+<body>
+  <div class="panel" id="left">
+    <h4>ul &gt; li</h4>
+    <ul>
+      <li>Level 1
+        <ul>
+          <li>Level 2
+            <ul>
+              <li>Level 3</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+
+  <div class="panel" id="right">
+    <h4>ul li</h4>
+    <ul>
+      <li>Level 1
+        <ul>
+          <li>Level 2
+            <ul>
+              <li>Level 3</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> on the left only "Level 1" is blue; on the right all three levels are red. <b>Why:</b> in the left list, only Level 1 is a direct child of a <code class="inl">ul</code>; Levels 2 and 3 sit inside <code class="inl">li</code> elements. On the right, every level is somewhere inside a <code class="inl">ul</code>, so every level matches. Both panels are the same HTML — the selectors do all the work.</span>
+            <span class="ar"><b>ما تراه:</b> في اليسار "Level 1" فقط أزرق، وفي اليمين المستويات الثلاثة حمراء. <b>السبب:</b> في القائمة اليسرى، Level 1 وحده ابن مباشر للـ <code class="inl">ul</code>؛ أما المستويان ٢ و٣ فداخل عناصر <code class="inl">li</code>. وفي اليمين، كل مستوى موجود في مكان ما داخل <code class="inl">ul</code>، فيطابقه كل مستوى. اللوحتان بنفس HTML — والمحددان هما من يفعل كل شيء.</span>
+          </div>
+        </div>
+
+        <table class="data">
+          <thead><tr>
+            <th style="width:30%"><span class="en"></span><span class="ar"></span></th>
+            <th><span class="en">Child selector</span><span class="ar">محدد الابن</span></th>
+            <th><span class="en">Descendant selector</span><span class="ar">محدد السليل</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><span class="en">Written as</span><span class="ar">يُكتب</span></td><td><code class="inl">ul &gt; li</code></td><td><code class="inl">ul li</code></td></tr>
+            <tr><td><span class="en">Matches</span><span class="ar">يطابق</span></td><td><span class="en">direct children only</span><span class="ar">الأبناء المباشرين فقط</span></td><td><span class="en">all descendants, any depth</span><span class="ar">كل السلائل، أي عمق</span></td></tr>
+            <tr><td><span class="en">Specificity</span><span class="ar">الأولوية</span></td><td><code class="inl">0,0,2</code></td><td><code class="inl">0,0,2</code></td></tr>
+            <tr><td><span class="en">Use when</span><span class="ar">استخدمه عندما</span></td><td><span class="en">you need precise control of one level</span><span class="ar">تحتاج تحكماً دقيقاً في مستوى واحد</span></td><td><span class="en">nested elements should share one style</span><span class="ar">تريد أن تتشارك العناصر المتداخلة تنسيقاً واحداً</span></td></tr>
+          </tbody>
+          <caption><span class="en">Note the third row: the two selectors have the same specificity. The difference is only in what they match, never in who wins a conflict.</span><span class="ar">لاحظ الصف الثالث: المحددان لهما الأولوية نفسها. الفرق في ما يطابقانه فقط، لا في من يفوز في التعارض.</span></caption>
+        </table>
+
+        <div class="warn">
+          <span class="tag">The trap inside the deck's own example</span>
+          <p class="en">In Example 11 the outer list is an <code class="inl">ol</code>, so <code class="inl">ul &gt; li</code> and <code class="inl">ul li</code> would produce exactly the same result on that page — both only reach the sublist. If an exam question shows you that structure and asks which selector styles only the sublist items, both are correct. The two selectors only separate when the outer list is also a <code class="inl">ul</code>, as in Example 13.</p>
+          <p class="ar">في المثال ١١ القائمة الخارجية <code class="inl">ol</code>، لذلك فإن <code class="inl">ul &gt; li</code> و<code class="inl">ul li</code> يعطيان النتيجة نفسها بالضبط على تلك الصفحة — كلاهما يصل إلى القائمة الفرعية فقط. فإذا عرض عليك سؤال امتحان تلك البنية وسألك أي محدد ينسّق عناصر القائمة الفرعية فقط، فكلاهما صحيح. ولا يفترق المحددان إلا عندما تكون القائمة الخارجية <code class="inl">ul</code> أيضاً، كما في المثال ١٣.</p>
+        </div>
+
+        <div class="demo" data-title="Precise control">
+          <div class="demo-bar">
+            <span class="dnum">Example 14</span>
+            <span class="dtitle">The practical use: a card whose outer paragraphs are styled, inner ones are not</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Precise control</title>
+  <style>
+    body { font-family: sans-serif; }
+    .card {
+      border: 1px solid #d7dde3;
+      padding: 14px 16px;
+      max-width: 420px;
+      border-radius: 6px;
+    }
+    /* direct children of the card only */
+    .card > p {
+      color: #0f4c81;
+      font-weight: 600;
+      margin: 0 0 8px;
+    }
+    .quote { border-left: 3px solid #d7dde3; padding-left: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p>Direct child paragraph — styled.</p>
+    <div class="quote">
+      <p>Paragraph inside the quote — not styled.</p>
+    </div>
+  </div>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the first paragraph is blue and bold, the one inside the quote stays plain. <b>Why:</b> <code class="inl">.card &gt; p</code> matches paragraphs whose direct parent is the card. The second paragraph's parent is the <code class="inl">div</code>, so it is out of reach — exactly the control you wanted, without adding a class to either paragraph. Change <code class="inl">&gt;</code> to a space and both turn blue.</span>
+            <span class="ar"><b>ما تراه:</b> الفقرة الأولى زرقاء وعريضة، والفقرة داخل الاقتباس تبقى عادية. <b>السبب:</b> <code class="inl">.card &gt; p</code> يطابق الفقرات التي أبوها المباشر البطاقة. أما الفقرة الثانية فأبوها الـ <code class="inl">div</code>، فهي خارج المدى — وهذا هو التحكم الذي أردته، دون إضافة class لأي فقرة. غيّر <code class="inl">&gt;</code> إلى مسافة تصبح الفقرتان زرقاوين.</span>
+          </div>
+        </div>
+
+        <div class="note">
+          <span class="tag">Why this works at all</span>
+          <p class="en">CSS selectors walk the DOM — the tree the browser builds from your HTML. "Parent", "child" and "descendant" are not figures of speech: they are the actual links between nodes in that tree, which is why structural selectors can express things no class can.</p>
+          <p class="ar">محددات CSS تسير على الـ DOM — الشجرة التي يبنيها المتصفح من HTML. "الأب" و"الابن" و"السليل" ليست مجازاً لغوياً: إنها الروابط الفعلية بين عُقد الشجرة، ولهذا تستطيع المحددات البنيوية التعبير عمّا لا يستطيعه أي class.</p>
+        </div>
+      </section>
+
+      <!-- ================= 4 ================= -->
+      <section class="sec" id="s4">
+        <div class="sec-head"><span class="sec-num">04</span>
+          <h2>Attribute selectors
+            <span class="ar">محددات الخصائص</span>
+          </h2>
+        </div>
+
+        <p class="en">Every element you have written carries attributes: <code class="inl">href</code>, <code class="inl">src</code>, <code class="inl">id</code>, <code class="inl">class</code>, <code class="inl">type</code>. CSS can select on those too, which means you can style an element by what it <i>is</i> or where it <i>points</i>, without inventing a class for it.</p>
+        <p class="ar">كل عنصر كتبته يحمل خصائص: <code class="inl">href</code> و<code class="inl">src</code> و<code class="inl">id</code> و<code class="inl">class</code> و<code class="inl">type</code>. ويستطيع CSS الاختيار بها أيضاً، أي أنك تنسّق عنصراً حسب <i>ماهيته</i> أو حسب <i>وجهته</i>، دون اختراع class له.</p>
+
+        <div class="demo" data-title="All links blue">
+          <div class="demo-bar">
+            <span class="dnum">Example 15</span>
+            <span class="dtitle">First the broad rule: every link the same</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>All links blue</title>
+  <style>
+    a {
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <ul>
+    <li><a href="https://google.com">Google</a></li>
+    <li><a href="https://facebook.com">Facebook</a></li>
+    <li><a href="https://amazon.com">Amazon</a></li>
+  </ul>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> three blue links. <b>Why:</b> the element selector reaches all of them equally. The next requirement is "make only Facebook red" — and there is nothing in the HTML to hang that on except the address itself.</span>
+            <span class="ar"><b>ما تراه:</b> ثلاثة روابط زرقاء. <b>السبب:</b> محدد العنصر يصل إليها جميعاً بالتساوي. والطلب التالي هو "اجعل فيسبوك وحده أحمر" — ولا شيء في HTML يمكن تعليق ذلك عليه سوى العنوان نفسه.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Only Facebook red">
+          <div class="demo-bar">
+            <span class="dnum">Example 16</span>
+            <span class="dtitle"><code>a[href="https://facebook.com"]</code></span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Only Facebook red</title>
+  <style>
+    a {
+      color: blue;
+    }
+    a[href="https://facebook.com"] {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <ul>
+    <li><a href="https://google.com">Google</a></li>
+    <li><a href="https://facebook.com">Facebook</a></li>
+    <li><a href="https://amazon.com">Amazon</a></li>
+  </ul>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> Facebook red, the other two blue. <b>Why:</b> the second rule matches only an <code class="inl">a</code> whose <code class="inl">href</code> is exactly that string. It also wins the conflict with <code class="inl">a</code> because an attribute counts like a class: <code class="inl">0,1,1</code> against <code class="inl">0,0,1</code>.</span>
+            <span class="ar"><b>ما تراه:</b> فيسبوك أحمر، والآخران أزرقان. <b>السبب:</b> القاعدة الثانية تطابق فقط الـ <code class="inl">a</code> الذي قيمة <code class="inl">href</code> له هي تلك السلسلة بالضبط. وهي تفوز في التعارض مع <code class="inl">a</code> لأن الخاصية تُحسب مثل class: <code class="inl">0,1,1</code> مقابل <code class="inl">0,0,1</code>.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="By type">
+          <div class="demo-bar">
+            <span class="dnum">Example 17</span>
+            <span class="dtitle">The same idea on form fields: <code>input[type="…"]</code></span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>By type</title>
+  <style>
+    body { font-family: sans-serif; }
+
+    input[type="text"] {
+      border: 1px solid #b9c2cb;
+      padding: 7px 9px;
+      width: 220px;
+      border-radius: 4px;
+    }
+    input[type="submit"] {
+      background: #0f4c81;
+      color: white;
+      border: 0;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <form>
+    <input type="text" placeholder="Your name">
+    <input type="submit" value="Send">
+  </form>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> a text box and a filled blue button, from two rules that never mention a class. <b>Why:</b> both elements are <code class="inl">input</code>, and their <code class="inl">type</code> attribute is the only thing telling them apart. This is the everyday use of attribute selectors: styling what a thing is, not what someone labelled it.</span>
+            <span class="ar"><b>ما تراه:</b> حقل نصي وزر أزرق ممتلئ، من قاعدتين لا تذكران أي class. <b>السبب:</b> العنصران كلاهما <code class="inl">input</code>، والخاصية <code class="inl">type</code> هي الشيء الوحيد الذي يفرّق بينهما. هذا هو الاستخدام اليومي لمحددات الخصائص: تنسّق ما هو الشيء، لا ما سمّاه أحد.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Exact match">
+          <div class="demo-bar">
+            <span class="dnum">Example 18</span>
+            <span class="dtitle">The trap: the comparison is exact, character for character</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Exact match</title>
+  <style>
+    a {
+      color: blue;
+    }
+    a[href="https://facebook.com"] {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <ul>
+    <li><a href="https://facebook.com">Exactly that string</a></li>
+    <li><a href="https://facebook.com/">One slash more</a></li>
+    <li><a href="facebook.com">No https</a></li>
+  </ul>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> only the first link is red. The other two look like the same address to a human and are completely different strings to CSS. <b>Why:</b> <code class="inl">[href="…"]</code> means equality of the whole attribute value — no trimming, no normalising. This is a favourite exam trap and a very real bug when someone adds a trailing slash to a link.</span>
+            <span class="ar"><b>ما تراه:</b> الرابط الأول فقط أحمر. الرابطان الآخران يبدوان للإنسان نفس العنوان، وهما للـ CSS سلاسل مختلفة تماماً. <b>السبب:</b> <code class="inl">[href="…"]</code> تعني تساوي قيمة الخاصية كاملة — بلا حذف مسافات ولا تطبيع. هذا فخ مفضل في الامتحانات وخطأ حقيقي جداً عندما يضيف أحدهم شرطة مائلة في نهاية الرابط.</span>
+          </div>
+        </div>
+
+        <h3>Matching part of a value<span class="ar">مطابقة جزء من القيمة</span></h3>
+        <p class="en">The deck's selector requires the whole value to match. CSS also has operators that match part of it, which is what you usually want for links:</p>
+        <p class="ar">محدد المحاضرة يشترط تطابق القيمة كاملة. وفي CSS أيضاً معاملات تطابق جزءاً منها، وهي ما تحتاجه عادة مع الروابط:</p>
+
+        <div class="refgrid">
+          <div class="refcard"><code>[href^="https"]</code><span><span class="en">starts with</span><span class="ar">يبدأ بـ</span></span></div>
+          <div class="refcard"><code>[href$=".pdf"]</code><span><span class="en">ends with</span><span class="ar">ينتهي بـ</span></span></div>
+          <div class="refcard"><code>[href*="facebook"]</code><span><span class="en">contains</span><span class="ar">يحتوي</span></span></div>
+          <div class="refcard"><code>[disabled]</code><span><span class="en">attribute exists at all</span><span class="ar">الخاصية موجودة أصلاً</span></span></div>
+        </div>
+
+        <div class="demo" data-title="Starts with">
+          <div class="demo-bar">
+            <span class="dnum">Example 19</span>
+            <span class="dtitle"><code>[href$=".pdf"]</code> — mark every PDF link</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>PDF links</title>
+  <style>
+    a { color: blue; }
+    a[href$=".pdf"] {
+      color: #a8261d;
+      font-weight: 600;
+    }
+    a[href$=".pdf"]::after {
+      content: " (PDF)";
+      font-size: 11px;
+      color: #8a929c;
+    }
+  </style>
+</head>
+<body>
+  <ul>
+    <li><a href="notes.pdf">Lecture notes</a></li>
+    <li><a href="https://example.com/slides.pdf">Slides</a></li>
+    <li><a href="index.html">Back to index</a></li>
+  </ul>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the two PDF links are dark red and carry a small "(PDF)" tag; the HTML link is untouched. <b>Why:</b> <code class="inl">$=</code> compares only the end of the value, so the full path no longer has to be written out — the rule keeps working when files move.</span>
+            <span class="ar"><b>ما تراه:</b> رابطان بصيغة PDF بلون أحمر داكن ومعهما وسم "(PDF)" صغير، ورابط HTML كما هو. <b>السبب:</b> المعامل <code class="inl">$=</code> يقارن نهاية القيمة فقط، فلم يعد لازمًا كتابة المسار كاملاً — وتظل القاعدة تعمل عندما تُنقل الملفات.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5 ================= -->
+      <section class="sec" id="s5">
+        <div class="sec-head"><span class="sec-num">05</span>
+          <h2>Pseudo-classes: styling by state
+            <span class="ar">الحالات (Pseudo-classes): التنسيق حسب الحالة</span>
+          </h2>
+        </div>
+
+        <p class="en">An element is not only what it is; it is also what is happening to it. The mouse is over it, it has keyboard focus, it has been visited. CSS can style those states with a <b>pseudo-class</b>: a selector that starts with a colon and describes a condition, not a part of the document.</p>
+        <p class="ar">العنصر ليس فقط ما هو عليه، بل أيضاً ما يحدث له: مؤشر الفأرة فوقه، أو عليه تركيز لوحة المفاتيح، أو سبق زيارته. ويستطيع CSS تنسيق هذه الحالات عبر <b>الحالة (pseudo-class)</b>: محدد يبدأ بنقطتين ويصف شرطاً، لا جزءاً من المستند.</p>
+
+        <div class="demo" data-title="Default button">
+          <div class="demo-bar">
+            <span class="dnum">Example 20</span>
+            <span class="dtitle">The browser's own button, untouched</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Default button</title>
+</head>
+<body>
+  <button>Click Me</button>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> a small grey button. <b>Why:</b> you wrote no CSS, so the browser applies its default stylesheet — which is why every unstyled page looks the same everywhere.</span>
+            <span class="ar"><b>ما تراه:</b> زر رمادي صغير. <b>السبب:</b> لم تكتب أي CSS، فيطبّق المتصفح ملف تنسيقه الافتراضي — ولهذا تبدو كل صفحة بلا تنسيق متشابهة في كل مكان.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Styled button">
+          <div class="demo-bar">
+            <span class="dnum">Example 21</span>
+            <span class="dtitle">Give the button a size and a colour</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Styled button</title>
+  <style>
+    button {
+      width: 200px;
+      height: 50px;
+      font-size: 24px;
+      background-color: green;
+    }
+  </style>
+</head>
+<body>
+  <button>Click Me</button>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the same button, now 200 by 50 pixels, in green with larger text. <b>Why:</b> the element selector <code class="inl">button</code> replaces the default look for every button on the page. Nothing responds to the mouse yet — the button looks clickable but gives no feedback when you point at it.</span>
+            <span class="ar"><b>ما تراه:</b> الزر نفسه، الآن ٢٠٠×٥٠ بكسل، أخضر وبخط أكبر. <b>السبب:</b> محدد العنصر <code class="inl">button</code> يستبدل الشكل الافتراضي لكل زر في الصفحة. ولا شيء يستجيب للفأرة بعد — الزر يبدو قابلاً للضغط لكنه لا يعطي أي إحساس عند الإشارة إليه.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Hover">
+          <div class="demo-bar">
+            <span class="dnum">Example 22</span>
+            <span class="dtitle">Add <code>:hover</code> — move the mouse over the button</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Hover</title>
+  <style>
+    button {
+      width: 200px;
+      height: 50px;
+      font-size: 24px;
+      background-color: green;
+      border: 0;
+      color: white;
+      cursor: pointer;
+      transition: background-color .2s;
+    }
+    button:hover {
+      background-color: orange;
+    }
+  </style>
+</head>
+<body>
+  <button>Click Me</button>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> green, turning orange while the pointer is on it, back to green when it leaves. <b>Why:</b> <code class="inl">button:hover</code> applies only while the condition holds. The browser re-evaluates it on every mouse move, so the rule switches on and off — nothing is "changed" permanently. <code class="inl">transition</code> only softens the switch; delete it and the colour jumps instantly.</span>
+            <span class="ar"><b>ما تراه:</b> أخضر، يصبح برتقالياً ما دام المؤشر فوقه، ويعود أخضر عند خروجه. <b>السبب:</b> <code class="inl">button:hover</code> يُطبَّق فقط ما دام الشرط قائماً. المتصفح يعيد تقييمه مع كل حركة للفأرة، فتُشغَّل القاعدة وتُطفأ — لا شيء "يتغيّر" بشكل دائم. أما <code class="inl">transition</code> فيلطّف الانتقال فقط؛ احذفه ينتقل اللون فوراً.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Link states">
+          <div class="demo-bar">
+            <span class="dnum">Example 23</span>
+            <span class="dtitle">The four link states, in the right order</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Link states</title>
+  <style>
+    body { font-family: sans-serif; font-size: 18px; line-height: 2; }
+
+    /* LVHA: link, visited, hover, active */
+    a:link    { color: #0f4c81; }
+    a:visited { color: #6b4a9e; }
+    a:hover   { color: #a8261d; background: #fdf1ef; }
+    a:active  { color: #1c6b47; }
+
+    input:focus {
+      outline: 2px solid #0f4c81;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <a href="https://example.com/one">An unvisited link</a><br>
+  <a href="https://example.com/two">Hover me, then click and hold</a><br>
+  <input type="text" placeholder="Click me to see :focus">
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the link changes colour as you hover, and again while you hold the mouse down; the text box gets a blue ring when you click into it. <b>Why:</b> each pseudo-class describes a different state of the same element. Write them in the order <b>L</b>ink, <b>V</b>isited, <b>H</b>over, <b>A</b>ctive: they have equal specificity, so source order decides, and a hover rule written above the visited rule can be swallowed by it.</span>
+            <span class="ar"><b>ما تراه:</b> الرابط يغيّر لونه عند المرور عليه، ثم مرة أخرى عند الاستمرار في الضغط؛ وحقل النص يُحاط بإطار أزرق عند النقر داخله. <b>السبب:</b> كل حالة تصف حالة مختلفة للعنصر نفسه. اكتبها بترتيب <b>L</b>ink ثم <b>V</b>isited ثم <b>H</b>over ثم <b>A</b>ctive: أولويتها متساوية، فالترتيب هو من يحسم، وقاعدة hover مكتوبة فوق قاعدة visited قد تبتلعها الأخيرة.</span>
+          </div>
+        </div>
+
+        <div class="demo" data-title="Row hover">
+          <div class="demo-bar">
+            <span class="dnum">Example 24</span>
+            <span class="dtitle">The most useful hover of all: highlighting a table row</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Row hover</title>
+  <style>
+    body { font-family: sans-serif; }
+    table { border-collapse: collapse; width: 100%; max-width: 420px; }
+    th, td { border: 1px solid #e2e6ea; padding: 7px 10px; text-align: left; }
+    th { background: #f7f8fa; }
+
+    tbody tr:hover {
+      background: #eef3f8;
+    }
+  </style>
+</head>
+<body>
+  <table>
+    <thead>
+      <tr><th>Student</th><th>Mark</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Lama</td><td>92</td></tr>
+      <tr><td>Sara</td><td>85</td></tr>
+      <tr><td>Omar</td><td>78</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the row under the pointer gets a light blue background, so a wide table stays readable. <b>Why:</b> <code class="inl">tbody tr:hover</code> is a descendant selector (<code class="inl">tbody</code> then <code class="inl">tr</code>) with a pseudo-class on the end. Note what it does <i>not</i> do: the header row is in <code class="inl">thead</code>, so it never highlights.</span>
+            <span class="ar"><b>ما تراه:</b> الصف الذي تحت المؤشر يأخذ خلفية زرقاء فاتحة، فيبقى الجدول العريض مقروءاً. <b>السبب:</b> <code class="inl">tbody tr:hover</code> محدد سليل (<code class="inl">tbody</code> ثم <code class="inl">tr</code>) وينتهي بحالة. ولاحظ ما <i>لا</i> يفعله: صف العنوان في <code class="inl">thead</code>، فلا يُبرز أبداً.</span>
+          </div>
+        </div>
+
+        <table class="data">
+          <thead><tr>
+            <th style="width:30%"><span class="en"></span><span class="ar"></span></th>
+            <th><span class="en">Attribute selector</span><span class="ar">محدد الخاصية</span></th>
+            <th><span class="en">Pseudo-class</span><span class="ar">الحالة</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><span class="en">Styles by</span><span class="ar">ينسّق حسب</span></td><td><span class="en">an attribute written in the HTML</span><span class="ar">خاصية مكتوبة في HTML</span></td><td><span class="en">the element's current state</span><span class="ar">حالة العنصر الحالية</span></td></tr>
+            <tr><td><span class="en">Example</span><span class="ar">مثال</span></td><td><code class="inl">a[href="…"]</code></td><td><code class="inl">button:hover</code></td></tr>
+            <tr><td><span class="en">Changes when</span><span class="ar">يتغير عندما</span></td><td><span class="en">never — the HTML is fixed</span><span class="ar">أبداً — HTML ثابت</span></td><td><span class="en">the user interacts</span><span class="ar">يتفاعل المستخدم</span></td></tr>
+            <tr><td><span class="en">Specificity</span><span class="ar">الأولوية</span></td><td><code class="inl">0,1,0</code> + elements</td><td><code class="inl">0,1,0</code> + elements</td></tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          <span class="tag">Why hover effects are worth the two lines</span>
+          <p class="en">They are feedback. A button that changes when the pointer is over it tells the visitor "yes, this is clickable, and you are on it". Navigation, tables, cards and buttons on almost every real site use them for exactly that reason — and a hover effect that does nothing on a phone is a reminder that phones have no pointer at all.</p>
+          <p class="ar">إنها تغذية راجعة. الزر الذي يتغير عندما يكون المؤشر فوقه يقول للزائر "نعم، هذا قابل للضغط، وأنت عليه الآن". القوائم والجداول والبطاقات والأزرار في كل موقع حقيقي تستخدمها لهذا السبب بالتحديد — وتأثير hover لا يفعل شيئاً على الهاتف يذكّرك بأن الهواتف لا مؤشر لها أصلاً.</p>
+        </div>
+      </section>
+
+      <!-- ================= 6 ================= -->
+      <section class="sec" id="s6">
+        <div class="sec-head"><span class="sec-num">06</span>
+          <h2>The viewport: why a page looks tiny on a phone
+            <span class="ar">منفذ العرض: لماذا تبدو الصفحة صغيرة على الهاتف</span>
+          </h2>
+        </div>
+
+        <p class="en">The <b>viewport</b> is the visible area of the page — the part of the screen the browser can draw in. A desktop has a large viewport, a phone a small one. If your page was designed at 900 pixels wide and the viewport is 320, something has to give.</p>
+        <p class="ar"><b>منفذ العرض (viewport)</b> هو المساحة المرئية من الصفحة — الجزء الذي يستطيع المتصفح الرسم فيه. الحاسب منفذه كبير، والهاتف منفذه صغير. فإذا صُممت صفحتك بعرض ٩٠٠ بكسل والمنفذ ٣٢٠، فلابد أن يتنازل شيء.</p>
+
+        <p class="en">Without instruction, a mobile browser assumes the page was made for a desktop: it lays it out at about 980 pixels and then <b>shrinks the whole picture</b> to fit the phone. The layout survives, the text becomes unreadable.</p>
+        <p class="ar">بلا تعليمات، يفترض متصفح الهاتف أن الصفحة صُممت للحاسب: فيرسمها بعرض يقارب ٩٨٠ بكسل ثم <b>يصغّر الصورة كلها</b> لتناسب الهاتف. التخطيط ينجو، أما النص فيصبح غير مقروء.</p>
+
+<pre class="codebox"><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code></pre>
+
+        <table class="data">
+          <thead><tr>
+            <th style="width:34%"><span class="en">Part</span><span class="ar">الجزء</span></th>
+            <th><span class="en">What it means</span><span class="ar">معناه</span></th>
+          </tr></thead>
+          <tbody>
+            <tr><td><code class="inl">name="viewport"</code></td>
+              <td><span class="en">These are viewport settings, not a description of the page.</span><span class="ar">هذه إعدادات منفذ العرض، وليست وصفاً للصفحة.</span></td></tr>
+            <tr><td><code class="inl">width=device-width</code></td>
+              <td><span class="en">Make the page's width equal to the device's real width, so 320 CSS pixels on a small phone means 320, not 980.</span><span class="ar">اجعل عرض الصفحة مساوياً للعرض الحقيقي للجهاز، فيصبح ٣٢٠ بكسل على هاتف صغير ٣٢٠ فعلاً، لا ٩٨٠.</span></td></tr>
+            <tr><td><code class="inl">initial-scale=1.0</code></td>
+              <td><span class="en">Start at normal zoom — one CSS pixel per device pixel, no shrinking.</span><span class="ar">ابدأ بالتكبير الطبيعي — بكسل CSS واحد لكل بكسل جهاز، بلا تصغير.</span></td></tr>
+          </tbody>
+          <caption><span class="en">It goes inside <code class="inl">&lt;head&gt;</code>, before any stylesheet, so the browser knows the width before it lays anything out.</span><span class="ar">يُوضع داخل <code class="inl">&lt;head&gt;</code>، قبل أي ملف تنسيق، ليعرف المتصفح العرض قبل أن يرسم أي شيء.</span></caption>
+        </table>
+
+        <p class="en">The tag fixes the <i>scale</i>. It does not fix the <i>layout</i>: a 900-pixel table is still 900 pixels wide, and on a 320-pixel screen it now overflows instead of shrinking. The two frames below show that second problem, then the one-line fix that belongs in every stylesheet.</p>
+        <p class="ar">الوسم يصلح <i>المقياس</i> فقط، لا <i>التخطيط</i>: الجدول بعرض ٩٠٠ بكسل يبقى ٩٠٠، وعلى شاشة ٣٢٠ يصبح فائضاً بدل أن يُصغَّر. الإطاران التاليان يعرضان هذه المشكلة الثانية، ثم الإصلاح بسطر واحد يجب أن يكون في كل ملف تنسيق.</p>
+
+        <div class="devices">
+          <div class="dev">
+            <div class="dev-label"><span class="en">320 px — width: 640px only</span><span class="ar">٣٢٠ بكسل — width: 640px فقط</span></div>
+            <iframe width="320" height="170" title="Fixed width on a phone" data-src="#vpA"></iframe>
+          </div>
+          <div class="dev">
+            <div class="dev-label"><span class="en">320 px — plus max-width: 100%</span><span class="ar">٣٢٠ بكسل — مع max-width: 100%</span></div>
+            <iframe width="320" height="170" title="max-width fix" data-src="#vpB"></iframe>
+          </div>
+        </div>
+
+<textarea class="src codeonly" id="vpA" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>No fix</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: sans-serif; margin: 8px; }
+    .wide { width: 640px; background: #eef3f8; border: 1px solid #cfdceb; padding: 10px; }
+  </style>
+</head>
+<body>
+  <p style="font-size:12px;color:#5c6572">width = <b id="w">?</b> px</p>
+  <div class="wide">width: 640px — wider than this screen.
+    <span style="float:right;color:#a8261d;font-weight:600">END</span></div>
+  <script>
+    function showWidth(){ document.getElementById('w').textContent = window.innerWidth; }
+    showWidth();
+    window.addEventListener('load', showWidth);
+    window.addEventListener('resize', showWidth);
+  </script>
+</body>
+</html>
+</textarea>
+
+<textarea class="src codeonly" id="vpB" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>With the fix</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: sans-serif; margin: 8px; }
+    .wide { width: 640px; max-width: 100%; background: #f6faf7; border: 1px solid #d6e7dd; padding: 10px; }
+  </style>
+</head>
+<body>
+  <p style="font-size:12px;color:#5c6572">width = <b id="w">?</b> px</p>
+  <div class="wide">width: 640px + max-width: 100% — fits.
+    <span style="float:right;color:#1c6b47;font-weight:600">END</span></div>
+  <script>
+    function showWidth(){ document.getElementById('w').textContent = window.innerWidth; }
+    showWidth();
+    window.addEventListener('load', showWidth);
+    window.addEventListener('resize', showWidth);
+  </script>
+</body>
+</html>
+</textarea>
+
+        <div class="demo" data-title="Fixed width vs max-width">
+          <div class="demo-bar">
+            <span class="dnum">Example 25</span>
+            <span class="dtitle">The overflow, and the fix</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false" id="vp1">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Overflow and fix</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: sans-serif; margin: 8px; }
+    .wide {
+      width: 640px;
+      background: #eef3f8;
+      border: 1px solid #cfdceb;
+      padding: 10px;
+    }
+    /* the fix: never let a block be wider than its container */
+    .fixed {
+      width: 640px;
+      max-width: 100%;
+      background: #f6faf7;
+      border: 1px solid #d6e7dd;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <p style="font-size:12px;color:#5c6572">
+    viewport width = <b id="w">?</b> px
+  </p>
+
+  <div class="wide">width: 640px — on a narrow screen this overflows.</div>
+
+  <div class="fixed">width: 640px + max-width: 100% — this one fits.</div>
+
+  <script>
+    function showWidth() {
+      document.getElementById('w').textContent = window.innerWidth;
+    }
+    showWidth();
+    window.addEventListener('load', showWidth);
+    window.addEventListener('resize', showWidth);
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the two frames above are both 320 pixels wide and run this exact code. The blue block runs off the right edge and the frame scrolls sideways; the green one fits because <code class="inl">max-width: 100%</code> caps it at the container's width. <b>Why:</b> <code class="inl">width</code> is a demand, <code class="inl">max-width</code> is a ceiling — the block shrinks when the room runs out but never grows past 640.</span>
+            <span class="ar"><b>ما تراه:</b> الإطاران أعلاه عرض كل منهما ٣٢٠ بكسل ويشغّلان هذا الكود نفسه. الكتلة الزرقاء تخرج من الحد الأيمن فيتحرك الإطار أفقياً، والخضراء تناسب لأن <code class="inl">max-width: 100%</code> يحدّها بعرض الحاوية. <b>السبب:</b> <code class="inl">width</code> مطلب، و<code class="inl">max-width</code> سقف — فتنكمش الكتلة عندما تضيق المساحة ولا تتجاوز ٦٤٠ أبداً.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 7 ================= -->
+      <section class="sec" id="s7">
+        <div class="sec-head"><span class="sec-num">07</span>
+          <h2>Media queries: changing the layout, not just the scale
+            <span class="ar">استعلامات الوسائط: تغيير التخطيط، لا المقياس فقط</span>
+          </h2>
+        </div>
+
+        <p class="en">A media query applies CSS only when a condition about the device is true. The condition you will use most is width. The page then keeps one HTML file and one stylesheet, and adapts.</p>
+        <p class="ar">استعلام الوسائط يطبّق CSS فقط عندما يكون شرط يخص الجهاز صحيحاً. والشرط الذي ستستخدمه أكثر من غيره هو العرض. فتبقى للصفحة ملف HTML واحد وملف تنسيق واحد، وهي تتكيف.</p>
+
+<pre class="codebox"><code>@media (condition) {
+  /* these rules apply only when the condition is true */
+}</code></pre>
+
+        <p class="en">Read every example below with the frames: the same file is loaded at three widths, and the only thing that changes is which rules are switched on. The page prints its own <code class="inl">innerWidth</code>, so you can see the number the media query is checking.</p>
+        <p class="ar">اقرأ كل مثال أدناه مع الإطارات: الملف نفسه يُحمَّل بثلاثة عروض، والشيء الوحيد الذي يتغير هو أي القواعد تعمل. والصفحة تطبع <code class="inl">innerWidth</code> الخاص بها، فترى الرقم الذي يفحصه استعلام الوسائط.</p>
+
+        <div class="demo" data-title="max-width">
+          <div class="demo-bar">
+            <span class="dnum">Example 26</span>
+            <span class="dtitle"><code>@media (max-width: 600px)</code> — a small screen</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false" id="mq1">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>max-width</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: sans-serif; margin: 10px; }
+    h1 { font-size: 22px; }
+
+    @media (max-width: 600px) {
+      h1 {
+        color: blue;
+      }
+    }
+  </style>
+</head>
+<body>
+  <p style="font-size:12px;color:#5c6572">width = <b id="w">?</b> px</p>
+  <h1>Welcome to My Web Page</h1>
+  <script>
+    function showWidth() {
+      document.getElementById('w').textContent = window.innerWidth;
+    }
+    showWidth();
+    window.addEventListener('load', showWidth);
+    window.addEventListener('resize', showWidth);
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> at 320 and 480 the heading is blue; at 760 it is black. <b>Why:</b> <code class="inl">max-width: 600px</code> is true when the viewport is 600 pixels <b>or less</b>. At 760 the condition is false, so the rule inside the block is skipped as if it were not written. This is the deck's example, and the live proof is that the same file produces both results.</span>
+            <span class="ar"><b>ما تراه:</b> عند ٣٢٠ و٤٨٠ العنوان أزرق، وعند ٧٦٠ أسود. <b>السبب:</b> <code class="inl">max-width: 600px</code> صحيح عندما يكون منفذ العرض ٦٠٠ بكسل <b>أو أقل</b>. وعند ٧٦٠ يكون الشرط خاطئاً، فتُتجاهل القاعدة داخله كأنها لم تُكتب. هذا مثال المحاضرة، والدليل الحي أن الملف نفسه ينتج النتيجتين.</span>
+          </div>
+        </div>
+
+        <div class="devices" data-src="#mq1">
+          <div class="dev"><div class="dev-label">320 px</div><iframe width="320" height="150" title="320 px"></iframe></div>
+          <div class="dev"><div class="dev-label">480 px</div><iframe width="480" height="150" title="480 px"></iframe></div>
+          <div class="dev"><div class="dev-label">760 px</div><iframe width="760" height="150" title="760 px"></iframe></div>
+        </div>
+
+        <div class="demo" data-title="min-width">
+          <div class="demo-bar">
+            <span class="dnum">Example 27</span>
+            <span class="dtitle"><code>min-width</code> and <code>max-width</code> — one page, two looks</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false" id="mq2">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>min-width</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 14px; }
+    h2 { font-size: 18px; margin: 0 0 6px; }
+    p { margin: 0; font-size: 13px; }
+
+    @media (min-width: 600px) {
+      body { background-color: #fdd; }
+    }
+    @media (max-width: 599px) {
+      body { background-color: #dde8fd; }
+    }
+  </style>
+</head>
+<body>
+  <h2>Width: <span id="w">?</span> px</h2>
+  <p>600 px or more: red background. 599 px or less: blue background.</p>
+  <script>
+    function showWidth() {
+      document.getElementById('w').textContent = window.innerWidth;
+    }
+    showWidth();
+    window.addEventListener('load', showWidth);
+    window.addEventListener('resize', showWidth);
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> blue at 320 and 480, red at 760. <b>Why:</b> the two conditions are exact opposites, so every width lands in one of them and the page is never unstyled. That is the reason the deck pairs 600 with 599: if the second rule said <code class="inl">max-width: 600px</code> too, a 600-pixel screen would match both, and then the later rule would win.</span>
+            <span class="ar"><b>ما تراه:</b> أزرق عند ٣٢٠ و٤٨٠، وأحمر عند ٧٦٠. <b>السبب:</b> الشرطان متعاكسان تماماً، فكل عرض يقع في أحدهما ولا تبقى الصفحة بلا تنسيق. ولهذا تقرن المحاضرة ٦٠٠ بـ ٥٩٩: لو قالت القاعدة الثانية <code class="inl">max-width: 600px</code> أيضاً، لطابقت شاشة ٦٠٠ الشرطين معاً، وحينها تفوز القاعدة الأخيرة.</span>
+          </div>
+        </div>
+
+        <div class="devices" data-src="#mq2">
+          <div class="dev"><div class="dev-label">320 px</div><iframe width="320" height="130" title="320 px"></iframe></div>
+          <div class="dev"><div class="dev-label">760 px</div><iframe width="760" height="130" title="760 px"></iframe></div>
+        </div>
+
+        <div class="demo" data-title="Hide on small">
+          <div class="demo-bar">
+            <span class="dnum">Example 28</span>
+            <span class="dtitle">Hiding something that does not fit</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false" id="mq3">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Hide on small</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 12px; }
+    .long-intro {
+      font-size: 13px;
+      color: #5c6572;
+      border-left: 3px solid #cfdceb;
+      padding-left: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .long-intro {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <p style="font-size:12px;color:#5c6572">width = <b id="w">?</b> px</p>
+  <p><b>Lecture 5 — CSS part 2</b></p>
+  <p class="long-intro">
+    This long introductory paragraph is useful on a large screen
+    and gets in the way on a small one, so it is hidden below 600 px.
+  </p>
+  <p>Content below the hidden paragraph.</p>
+  <script>
+    function showWidth() {
+      document.getElementById('w').textContent = window.innerWidth;
+    }
+    showWidth();
+    window.addEventListener('load', showWidth);
+    window.addEventListener('resize', showWidth);
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> the grey paragraph is there at 760 and gone at 320. <b>Why:</b> <code class="inl">display: none</code> removes the element from the page completely — it takes no space and the content below moves up. That is different from <code class="inl">visibility: hidden</code>, which leaves an empty gap. On a phone the gap matters, so <code class="inl">display</code> is the right tool.</span>
+            <span class="ar"><b>ما تراه:</b> الفقرة الرمادية موجودة عند ٧٦٠ ومختفية عند ٣٢٠. <b>السبب:</b> <code class="inl">display: none</code> يزيل العنصر من الصفحة تماماً — لا يشغل مساحة، والمحتوى تحته يصعد. وهذا يختلف عن <code class="inl">visibility: hidden</code> الذي يترك فراغاً. وعلى الهاتف الفراغ مهم، فـ <code class="inl">display</code> هو الأداة الصحيحة.</span>
+          </div>
+        </div>
+
+        <div class="devices" data-src="#mq3">
+          <div class="dev"><div class="dev-label">320 px — hidden</div><iframe width="320" height="170" title="320 px"></iframe></div>
+          <div class="dev"><div class="dev-label">760 px — visible</div><iframe width="760" height="170" title="760 px"></iframe></div>
+        </div>
+
+        <div class="demo" data-title="Responsive layout">
+          <div class="demo-bar">
+            <span class="dnum">Example 29</span>
+            <span class="dtitle">The real payoff: one row on a laptop, a stack on a phone</span>
+            <span class="grow"></span>
+            <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+            <button type="button" data-act="run" hidden>Run</button>
+            <button type="button" data-act="reset" hidden>Reset</button>
+          </div>
+          <div class="demo-cols">
+            <div class="pane-code">
+              <div class="pane-label">index.html</div>
+              <textarea class="src" spellcheck="false" id="mq4">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Responsive layout</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 12px; }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    .card {
+      flex: 1;
+      border: 1px solid #d7dde3;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <p style="font-size:12px;color:#5c6572">width = <b id="w">?</b> px</p>
+  <div class="row">
+    <div class="card">Card 1</div>
+    <div class="card">Card 2</div>
+    <div class="card">Card 3</div>
+  </div>
+  <script>
+    function showWidth() {
+      document.getElementById('w').textContent = window.innerWidth;
+    }
+    showWidth();
+    window.addEventListener('load', showWidth);
+    window.addEventListener('resize', showWidth);
+  </script>
+</body>
+</html>
+</textarea>
+              <pre class="srcview"><code></code></pre>
+            </div>
+            <div class="demo-out"></div>
+          </div>
+          <div class="demo-cap">
+            <span class="en"><b>What you see:</b> three cards side by side at 760, stacked one under another at 320. <b>Why:</b> only one property changes — <code class="inl">flex-direction</code> from row to column — and everything else stays. Three 100-pixel cards in a 320-pixel viewport would be unreadable, so the layout turns instead of squeezing. This is what responsive design means in practice: not a different site, a different arrangement of the same one.</span>
+            <span class="ar"><b>ما تراه:</b> ثلاث بطاقات بجانب بعضها عند ٧٦٠، وفوق بعضها عند ٣٢٠. <b>السبب:</b> خاصية واحدة فقط تتغير — <code class="inl">flex-direction</code> من صف إلى عمود — وكل ما عداها يبقى. ثلاث بطاقات بعرض ١٠٠ بكسل داخل منفذ ٣٢٠ تكون غير مقروءة، فيتحول التخطيط بدل أن يُضغط. هذا معنى التصميم المتجاوب عملياً: ليس موقعاً آخر، بل ترتيب آخر للموقع نفسه.</span>
+          </div>
+        </div>
+
+        <div class="devices" data-src="#mq4">
+          <div class="dev"><div class="dev-label">320 px — stacked</div><iframe width="320" height="200" title="320 px"></iframe></div>
+          <div class="dev"><div class="dev-label">760 px — one row</div><iframe width="760" height="200" title="760 px"></iframe></div>
+        </div>
+
+        <div class="note">
+          <span class="tag">The workflow the deck draws</span>
+          <p class="en">HTML structure → viewport meta tag → CSS styles → media queries → a page that works on every screen. Each step depends on the one before it: media queries cannot rescue a page whose viewport tag is missing, because the phone is not even reporting its real width.</p>
+          <p class="ar">بنية HTML ← وسم منفذ العرض ← تنسيقات CSS ← استعلامات الوسائط ← صفحة تعمل على كل شاشة. كل خطوة تعتمد على ما قبلها: استعلامات الوسائط لا تنقذ صفحة ينقصها وسم منفذ العرض، لأن الهاتف لا يبلّغ بعرضه الحقيقي أصلاً.</p>
+        </div>
+
+        <div class="tip">
+          <span class="tag">Beyond width</span>
+          <p class="en">Media queries can check more than width: <code class="inl">(orientation: landscape)</code>, <code class="inl">(min-height: 600px)</code>, and <code class="inl">print</code> for paper — a print stylesheet can hide the navigation and drop the background colours, which is exactly what a printed page needs.</p>
+          <p class="ar">تستطيع استعلامات الوسائط فحص أكثر من العرض: <code class="inl">(orientation: landscape)</code> و<code class="inl">(min-height: 600px)</code> و<code class="inl">print</code> للورق — فملف تنسيق الطباعة يستطيع إخفاء القوائم وإلغاء ألوان الخلفية، وهذا ما تحتاجه الورقة المطبوعة بالضبط.</p>
+        </div>
+      </section>
+
+      <!-- ================= 8 ================= -->
+      <section class="sec" id="s8">
+        <div class="sec-head"><span class="sec-num">08</span>
+          <h2>Exam-style practice
+            <span class="ar">تمارين بنمط الامتحان</span>
+          </h2>
+        </div>
+
+        <p class="en">Same question style as the quiz papers: read the code, say what the browser does, explain why, then rewrite the fix. Try to answer before opening each solution — the demos run, so you can check yourself.</p>
+        <p class="ar">بنمط أسئلة الكويز نفسها: اقرأ الكود، وقل ما سيفعله المتصفح، واشرح السبب، ثم أعد كتابة التصليح. حاول الإجابة قبل فتح كل حل — والأمثلة تعمل، فتستطيع أن تصحح لنفسك.</p>
+
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 1 · predict the winner</span><span class="ar">تمرين ١ · توقّع الفائز</span></div>
+            <h4><span class="en">Four rules, one heading</span><span class="ar">أربع قواعد، وعنوان واحد</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">Consider the following page. Four rules select the same heading. Before you run it, decide which colour the heading will be.</p>
+            <p class="ar">انظر إلى الصفحة التالية. أربع قواعد تختار العنوان نفسه. قبل تشغيلها، حدّد لون العنوان.</p>
+
+            <div class="demo" data-title="Four rules">
+              <div class="demo-bar">
+                <span class="dnum">Question</span>
+                <span class="dtitle">Which colour wins?</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + CSS</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Four rules</title>
+  <style>
+    h1 {
+      color: red;
+    }
+    .title {
+      color: blue;
+    }
+    #main {
+      color: green;
+    }
+    h1.title {
+      color: orange;
+    }
+  </style>
+</head>
+<body>
+  <h1 id="main" class="title">Hello</h1>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> green. <b>Why:</b> the strongest selector present is the ID, so it wins regardless of the order and regardless of how many weaker rules also match.</span>
+                <span class="ar"><b>ما تراه:</b> الأخضر. <b>السبب:</b> أقوى محدد موجود هو الـ ID، فيفوز بصرف النظر عن الترتيب وعن عدد القواعد الأضعف التي تطابق أيضاً.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Score each of the four selectors and say which one the browser applies.</span><span class="ar"><b>١.</b> احسب أولوية كل محدد من الأربعة، وقل أيّها يطبّقه المتصفح.</span></p>
+            <p class="ex-q"><span class="en"><b>2.</b> The orange rule is more specific than blue. What would you have to change for orange to win?</span><span class="ar"><b>٢.</b> قاعدة البرتقالي أكثر تخصيصاً من الأزرق. ما الذي يجب تغييره ليفوز البرتقالي؟</span></p>
+
+            <button class="reveal" type="button" data-target="#a1" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a1">
+              <h5><span class="en">Scores</span><span class="ar">الأولويات</span></h5>
+              <table class="data">
+                <thead><tr><th><span class="en">Selector</span><span class="ar">المحدد</span></th><th><span class="en">Score</span><span class="ar">الرقم</span></th></tr></thead>
+                <tbody>
+                  <tr><td><code class="inl">h1</code></td><td><code class="inl">0,0,1</code></td></tr>
+                  <tr><td><code class="inl">.title</code></td><td><code class="inl">0,1,0</code></td></tr>
+                  <tr><td><code class="inl">h1.title</code></td><td><code class="inl">0,1,1</code></td></tr>
+                  <tr><td><code class="inl">#main</code></td><td><code class="inl">1,0,0</code> ← wins</td></tr>
+                </tbody>
+              </table>
+              <p class="en">Compare the columns left to right. Three of the four selectors have zero in the IDs column; the fourth has one, and one beats zero no matter what the other columns say. Green wins.</p>
+              <p class="ar">قارن الأعمدة من اليسار إلى اليمين. ثلاثة من المحددات الأربعة فيها صفر في عمود الـ IDs، والرابع فيه واحد، والواحد يتغلب على الصفر مهما قالت الأعمدة الأخرى. الأخضر يفوز.</p>
+              <h5><span class="en">Making orange win</span><span class="ar">كيف يفوز البرتقالي</span></h5>
+              <p class="en">Either give the orange rule an ID as well — <code class="inl">#main.title { color: orange; }</code> scores <code class="inl">1,1,0</code> and beats <code class="inl">#main</code> — or use the inline style, which beats every selector. What you cannot do is reorder the rules: orange is already last, and it still loses, because order only decides between equal scores.</p>
+              <p class="ar">إما أن تعطي قاعدة البرتقالي ID أيضاً — <code class="inl">#main.title { color: orange; }</code> تحصل على <code class="inl">1,1,0</code> وتتغلب على <code class="inl">#main</code> — أو تستخدم التنسيق المضمّن الذي يتغلب على كل المحددات. أما ما لا يمكنك فعله فهو إعادة الترتيب: البرتقالي هو الأخير أصلاً، ومع ذلك يخسر، لأن الترتيب يحسم فقط بين المتساوين.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 2 · JavaScript and specificity</span><span class="ar">تمرين ٢ · جافاسكربت والأولوية</span></div>
+            <h4><span class="en">Why does the script beat the stylesheet?</span><span class="ar">لماذا يتغلب السكربت على ملف التنسيق؟</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">The stylesheet says the heading is blue. A click sets <code class="inl">style.color</code> from JavaScript. The heading turns red and stays red.</p>
+            <p class="ar">ملف التنسيق يقول إن العنوان أزرق. ونقرة واحدة تضبط <code class="inl">style.color</code> من جافاسكربت. يصبح العنوان أحمر ويبقى أحمر.</p>
+
+            <div class="demo" data-title="Script wins">
+              <div class="demo-bar">
+                <span class="dnum">Question</span>
+                <span class="dtitle">Click the button</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + CSS + JS</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Script wins</title>
+  <style>
+    #title {
+      color: blue;
+      font-size: 26px;
+    }
+  </style>
+</head>
+<body style="font-family: sans-serif">
+  <h1 id="title">Welcome</h1>
+  <button onclick="document.querySelector('#title').style.color = 'red'">
+    Turn the heading red
+  </button>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> blue on load, red after the click, and blue never comes back. <b>Why:</b> setting <code class="inl">element.style.color</code> writes into the element's <code class="inl">style</code> attribute — the inline style, the top of the ladder. The ID rule below it never gets another chance.</span>
+                <span class="ar"><b>ما تراه:</b> أزرق عند التحميل، أحمر بعد النقر، ولا يعود الأزرق. <b>السبب:</b> ضبط <code class="inl">element.style.color</code> يكتب داخل خاصية <code class="inl">style</code> للعنصر — أي التنسيق المضمّن، أعلى السلّم. وقاعدة الـ ID تحته لا تحصل على فرصة أخرى.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Explain why the click changes the colour although the ID rule is still in the stylesheet.</span><span class="ar"><b>١.</b> اشرح لماذا تغيّر النقرة اللون رغم أن قاعدة الـ ID ما زالت في ملف التنسيق.</span></p>
+            <p class="ex-q"><span class="en"><b>2.</b> You now want a class, <code class="inl">.warning</code>, to be able to override that red. What has to change?</span><span class="ar"><b>٢.</b> تريد الآن أن يستطيع class اسمه <code class="inl">.warning</code> تجاوز ذلك الأحمر. ما الذي يجب تغييره؟</span></p>
+
+            <button class="reveal" type="button" data-target="#a2" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a2">
+              <h5><span class="en">The answer</span><span class="ar">الإجابة</span></h5>
+              <p class="en">The click does not add a rule to the stylesheet. It adds an inline style to the element, and an inline style outranks every selector — ID included. This is the exact point Quiz 2 tests with <code class="inl">style.fontSize = '24px'</code>: a statement like that wins over any CSS file, which is why it is a bad habit for layout and a good tool for temporary state.</p>
+              <p class="ar">النقرة لا تضيف قاعدة إلى ملف التنسيق، بل تضيف تنسيقاً مضمّناً إلى العنصر، والتنسيق المضمّن يتغلب على كل المحددات — بما فيها الـ ID. وهذه هي النقطة نفسها التي يختبرها كويز ٢ بـ <code class="inl">style.fontSize = '24px'</code>: عبارة كهذه تتغلب على أي ملف CSS، ولهذا هي عادة سيئة في التخطيط وأداة جيدة للحالات المؤقتة.</p>
+              <h5><span class="en">Making the class win again</span><span class="ar">إعادة الفوز للـ class</span></h5>
+              <p class="en">No class can beat an inline style. Either remove the inline style (<code class="inl">element.style.color = ''</code>), or — the usual real-world fix — put the state in a class from the start: toggle <code class="inl">element.classList.add('warning')</code> instead of writing colours from JavaScript, and let the stylesheet own every colour. Then specificity works for you instead of against you.</p>
+              <p class="ar">لا يستطيع أي class التغلب على تنسيق مضمّن. إما أن تحذف التنسيق المضمّن (<code class="inl">element.style.color = ''</code>)، أو — وهو الحل المعتاد في العمل — تضع الحالة في class من البداية: بدّل <code class="inl">element.classList.add('warning')</code> بدل كتابة الألوان من جافاسكربت، واترك ملف التنسيق يملك كل الألوان. حينها تعمل الأولوية لصالحك لا ضدك.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 3 · find the bug</span><span class="ar">تمرين ٣ · اكتشف الخطأ</span></div>
+            <h4><span class="en">The style hit everything</span><span class="ar">التنسيق أصاب كل شيء</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">The requirement was: only the sublist items should be blue. The result is on the right.</p>
+            <p class="ar">المطلوب: عناصر القائمة الفرعية فقط تصبح زرقاء. والنتيجة على اليمين.</p>
+
+            <div class="demo" data-title="Too broad">
+              <div class="demo-bar">
+                <span class="dnum">Buggy</span>
+                <span class="dtitle">All items are blue</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + CSS</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Too broad</title>
+  <style>
+    li {
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <ol>
+    <li>List Item 1</li>
+    <li>
+      List Item 2
+      <ul>
+        <li>Sublist Item 1</li>
+        <li>Sublist Item 2</li>
+      </ul>
+    </li>
+    <li>List Item 3</li>
+  </ol>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> all five items blue, main list included. <b>Why:</b> <code class="inl">li</code> matches every list item on the page. The selector is not wrong CSS — it is a correct answer to a different question.</span>
+                <span class="ar"><b>ما تراه:</b> العناصر الخمسة زرقاء، بما فيها القائمة الرئيسية. <b>السبب:</b> <code class="inl">li</code> يطابق كل عنصر قائمة في الصفحة. المحدد ليس خطأً في CSS — بل جواب صحيح لسؤال آخر.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Identify the problem and explain why every item is affected.</span><span class="ar"><b>١.</b> حدّد المشكلة واشرح لماذا تأثر كل عنصر.</span></p>
+            <p class="ex-q"><span class="en"><b>2.</b> Rewrite the selector so that only the sublist items change.</span><span class="ar"><b>٢.</b> أعد كتابة المحدد بحيث تتغير عناصر القائمة الفرعية فقط.</span></p>
+
+            <button class="reveal" type="button" data-target="#a3" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a3">
+              <h5><span class="en">The problem</span><span class="ar">المشكلة</span></h5>
+              <p class="en">An element selector matches at every depth. The three main items are <code class="inl">li</code> inside an <code class="inl">ol</code>; the two sublist items are <code class="inl">li</code> inside a <code class="inl">ul</code>. To the selector they are the same kind of thing, so it colours all five.</p>
+              <p class="ar">محدد العنصر يطابق في كل عمق. العناصر الرئيسية الثلاثة <code class="inl">li</code> داخل <code class="inl">ol</code>، وعنصرا القائمة الفرعية <code class="inl">li</code> داخل <code class="inl">ul</code>. وبالنسبة للمحدد هي الشيء نفسه، فيلوّن الخمسة.</p>
+              <h5><span class="en">The fix</span><span class="ar">التصليح</span></h5>
+              <p class="en">Use the structure instead of the tag name: <code class="inl">ul &gt; li { color: blue; }</code> — only the items whose parent is a <code class="inl">ul</code>. On this page that is exactly the two sublist items, because the main items' parent is the <code class="inl">ol</code>.</p>
+              <p class="ar">استخدم البنية بدل اسم الوسم: <code class="inl">ul &gt; li { color: blue; }</code> — العناصر التي أبوها <code class="inl">ul</code> فقط. وعلى هذه الصفحة هما عنصرا القائمة الفرعية بالضبط، لأن أبا العناصر الرئيسية هو <code class="inl">ol</code>.</p>
+              <div class="warn">
+                <span class="tag">If the outer list were a <code>ul</code></span>
+                <p class="en">Then <code class="inl">ul &gt; li</code> would colour the top level too, and the selector that does the job would be the more precise one: give the sublist its own class, <code class="inl">.sub li</code>, or target it from the parent, <code class="inl">li &gt; ul &gt; li</code>. Reading the HTML before choosing the selector is the whole skill.</p>
+                <p class="ar">حينها سيلوّن <code class="inl">ul &gt; li</code> المستوى الأعلى أيضاً، ويكون المحدد الذي يؤدّي المهمة هو الأدق: أعطِ القائمة الفرعية class خاصاً بها، <code class="inl">.sub li</code>، أو استهدفها من الأب: <code class="inl">li &gt; ul &gt; li</code>. قراءة HTML قبل اختيار المحدد هي المهارة كلها.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 4 · read the structure</span><span class="ar">تمرين ٤ · اقرأ البنية</span></div>
+            <h4><span class="en">Which items does <code>ul &gt; li</code> colour?</span><span class="ar">أي العناصر يلوّنها <code>ul &gt; li</code>؟</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">Look at the markup below. Without running it, decide exactly which items turn blue — and say what <code class="inl">ol &gt; li</code> would do on the same page.</p>
+            <p class="ar">انظر إلى الكود التالي. دون تشغيله، حدّد بالضبط أي العناصر تصبح زرقاء — وقل ما سيفعله <code class="inl">ol &gt; li</code> على الصفحة نفسها.</p>
+
+            <div class="demo" data-title="Which items">
+              <div class="demo-bar">
+                <span class="dnum">Question</span>
+                <span class="dtitle">Predict, then run</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + CSS</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Which items</title>
+  <style>
+    ul > li {
+      color: blue;
+    }
+  </style>
+</head>
+<body>
+  <ol>
+    <li>Main 1</li>
+    <li>Main 2
+      <ul>
+        <li>Sub A</li>
+        <li>Sub B
+          <ul>
+            <li>Deep 1</li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+    <li>Main 3</li>
+  </ol>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> Sub A, Sub B and Deep 1 are blue; Main 1, Main 2 and Main 3 are not. <b>Why:</b> each of those three is an <code class="inl">li</code> whose direct parent is a <code class="inl">ul</code> — including the deeply nested one, because its own parent is the inner <code class="inl">ul</code>. "Direct child" is about the immediate parent, not about being shallow.</span>
+                <span class="ar"><b>ما تراه:</b> Sub A و Sub B و Deep 1 زرقاء، و Main 1 و Main 2 و Main 3 ليست كذلك. <b>السبب:</b> كل واحد من الثلاثة <code class="inl">li</code> أبوه المباشر <code class="inl">ul</code> — بما في ذلك العنصر العميق، لأن أباه هو الـ <code class="inl">ul</code> الداخلي. "الابن المباشر" يتعلق بالأب المباشر، لا بأن يكون العنصر قريباً من السطح.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> List the items that turn blue and justify each one by naming its parent element.</span><span class="ar"><b>١.</b> اذكر العناصر التي تصبح زرقاء وبرّر كل واحد منها بتسمية أبيه.</span></p>
+            <p class="ex-q"><span class="en"><b>2.</b> What would <code class="inl">ol &gt; li</code> select here? And <code class="inl">ol li</code>?</span><span class="ar"><b>٢.</b> ما الذي سيختاره <code class="inl">ol &gt; li</code> هنا؟ وما الذي سيختاره <code class="inl">ol li</code>؟</span></p>
+
+            <button class="reveal" type="button" data-target="#a4" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a4">
+              <h5><span class="en">Item by item</span><span class="ar">عنصراً عنصراً</span></h5>
+              <table class="data">
+                <thead><tr><th><span class="en">Item</span><span class="ar">العنصر</span></th><th><span class="en">Its direct parent</span><span class="ar">أبوه المباشر</span></th><th><span class="en">Blue with <code>ul &gt; li</code>?</span><span class="ar">أزرق بـ <code>ul &gt; li</code>؟</span></th></tr></thead>
+                <tbody>
+                  <tr><td>Main 1</td><td><code class="inl">ol</code></td><td><span class="en">no</span><span class="ar">لا</span></td></tr>
+                  <tr><td>Main 2</td><td><code class="inl">ol</code></td><td><span class="en">no</span><span class="ar">لا</span></td></tr>
+                  <tr><td>Main 3</td><td><code class="inl">ol</code></td><td><span class="en">no</span><span class="ar">لا</span></td></tr>
+                  <tr><td>Sub A</td><td><code class="inl">ul</code></td><td><span class="en">yes</span><span class="ar">نعم</span></td></tr>
+                  <tr><td>Sub B</td><td><code class="inl">ul</code></td><td><span class="en">yes</span><span class="ar">نعم</span></td></tr>
+                  <tr><td>Deep 1</td><td><code class="inl">ul</code></td><td><span class="en">yes</span><span class="ar">نعم</span></td></tr>
+                </tbody>
+              </table>
+              <h5><span class="en">The other two selectors</span><span class="ar">المحددان الآخران</span></h5>
+              <p class="en"><code class="inl">ol &gt; li</code> selects Main 1, Main 2 and Main 3 — the three items whose parent is the <code class="inl">ol</code>. <code class="inl">ol li</code> selects all six, because every item is somewhere inside the <code class="inl">ol</code>. Three selectors, one document, three different answers — that is why this topic is examined with markup in front of you.</p>
+              <p class="ar"><code class="inl">ol &gt; li</code> يختار Main 1 و Main 2 و Main 3 — العناصر الثلاثة التي أبوها الـ <code class="inl">ol</code>. و<code class="inl">ol li</code> يختار الستة كلها، لأن كل عنصر موجود في مكان ما داخل الـ <code class="inl">ol</code>. ثلاثة محددات، ومستند واحد، وثلاثة أجوبة مختلفة — ولهذا يُختبر هذا الموضوع وعليك الكود أمامك.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 5 · attribute selector</span><span class="ar">تمرين ٥ · محدد الخاصية</span></div>
+            <h4><span class="en">The rule that matches nothing</span><span class="ar">القاعدة التي لا تطابق شيئاً</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">The developer wanted the Facebook link in red. The stylesheet contains the rule, and the link is blue.</p>
+            <p class="ar">أراد المطوّر أن يكون رابط فيسبوك أحمر. والقاعدة موجودة في ملف التنسيق، والرابط أزرق.</p>
+
+            <div class="demo" data-title="Matches nothing">
+              <div class="demo-bar">
+                <span class="dnum">Buggy</span>
+                <span class="dtitle">Nothing turns red</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + CSS</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Matches nothing</title>
+  <style>
+    a {
+      color: blue;
+    }
+    a[href="facebook.com"] {
+      color: red;
+    }
+  </style>
+</head>
+<body>
+  <ul>
+    <li><a href="https://facebook.com">Facebook</a></li>
+    <li><a href="https://google.com">Google</a></li>
+  </ul>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> both links blue. <b>Why:</b> no element has <code class="inl">href</code> exactly equal to <code class="inl">facebook.com</code> — the real value starts with <code class="inl">https://</code>. A selector that matches nothing is not an error; the browser has nothing to complain about and nothing to style.</span>
+                <span class="ar"><b>ما تراه:</b> الرابطان أزرقان. <b>السبب:</b> لا يوجد عنصر قيمة <code class="inl">href</code> له تساوي <code class="inl">facebook.com</code> بالضبط — القيمة الحقيقية تبدأ بـ <code class="inl">https://</code>. المحدد الذي لا يطابق شيئاً ليس خطأً؛ لا شيء للمتصفح أن يشتكي منه ولا أن ينسّقه.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Explain why the red rule never applies.</span><span class="ar"><b>١.</b> اشرح لماذا لا تُطبَّق قاعدة الأحمر أبداً.</span></p>
+            <p class="ex-q"><span class="en"><b>2.</b> Give two different fixes: one that writes the full value, and one that does not have to know the whole URL.</span><span class="ar"><b>٢.</b> اذكر حلين مختلفين: أحدهما يكتب القيمة كاملة، والآخر لا يحتاج معرفة الرابط كله.</span></p>
+
+            <button class="reveal" type="button" data-target="#a5" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a5">
+              <h5><span class="en">Why it fails</span><span class="ar">لماذا يفشل</span></h5>
+              <p class="en"><code class="inl">[href="…"]</code> compares the entire attribute value for equality. <code class="inl">"https://facebook.com"</code> is not equal to <code class="inl">"facebook.com"</code>, so the rule matches nothing — and no error is shown, which is what makes this bug slow to find.</p>
+              <p class="ar"><code class="inl">[href="…"]</code> يقارن قيمة الخاصية كاملة بالتساوي. <code class="inl">"https://facebook.com"</code> لا تساوي <code class="inl">"facebook.com"</code>، فالقاعدة لا تطابق شيئاً — ولا يظهر أي خطأ، وهذا ما يجعل هذا الخطأ بطيء الاكتشاف.</p>
+              <h5><span class="en">Fix 1 — the exact value</span><span class="ar">الحل ١ — القيمة الدقيقة</span></h5>
+              <p class="en"><code class="inl">a[href="https://facebook.com"] { color: red; }</code> — correct, but it breaks the day someone adds a trailing slash or a query string.</p>
+              <p class="ar"><code class="inl">a[href="https://facebook.com"] { color: red; }</code> — صحيح، لكنه ينكسر يوم يضيف أحدهم شرطة مائلة في النهاية أو سلسلة استعلام.</p>
+              <h5><span class="en">Fix 2 — match part of the value</span><span class="ar">الحل ٢ — طابق جزءاً من القيمة</span></h5>
+              <p class="en"><code class="inl">a[href*="facebook.com"] { color: red; }</code> — contains, so it survives the slash and the protocol. Use <code class="inl">$=</code> for an ending (files), <code class="inl">^=</code> for a beginning (external links).</p>
+              <p class="ar"><code class="inl">a[href*="facebook.com"] { color: red; }</code> — يحتوي، فينجو من الشرطة والبروتوكول. واستخدم <code class="inl">$=</code> للنهاية (الملفات) و<code class="inl">^=</code> للبداية (الروابط الخارجية).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 6 · the space that breaks everything</span><span class="ar">تمرين ٦ · المسافة التي تفسد كل شيء</span></div>
+            <h4><span class="en">The hover that never happens</span><span class="ar">الـ hover الذي لا يحدث</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">The button is styled, the hover rule is written, and nothing changes when the mouse is over it.</p>
+            <p class="ar">الزر منسّق، وقاعدة الـ hover مكتوبة، ولا شيء يتغير عندما تكون الفأرة فوقه.</p>
+
+            <div class="demo" data-title="Hover that fails">
+              <div class="demo-bar">
+                <span class="dnum">Buggy</span>
+                <span class="dtitle">Point at the button — nothing happens</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + CSS</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Hover that fails</title>
+  <style>
+    button {
+      width: 200px;
+      height: 50px;
+      font-size: 20px;
+      background-color: green;
+      color: white;
+      border: 0;
+    }
+    button :hover {
+      background-color: orange;
+    }
+  </style>
+</head>
+<body>
+  <button>Click Me</button>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> the button stays green no matter where the pointer goes. <b>Why:</b> <code class="inl">button :hover</code> — with a space — is a descendant selector. It means "a hovered element <i>inside</i> the button", and the button contains only text, so nothing matches. Without the space, <code class="inl">button:hover</code> means "the button, while hovered".</span>
+                <span class="ar"><b>ما تراه:</b> الزر يبقى أخضر أينما ذهب المؤشر. <b>السبب:</b> <code class="inl">button :hover</code> — بمسافة — محدد سليل. معناه "عنصر تحت الـ hover <i>داخل</i> الزر"، والزر لا يحتوي إلا نصاً، فلا شيء يطابق. وبلا مسافة، <code class="inl">button:hover</code> تعني "الزر، وهو تحت المؤشر".</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Explain the difference between <code class="inl">button :hover</code> and <code class="inl">button:hover</code>.</span><span class="ar"><b>١.</b> اشرح الفرق بين <code class="inl">button :hover</code> و<code class="inl">button:hover</code>.</span></p>
+            <p class="ex-q"><span class="en"><b>2.</b> Write the corrected rule, and add a <code class="inl">transition</code> so the change is smooth.</span><span class="ar"><b>٢.</b> اكتب القاعدة المصححة، وأضف <code class="inl">transition</code> ليكون التغيّر ناعماً.</span></p>
+
+            <button class="reveal" type="button" data-target="#a6" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a6">
+              <h5><span class="en">The difference</span><span class="ar">الفرق</span></h5>
+              <p class="en">A space is the descendant combinator; a colon attaches a pseudo-class to the element before it. <code class="inl">button :hover</code> asks for children of the button that are hovered; <code class="inl">button:hover</code> asks whether the button itself is hovered. The same space trap breaks <code class="inl">a :hover</code>, <code class="inl">li :first-child</code> and <code class="inl">.card :hover</code>.</p>
+              <p class="ar">المسافة هي مُركِّب السليل، والنقطتان تُلحقان حالة بالعنصر الذي قبلهما. <code class="inl">button :hover</code> تطلب أبناء الزر الواقعين تحت المؤشر، و<code class="inl">button:hover</code> تسأل هل الزر نفسه تحت المؤشر. والفخ نفسه يفسد <code class="inl">a :hover</code> و<code class="inl">li :first-child</code> و<code class="inl">.card :hover</code>.</p>
+              <h5><span class="en">The fix</span><span class="ar">التصليح</span></h5>
+              <p class="en"><code class="inl">button:hover { background-color: orange; }</code> and, on the button rule, <code class="inl">transition: background-color .2s;</code>. The transition belongs on the base rule, not on the hover rule: the browser needs to know the speed before the change starts, and it needs it again when the change reverses.</p>
+              <p class="ar"><code class="inl">button:hover { background-color: orange; }</code> وأضف على قاعدة الزر <code class="inl">transition: background-color .2s;</code>. والـ transition مكانه القاعدة الأساسية لا قاعدة الـ hover: المتصفح يحتاج معرفة السرعة قبل بدء التغيير، ويحتاجها مرة أخرى عند عكس التغيير.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ex">
+          <div class="ex-head">
+            <div class="exlabel"><span class="en">Exercise 7 · the media query that is ignored</span><span class="ar">تمرين ٧ · استعلام الوسائط المُهمَل</span></div>
+            <h4><span class="en">One missing pair of brackets</span><span class="ar">قوسان ناقصان</span></h4>
+          </div>
+          <div class="ex-body">
+            <p class="en">The stylesheet has a media query. On a phone the heading should be blue and it is not. Look at the syntax carefully.</p>
+            <p class="ar">في ملف التنسيق استعلام وسائط. على الهاتف يجب أن يكون العنوان أزرق، وهو ليس كذلك. انظر إلى الصيغة بدقة.</p>
+
+            <div class="demo" data-title="Broken media query">
+              <div class="demo-bar">
+                <span class="dnum">Buggy</span>
+                <span class="dtitle">The rule inside is never applied</span>
+                <span class="grow"></span>
+                <button type="button" data-act="edit" data-label-edit="Edit code" data-label-done="Done editing">Edit code</button>
+                <button type="button" data-act="run" hidden>Run</button>
+                <button type="button" data-act="reset" hidden>Reset</button>
+              </div>
+              <div class="demo-cols">
+                <div class="pane-code">
+                  <div class="pane-label">HTML + CSS</div>
+                  <textarea class="src" spellcheck="false">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Broken media query</title>
+  <style>
+    h1 {
+      color: black;
+    }
+
+    @media max-width: 600px {
+      h1 {
+        color: blue;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Welcome</h1>
+</body>
+</html>
+</textarea>
+                  <pre class="srcview"><code></code></pre>
+                </div>
+                <div class="demo-out"></div>
+              </div>
+              <div class="demo-cap">
+                <span class="en"><b>What you see:</b> black at every width. <b>Why:</b> the condition must be wrapped in parentheses. Without them the browser cannot parse the at-rule, so it throws away the whole block — the <code class="inl">h1</code> rule inside disappears with it. The page still loads, which is exactly why this is easy to miss.</span>
+                <span class="ar"><b>ما تراه:</b> أسود في كل عرض. <b>السبب:</b> يجب أن يكون الشرط بين قوسين. بلا قوسين لا يستطيع المتصفح تحليل القاعدة، فيتخلص من الكتلة كلها — وتختفي قاعدة الـ <code class="inl">h1</code> داخلها معها. والصفحة تُحمَّل عادي، ولهذا يسهل تفويت هذا الخطأ.</span>
+              </div>
+            </div>
+
+            <p class="ex-q"><span class="en"><b>1.</b> Find the syntax error and explain what the browser does with the block.</span><span class="ar"><b>١.</b> اوجد خطأ الصيغة واشرح ما يفعله المتصفح بالكتلة.</span></p>
+            <p class="ex-q"><span class="en"><b>2.</b> Rewrite the media query correctly, and add the viewport tag it needs to work on a phone.</span><span class="ar"><b>٢.</b> أعد كتابة الاستعلام بشكل صحيح، وأضف وسم منفذ العرض الذي يحتاجه ليعمل على الهاتف.</span></p>
+
+            <button class="reveal" type="button" data-target="#a7" aria-expanded="false"
+              data-show-en="Show the answer" data-hide-en="Hide the answer"
+              data-show-ar="أظهر الإجابة" data-hide-ar="أخفِ الإجابة">
+              <span class="en">Show the answer</span><span class="ar">أظهر الإجابة</span>
+            </button>
+
+            <div class="answer" id="a7">
+              <h5><span class="en">The error</span><span class="ar">الخطأ</span></h5>
+              <p class="en">The condition is missing its parentheses: <code class="inl">@media max-width: 600px</code> instead of <code class="inl">@media (max-width: 600px)</code>. CSS error handling is silent and local: the browser skips the rule it cannot parse and continues with the rest of the file. Nothing appears in the console, so you have to read the syntax.</p>
+              <p class="ar">الشرط ينقصه القوسان: <code class="inl">@media max-width: 600px</code> بدل <code class="inl">@media (max-width: 600px)</code>. معالجة الأخطاء في CSS صامتة ومحلية: يتجاوز المتصفح القاعدة التي لا يستطيع تحليلها ويكمل بقية الملف. ولا يظهر شيء في الـ console، فعليك قراءة الصيغة بنفسك.</p>
+              <h5><span class="en">The fix</span><span class="ar">التصليح</span></h5>
+              <pre class="codebox" style="margin:10px 0"><code>@media (max-width: 600px) {
+  h1 {
+    color: blue;
+  }
+}</code></pre>
+              <p class="en">And in the <code class="inl">head</code>, before the stylesheet: <code class="inl">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code>. Without it the phone reports a 980-pixel viewport, the query's condition is false, and the blue rule still never runs — a correct media query that appears broken.</p>
+              <p class="ar">وفي <code class="inl">head</code>، قبل ملف التنسيق: <code class="inl">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</code>. بدونه يبلّغ الهاتف عن منفذ بعرض ٩٨٠، فيكون شرط الاستعلام خاطئاً، ولا تعمل قاعدة الأزرق أبداً — استعلام صحيح يبدو معطلاً.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 9 ================= -->
+      <section class="sec" id="s9">
+        <div class="sec-head"><span class="sec-num">09</span>
+          <h2>Quick reference
+            <span class="ar">مرجع سريع</span>
+          </h2>
+        </div>
+
+        <h3>Selectors in this lecture<span class="ar">المحددات في هذه المحاضرة</span></h3>
+        <div class="refgrid">
+          <div class="refcard"><code>#id</code><span><span class="en">one unique element — 1,0,0</span><span class="ar">عنصر واحد فريد — 1,0,0</span></span></div>
+          <div class="refcard"><code>.class</code><span><span class="en">shared styles — 0,1,0</span><span class="ar">تنسيق مشترك — 0,1,0</span></span></div>
+          <div class="refcard"><code>tag</code><span><span class="en">every matching element — 0,0,1</span><span class="ar">كل عنصر مطابق — 0,0,1</span></span></div>
+          <div class="refcard"><code>style="…"</code><span><span class="en">inline — beats everything</span><span class="ar">مضمّن — يتغلب على كل شيء</span></span></div>
+          <div class="refcard"><code>parent &gt; child</code><span><span class="en">direct children only</span><span class="ar">الأبناء المباشرون فقط</span></span></div>
+          <div class="refcard"><code>ancestor descendant</code><span><span class="en">any depth below</span><span class="ar">أي عمق تحته</span></span></div>
+          <div class="refcard"><code>[attr="value"]</code><span><span class="en">exact attribute match</span><span class="ar">تطابق تام للخاصية</span></span></div>
+          <div class="refcard"><code>[attr^="…"] [attr$="…"] [attr*="…"]</code><span><span class="en">starts, ends, contains</span><span class="ar">يبدأ، ينتهي، يحتوي</span></span></div>
+          <div class="refcard"><code>:hover</code><span><span class="en">while the pointer is over it</span><span class="ar">ما دام المؤشر فوقه</span></span></div>
+          <div class="refcard"><code>:focus</code><span><span class="en">while it has keyboard focus</span><span class="ar">ما دام عليه تركيز لوحة المفاتيح</span></span></div>
+          <div class="refcard"><code>a:link :visited :active</code><span><span class="en">link states, in LVHA order</span><span class="ar">حالات الرابط، بترتيب LVHA</span></span></div>
+          <div class="refcard"><code>@media (max-width: 600px)</code><span><span class="en">rules for narrow screens</span><span class="ar">قواعد للشاشات الضيقة</span></span></div>
+        </div>
+
+        <h3>Rules of thumb<span class="ar">قواعد عامة</span></h3>
+        <ul>
+          <li><span class="en">Strength beats order. Order only breaks ties.</span><span class="ar">القوة تتغلب على الترتيب. والترتيب يحسم التعادل فقط.</span></li>
+          <li><span class="en">A longer selector is not a stronger one: one class beats any number of elements.</span><span class="ar">المحدد الأطول ليس أقوى: class واحد يتغلب على أي عدد من العناصر.</span></li>
+          <li><span class="en">When a style refuses to change, look for a stronger rule before adding <code class="inl">!important</code>.</span><span class="ar">عندما يرفض تنسيق أن يتغير، ابحث عن قاعدة أقوى قبل أن تضيف <code class="inl">!important</code>.</span></li>
+          <li><span class="en">Style with classes, identify with IDs, and keep inline styles for the rare case.</span><span class="ar">نسّق بالـ classes، وعرّف بالـ IDs، واحفظ التنسيق المضمّن للحالة النادرة.</span></li>
+          <li><span class="en">Read the HTML tree before choosing between <code class="inl">&gt;</code> and a space.</span><span class="ar">اقرأ شجرة HTML قبل أن تختار بين <code class="inl">&gt;</code> والمسافة.</span></li>
+          <li><span class="en">Every page that should work on a phone needs the viewport tag and at least one media query.</span><span class="ar">كل صفحة يجب أن تعمل على الهاتف تحتاج وسم منفذ العرض واستعلام وسائط واحداً على الأقل.</span></li>
+        </ul>
+
+        <h3>Before you submit any stylesheet<span class="ar">قبل تسليم أي ملف تنسيق</span></h3>
+        <ul>
+          <li><span class="en">Does every rule you wrote actually match something? A selector that matches nothing fails silently.</span><span class="ar">هل كل قاعدة كتبتها تطابق شيئاً فعلاً؟ المحدد الذي لا يطابق شيئاً يفشل بصمت.</span></li>
+          <li><span class="en">Are there two rules setting the same property on the same element? Decide which one you meant.</span><span class="ar">هل هناك قاعدتان تضبطان نفس الخاصية على نفس العنصر؟ حدّد أيّهما تقصد.</span></li>
+          <li><span class="en">Are there spaces where you meant a colon (<code class="inl">button :hover</code>) or a colon where you meant a space?</span><span class="ar">هل توجد مسافات حيث تقصد نقطتين (<code class="inl">button :hover</code>) أو نقطتان حيث تقصد مسافة؟</span></li>
+          <li><span class="en">Is every media query wrapped in parentheses, with the viewport tag in the head?</span><span class="ar">هل كل استعلام وسائط بين قوسين، ووسم منفذ العرض موجود في head؟</span></li>
+          <li><span class="en">Narrow the window and look: does the page still work at 320 pixels?</span><span class="ar">ضيّق النافذة وانظر: هل تعمل الصفحة عند ٣٢٠ بكسل؟</span></li>
+        </ul>
+      </section>
+
+      <footer>
+        <div class="wrap">
+          <span class="en">Advanced Applications Programming — Lecture 5: CSS part 2. Every example on this page runs in your browser.</span>
+          <span class="ar">Advanced Applications Programming — المحاضرة الخامسة: CSS الجزء الثاني. كل الأمثلة في هذه الصفحة تعمل داخل متصفحك.</span>
+        </div>
+      </footer>
+
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+/* Device frames: the same page loaded at several widths, so a media query
+   can be seen switching on and off instead of being described. */
+(function () {
+  var boxes = document.querySelectorAll(".devices");
+  for (var i = 0; i < boxes.length; i++) {
+    (function (box) {
+      var shared = box.dataset.src ? document.querySelector(box.dataset.src) : null;
+      var frames = box.querySelectorAll("iframe");
+      for (var j = 0; j < frames.length; j++) {
+        var own = frames[j].dataset.src
+          ? document.querySelector(frames[j].dataset.src)
+          : null;
+        var source = own || shared;
+        if (source) frames[j].srcdoc = source.value;
+      }
+    })(boxes[i]);
+  }
+})();
+</script>
+</body>
+</html>
